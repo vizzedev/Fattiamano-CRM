@@ -13,7 +13,7 @@ export function salvarCliente(cliente: Cliente, autor: string): void {
 
 /** Cria (sem id) ou atualiza um profissional; devolve o id. */
 export function salvarProfissional(p: Omit<Profissional, 'id'> & { readonly id?: string | undefined }, autor: string): string {
-  const id = p.id ?? novoId('p');
+  const id = p.id ?? novoId();
   const completo: Profissional = { ...p, id };
   definir((e) => ({
     ...e,
@@ -29,7 +29,7 @@ export function salvarConfiguracao(config: Configuracao, autor: string): void {
 }
 
 export function adicionarConta(conta: Omit<ContaBancaria, 'id'>, autor: string): void {
-  definir((e) => ({ ...e, config: { ...e.config, contas: [...e.config.contas, { ...conta, id: novoId('cb') }] } }));
+  definir((e) => ({ ...e, config: { ...e.config, contas: [...e.config.contas, { ...conta, id: novoId() }] } }));
   auditar(autor, 'Conta bancária cadastrada', conta.apelido);
 }
 

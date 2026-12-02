@@ -23,7 +23,7 @@ function comAtividade(n: Negocio, texto: string, autor: string, tipo: Atividade[
 function abrirCompromisso(n: Negocio, tipo: TipoCompromisso): readonly Compromisso[] {
   const atual = compromissoAtual(n, tipo);
   if (atual && atual.status !== 'realizado' && atual.status !== 'cancelado') return n.compromissos;
-  const novo: Compromisso = { id: novoId('cp-'), tipo, status: 'a_agendar', inicio: '', duracaoMin: 60, local: '', responsavel: '', observacao: '' };
+  const novo: Compromisso = { id: novoId(), tipo, status: 'a_agendar', inicio: '', duracaoMin: 60, local: '', responsavel: '', observacao: '' };
   return [...n.compromissos, novo];
 }
 
@@ -58,7 +58,7 @@ export interface DadosAgendamento {
 
 function trocarCompromisso(n: Negocio, tipo: TipoCompromisso, mudar: (c: Compromisso) => Compromisso): readonly Compromisso[] {
   const atual = compromissoAtual(n, tipo);
-  if (!atual) return [...n.compromissos, mudar({ id: novoId('cp-'), tipo, status: 'a_agendar', inicio: '', duracaoMin: 60, local: '', responsavel: '', observacao: '' })];
+  if (!atual) return [...n.compromissos, mudar({ id: novoId(), tipo, status: 'a_agendar', inicio: '', duracaoMin: 60, local: '', responsavel: '', observacao: '' })];
   return n.compromissos.map((c) => (c.id === atual.id ? mudar(c) : c));
 }
 

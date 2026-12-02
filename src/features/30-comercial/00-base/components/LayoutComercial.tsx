@@ -1,24 +1,49 @@
 /**
  * DMC:    FTT-30-00-20-400A
- * Título: Comercial › Base › Abas da seção atual e aviso de protótipo
+ * Título: Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados
  * BREX:   FTT-00-00-00-022A
  */
+import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { abasPara, secaoAtiva } from '@/features/00-nucleo';
 import type { Perfil } from '@/features/10-acesso';
+import { lerConfig } from '@/lib/config';
 import { SECOES_COMERCIAL } from '../../menu';
+import { iniciarSincronia, limparErro, pararSincronia, useSincronia } from '../banco/sincronia';
 import { useComercial } from '../store';
+
+/** Com APP_AMBIENTE=prototipo o comercial roda só com os dados de exemplo. */
+const SO_EXEMPLO = lerConfig().ambiente === 'prototipo';
+
+function AvisoDados() {
+  const s = useSincronia();
+  if (s.carregando) return <p role="status" className="rounded-lg border border-borda bg-superficie px-3 py-2 text-sm text-texto-suave">Carregando os dados do comercial…</p>;
+  if (s.erro) {
+    return (
+      <p role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-erro/40 bg-erro/10 px-3 py-2 text-sm text-erro">
+        {s.erro}<button type="button" onClick={limparErro} className="font-semibold underline">Fechar</button>
+      </p>
+    );
+  }
+  if (s.modo === 'exemplo') {
+    return <p role="note" className="rounded-lg border border-petroleo/30 bg-petroleo/10 px-3 py-2 text-sm text-petroleo">Protótipo com dados fictícios. O que você mudar aqui volta ao normal ao recarregar a página.</p>;
+  }
+  return s.gravando ? <p role="status" className="text-right text-xs text-texto-suave">Gravando…</p> : null;
+}
 
 export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
   const { negocios } = useComercial();
   const { pathname } = useLocation();
   const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente').length;
   const abas = abasPara(secaoAtiva(SECOES_COMERCIAL, pathname), perfil.papel);
+  useEffect(() => {
+    if (SO_EXEMPLO) return undefined;
+    void iniciarSincronia();
+    return pararSincronia;
+  }, [perfil.id]);
   return (
     <div className="flex flex-col gap-4">
-      <p role="note" className="rounded-lg border border-petroleo/30 bg-petroleo/10 px-3 py-2 text-sm text-petroleo">
-        Protótipo com dados fictícios. O que você mudar aqui volta ao normal ao recarregar a página.
-      </p>
+      <AvisoDados />
       {abas.length > 1 ? (
         <nav aria-label="Abas da seção" className="flex gap-1 overflow-x-auto rounded-xl bg-borda/35 p-1">
           {abas.map((a) => (

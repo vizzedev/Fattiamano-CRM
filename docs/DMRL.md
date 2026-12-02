@@ -108,6 +108,11 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
 | FTT-30-00-10-340A | Comercial › Base › Bloquear e desbloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/00-base/acoes-bloqueio.ts | nao-verificado |
 | FTT-30-00-10-730A | Comercial › Base › Testes das automações da agenda, da nutrição, do PROMOB e da aprovação | src/features/30-comercial/00-base/automacoes.test.ts | nao-verificado |
+| FTT-30-00-70-200A | Comercial › Banco › Linhas das tabelas do Supabase e conversão para o domínio | src/features/30-comercial/00-base/banco/linhas.ts | nao-verificado |
+| FTT-30-00-70-210A | Comercial › Banco › Plano de gravação: o que mudou na tela vira operações no banco | src/features/30-comercial/00-base/banco/plano.ts | nao-verificado |
+| FTT-30-00-70-300A | Comercial › Banco › Leitura do comercial no Supabase e execução das operações gravadas | src/features/30-comercial/00-base/banco/api.ts | nao-verificado |
+| FTT-30-00-70-310A | Comercial › Banco › Sincronia: carrega do Supabase e grava cada mudança da tela | src/features/30-comercial/00-base/banco/sincronia.ts | nao-verificado |
+| FTT-30-00-70-710A | Comercial › Banco › Testes do plano de gravação e da conversão de linhas | src/features/30-comercial/00-base/banco/plano.test.ts | nao-verificado |
 | FTT-30-10-95-400A | Comercial › Funil › Bloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/10-funil/components/DialogoBloqueio.tsx | nao-verificado |
 | FTT-30-30-80-200A | Comercial › Negociação › Tabela de taxas do cartão por faixa de volume mensal | src/features/30-comercial/30-negociacao/cartao.ts | nao-verificado |
 | FTT-30-30-80-700A | Comercial › Negociação › Testes da tabela do cartão | src/features/30-comercial/30-negociacao/cartao.test.ts | nao-verificado |
