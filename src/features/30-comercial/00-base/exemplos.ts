@@ -118,6 +118,7 @@ export const NEGOCIOS_EXEMPLO: readonly Negocio[] = [
   neg({ id: 'n11', clienteId: 'c9', titulo: 'Casa Alphaville', tipo: 'planejados', etapa: 'briefing', vendedora: 'Juliana', projetista: 'Gabriel', ultimoContato: dia(-2), ambientes: [],
     compromissos: [comp('visita', 'realizado', [quando(-6, '15:00'), 'Juliana']), comp('briefing', 'confirmado', [quando(2, '15:00'), 'Gabriel', 'Obra'])] }),
   neg({ id: 'n12', clienteId: 'c10', titulo: 'Apartamento Bela Vista', tipo: 'planejados', etapa: 'projeto', status: 'em_desenvolvimento', projetista: 'Gabriel', ultimoContato: dia(-6), prazoProjeto: dia(9), ambientes: [],
+    bloqueio: { motivo: 'Aguardando medida ou informação', previsao: dia(3), proximaAcao: 'Cobrar a planta da cozinha com a construtora', desde: dia(-2) },
     compromissos: [comp('visita', 'realizado', [quando(-12, '10:00'), 'Cristina']), comp('briefing', 'realizado', [quando(-6, '14:00'), 'Gabriel'])] }),
   neg({ id: 'n13', clienteId: 'c8', titulo: 'Sofá e rack', tipo: 'soltos', etapa: 'visita', ultimoContato: dia(-1), ambientes: [] }),
 ];

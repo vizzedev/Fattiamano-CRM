@@ -25,7 +25,8 @@ export type Alerta =
   | { readonly tipo: 'aprovacao' }
   | { readonly tipo: 'vencido' }
   | { readonly tipo: 'prazo_projeto' }
-  | { readonly tipo: 'retomar' };
+  | { readonly tipo: 'retomar' }
+  | { readonly tipo: 'bloqueio_vencido' };
 
 /** Status em que o próximo passo depende da vendedora (contam como parados). */
 const ESPERANDO_VENDEDORA: ReadonlySet<StatusEtapa> = new Set<StatusEtapa>([
@@ -53,6 +54,7 @@ function alertaParado(n: Negocio, agoraIso: string): Alerta | null {
 /** Alerta principal de um negócio aberto, ou null. */
 export function alertaDoNegocio(negocio: Negocio, agoraIso: string): Alerta | null {
   if (negocio.situacao !== 'aberto') return null;
+  if (negocio.bloqueio) return negocio.bloqueio.previsao < agoraIso.slice(0, 10) ? { tipo: 'bloqueio_vencido' } : null;
   if (negocio.aprovacao?.situacao === 'pendente' && negocio.etapa === 'negociacao') return { tipo: 'aprovacao' };
   if (compromissoVencido(negocio, agoraIso)) return { tipo: 'vencido' };
   const prazo = alertaDePrazo(negocio, agoraIso.slice(0, 10));
@@ -67,6 +69,7 @@ export function textoDoAlerta(a: Alerta): string {
     case 'prazo_projeto': return 'Projeto passou do prazo';
     case 'retomar': return 'Hora de retomar o contato';
     case 'parado': return `Parado há ${a.dias} dias`;
+    case 'bloqueio_vencido': return 'Bloqueio passou da previsão';
   }
 }
 

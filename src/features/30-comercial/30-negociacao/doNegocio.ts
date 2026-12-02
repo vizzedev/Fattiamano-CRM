@@ -4,6 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import type { Negocio } from '../00-base/schemas';
+import { MAX_PARCELAS_CARTAO } from './cartao';
 import { dreDoNegocio, type Dre } from './dre';
 import { calcularProposta, PARAMETROS_PADRAO, type EntradaProposta, type Parametros, type Proposta } from './logic';
 
@@ -11,7 +12,7 @@ export function entradaDoNegocio(n: Negocio): EntradaProposta {
   return {
     custos: n.ambientes.filter((a) => a.ativo).map((a) => a.custoFabrica),
     descontoPct: n.descontoPct,
-    parcelas: n.pagamento.parcelasSaldo,
+    parcelas: n.pagamento.modalidade === 'cartao' ? Math.min(n.pagamento.parcelasSaldo, MAX_PARCELAS_CARTAO) : n.pagamento.parcelasSaldo,
     comArquiteto: n.arquiteto !== '',
     entradaValor: n.pagamento.entradaValor,
     modalidade: n.pagamento.modalidade,

@@ -3,11 +3,13 @@
  * Título: Comercial › Negociação › Cálculo da proposta (valores, pagamento, resultado)
  * BREX:   FTT-00-00-00-022A
  */
+import { faixaDoVolume, MAX_PARCELAS_CARTAO, taxaCartao } from './cartao';
+
 export interface Parametros {
   readonly markup: number;
   readonly parcelasSemJuros: number;
   readonly jurosMensalPct: number; // parcelamento direto (Pix) acima do limite
-  readonly taxaCartaoPct: number; // cartão acima do limite
+  readonly volumeCartaoMensal: number; // R$ por mês no cartão: define a faixa da tabela de taxas
   readonly fretePct: number; // sobre custo de fábrica
   readonly montagemPct: number; // sobre custo de fábrica
   readonly impostoPct: number; // sobre venda
@@ -22,7 +24,7 @@ export const PARAMETROS_PADRAO: Parametros = {
   markup: 2.75,
   parcelasSemJuros: 5,
   jurosMensalPct: 1,
-  taxaCartaoPct: 1.5,
+  volumeCartaoMensal: 80000,
   fretePct: 13,
   montagemPct: 17,
   impostoPct: 10,
@@ -76,8 +78,9 @@ function validar(e: EntradaProposta, p: Parametros): void {
   validarOpcionais(e);
   if (e.custos.some((c) => !Number.isFinite(c) || c < 0)) throw new RangeError('Custo de fábrica inválido.');
   if (!(e.descontoPct >= 0 && e.descontoPct <= 100)) throw new RangeError('Desconto fora da faixa 0–100.');
-  if (!Number.isInteger(e.parcelas) || e.parcelas < 1 || e.parcelas > MAX_PARCELAS) {
-    throw new RangeError(`Parcelas devem ser de 1 a ${MAX_PARCELAS}.`);
+  const max = e.modalidade === 'cartao' ? MAX_PARCELAS_CARTAO : MAX_PARCELAS;
+  if (!Number.isInteger(e.parcelas) || e.parcelas < 1 || e.parcelas > max) {
+    throw new RangeError(`Parcelas devem ser de 1 a ${max}.`);
   }
   if (p.markup < 1) throw new RangeError('Markup menor que 1 vende abaixo do custo.');
 }
@@ -95,10 +98,23 @@ function custosDaVenda(custoFabrica: number, negociado: number, e: EntradaPropos
   return sobreCusto + negociado * ((p.impostoPct + p.operacionalPct + comissoes) / 100);
 }
 
-/** Taxa mensal do saldo: zero até o limite sem juros; depois Pix ou cartão. */
-export function taxaDoSaldo(parcelas: number, modalidade: ModalidadeSaldo, p: Parametros): number {
-  if (parcelas <= p.parcelasSemJuros) return 0;
-  return modalidade === 'cartao' ? p.taxaCartaoPct : p.jurosMensalPct;
+/** Juros mensais do Pix: zero até o limite sem juros. */
+export function taxaDoSaldo(parcelas: number, p: Parametros): number {
+  return parcelas <= p.parcelasSemJuros ? 0 : p.jurosMensalPct;
+}
+
+interface Saldo { readonly valorParcela: number; readonly juros: number }
+
+/** Pix pela tabela Price; cartão com a taxa da operadora sobre o saldo, dividido em parcelas iguais. */
+function parcelasDoSaldo(saldo: number, e: EntradaProposta, p: Parametros): Saldo {
+  if (saldo <= 0) return { valorParcela: 0, juros: 0 };
+  if (e.modalidade === 'cartao') {
+    const juros = arred(saldo * (taxaCartao(e.parcelas, faixaDoVolume(p.volumeCartaoMensal)) / 100));
+    return { valorParcela: arred((saldo + juros) / e.parcelas), juros };
+  }
+  const taxa = taxaDoSaldo(e.parcelas, p);
+  const valorParcela = arred(valorParcelaPrice(saldo, e.parcelas, taxa));
+  return { valorParcela, juros: arred(taxa > 0 ? valorParcela * e.parcelas - saldo : 0) };
 }
 
 function entradaDe(e: EntradaProposta, custoFabrica: number, negociado: number): number {
@@ -113,9 +129,7 @@ export function calcularProposta(e: EntradaProposta, p: Parametros = PARAMETROS_
   const negociado = arred(tabela * (1 - e.descontoPct / 100));
   const entrada = entradaDe(e, custoFabrica, negociado);
   const saldo = arred(negociado - entrada);
-  const taxa = taxaDoSaldo(e.parcelas, e.modalidade ?? 'pix', p);
-  const valorParcela = arred(saldo > 0 ? valorParcelaPrice(saldo, e.parcelas, taxa) : 0);
-  const juros = arred(saldo > 0 && taxa > 0 ? valorParcela * e.parcelas - saldo : 0);
+  const { valorParcela, juros } = parcelasDoSaldo(saldo, e, p);
   const custosTotais = arred(custosDaVenda(custoFabrica, negociado, e, p));
   const lucro = arred(negociado - custosTotais);
   const margemPct = negociado > 0 ? arred((lucro / negociado) * 100) : 0;

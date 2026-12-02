@@ -16,7 +16,7 @@ export const CAMPOS_PARAMETROS: readonly CampoNumero<keyof Parametros>[] = [
   { chave: 'markup', rotulo: 'Markup sobre a fábrica', sufixo: '×' },
   { chave: 'parcelasSemJuros', rotulo: 'Parcelas sem juros', sufixo: 'x' },
   { chave: 'jurosMensalPct', rotulo: 'Juros Pix acima do limite', sufixo: '% a.m.' },
-  { chave: 'taxaCartaoPct', rotulo: 'Taxa do cartão acima do limite', sufixo: '% a.m.' },
+  { chave: 'volumeCartaoMensal', rotulo: 'Volume mensal no cartão (faixa de taxa)', sufixo: 'R$/mês' },
   { chave: 'fretePct', rotulo: 'Frete (sobre a fábrica)', sufixo: '%' },
   { chave: 'montagemPct', rotulo: 'Montagem (sobre a fábrica)', sufixo: '%' },
   { chave: 'impostoPct', rotulo: 'Imposto (sobre a venda)', sufixo: '%' },
