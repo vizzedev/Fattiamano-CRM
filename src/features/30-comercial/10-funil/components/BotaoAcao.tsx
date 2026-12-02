@@ -1,0 +1,74 @@
+/**
+ * DMC:    FTT-30-10-40-400A
+ * Título: Comercial › Funil › Botão principal do card (próximo passo)
+ * BREX:   FTT-00-00-00-022A
+ */
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { irPara, marcarAssinado, mudarStatusCompromisso, mudarStatusManual } from '../../00-base/acoes-agenda';
+import type { Acao, IdAcao } from '../../00-base/proxima-acao';
+import type { Negocio, TipoCompromisso } from '../../00-base/schemas';
+import { DialogoAgendar } from './DialogoAgendar';
+import { DialogoClassificar, DialogoContato, DialogoDepoisApresentacao, DialogoQualificar } from './DialogosEtapa';
+
+interface Props {
+  readonly negocio: Negocio;
+  readonly acao: Acao;
+  readonly nomeCliente: string;
+  readonly autor: string;
+}
+
+type Imediata = (n: Negocio, autor: string) => void;
+
+/** Ações que acontecem num clique, sem janela. */
+const IMEDIATAS: Partial<Readonly<Record<IdAcao, Imediata>>> = {
+  confirmar: (n, a) => mudarStatusCompromisso(n.id, 'confirmado', a),
+  realizar: (n, a) => mudarStatusCompromisso(n.id, 'realizado', a),
+  projeto_pronto: (n, a) => mudarStatusManual(n.id, 'pronto', a),
+  versao_pronta: (n, a) => mudarStatusManual(n.id, 'versao_pronta', a),
+  marcar_assinado: (n, a) => marcarAssinado(n.id, a),
+  retomar: (n, a) => irPara(n.id, 'lead', a),
+};
+
+const ROTA: Partial<Readonly<Record<IdAcao, string>>> = { abrir_mesa: 'proposta', emitir_contrato: 'contrato' };
+
+/** Janela aberta pela ação (tipo de compromisso quando é agendamento). */
+type Janela = { readonly qual: 'agendar'; readonly tipo: TipoCompromisso } | { readonly qual: 'contato' | 'qualificar' | 'classificar' | 'depois' };
+
+const JANELA: Partial<Readonly<Record<IdAcao, 'contato' | 'qualificar' | 'classificar' | 'depois'>>> = {
+  registrar_contato: 'contato', qualificar: 'qualificar', classificar: 'classificar', depois_apresentacao: 'depois',
+};
+
+export function BotaoAcao({ negocio, acao, nomeCliente, autor }: Props) {
+  const navegar = useNavigate();
+  const [janela, setJanela] = useState<Janela | null>(null);
+
+  function clicar() {
+    const imediata = IMEDIATAS[acao.id];
+    if (imediata) { imediata(negocio, autor); return; }
+    const rota = ROTA[acao.id];
+    if (rota) { void navegar(`/comercial/negocios/${negocio.id}/${rota}`); return; }
+    if (acao.tipo) { setJanela({ qual: 'agendar', tipo: acao.tipo }); return; }
+    const qual = JANELA[acao.id];
+    if (qual) setJanela({ qual });
+  }
+
+  return (
+    <>
+      <button type="button" onClick={clicar} className="mt-2 w-full rounded-md bg-primaria px-3 py-2 text-sm font-semibold text-white hover:bg-primaria-escura">
+        {acao.rotulo}
+      </button>
+      {janela ? <JanelaAcao janela={janela} negocio={negocio} nomeCliente={nomeCliente} autor={autor} aoFechar={() => setJanela(null)} /> : null}
+    </>
+  );
+}
+
+function JanelaAcao({ janela, ...p }: { readonly janela: Janela; readonly negocio: Negocio; readonly nomeCliente: string; readonly autor: string; readonly aoFechar: () => void }) {
+  switch (janela.qual) {
+    case 'agendar': return <DialogoAgendar {...p} tipo={janela.tipo} />;
+    case 'contato': return <DialogoContato {...p} />;
+    case 'qualificar': return <DialogoQualificar {...p} />;
+    case 'classificar': return <DialogoClassificar {...p} />;
+    case 'depois': return <DialogoDepoisApresentacao {...p} />;
+  }
+}

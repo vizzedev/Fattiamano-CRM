@@ -6,20 +6,33 @@
 import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from './exemplos';
 import { alertaDoNegocio, DIAS_ALERTA_PARADO, podeMoverPara } from './logic';
-import type { Negocio } from './schemas';
+import type { Compromisso, Negocio } from './schemas';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
 if (!primeiro) throw new Error('Exemplos vazios');
-const base: Negocio = { ...primeiro, etapa: 'contato', situacao: 'aberto', aprovacao: undefined, proximoContato: '2026-12-10', ultimoContato: '2026-12-01' };
+const base: Negocio = { ...primeiro, etapa: 'lead', status: 'em_contato', etapaDesde: '2026-12-01', compromissos: [], situacao: 'aberto', aprovacao: undefined, ultimoContato: '2026-12-01' };
+const visita = (status: Compromisso['status'], inicio: string): Compromisso => ({ id: 'v', tipo: 'visita', status, inicio, duracaoMin: 60, local: 'Showroom', responsavel: 'X', observacao: '' });
 
 describe('alertaDoNegocio', () => {
-  it('avisa parado a partir de 3 dias sem contato', () => {
+  it('avisa parado a partir de 3 dias sem movimento', () => {
     expect(DIAS_ALERTA_PARADO).toBe(3);
     expect(alertaDoNegocio(base, '2026-12-03T12:00:00Z')).toBeNull();
     expect(alertaDoNegocio(base, '2026-12-04T12:00:00Z')).toEqual({ tipo: 'parado', dias: 3 });
   });
-  it('aprovação pendente tem prioridade', () => {
-    const n: Negocio = { ...base, aprovacao: { descontoPct: 10, situacao: 'pendente', pedidoPor: 'X' } };
+  it('não conta parado enquanto o compromisso futuro aguarda', () => {
+    const n: Negocio = { ...base, etapa: 'visita', compromissos: [visita('agendado', '2026-12-20T10:00')] };
+    expect(alertaDoNegocio(n, '2026-12-10T12:00:00Z')).toBeNull();
+  });
+  it('avisa compromisso que passou sem ser marcado', () => {
+    const n: Negocio = { ...base, etapa: 'visita', compromissos: [visita('confirmado', '2026-12-02T10:00')] };
+    expect(alertaDoNegocio(n, '2026-12-03T09:00:00Z')).toEqual({ tipo: 'vencido' });
+  });
+  it('avisa projeto fora do prazo', () => {
+    const n: Negocio = { ...base, etapa: 'projeto', status: 'em_desenvolvimento', prazoProjeto: '2026-12-05' };
+    expect(alertaDoNegocio(n, '2026-12-06T09:00:00Z')).toEqual({ tipo: 'prazo_projeto' });
+  });
+  it('aprovação pendente tem prioridade na negociação', () => {
+    const n: Negocio = { ...base, etapa: 'negociacao', aprovacao: { descontoPct: 10, situacao: 'pendente', pedidoPor: 'X' } };
     expect(alertaDoNegocio(n, '2026-12-20T00:00:00Z')).toEqual({ tipo: 'aprovacao' });
   });
   it('negócio perdido não gera alerta', () => {
@@ -28,14 +41,14 @@ describe('alertaDoNegocio', () => {
 });
 
 describe('podeMoverPara', () => {
-  it('não fecha sem ambientes', () => {
-    expect(podeMoverPara({ ...base, ambientes: [] }, 'fechamento').ok).toBe(false);
+  it('não vai para contrato sem ambientes', () => {
+    expect(podeMoverPara({ ...base, ambientes: [] }, 'contrato').ok).toBe(false);
   });
-  it('não fecha com desconto pendente', () => {
+  it('não vai para contrato com desconto pendente', () => {
     const n: Negocio = { ...base, aprovacao: { descontoPct: 10, situacao: 'pendente', pedidoPor: 'X' } };
-    expect(podeMoverPara(n, 'fechamento').ok).toBe(false);
+    expect(podeMoverPara(n, 'contrato').ok).toBe(false);
   });
-  it('recusa etapa de outro funil', () => {
-    expect(podeMoverPara({ ...base, tipo: 'soltos' }, 'congelado').ok).toBe(false);
+  it('soltos não têm briefing', () => {
+    expect(podeMoverPara({ ...base, tipo: 'soltos' }, 'briefing').ok).toBe(false);
   });
 });

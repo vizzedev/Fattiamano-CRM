@@ -6,6 +6,7 @@
 import { Route, Routes } from 'react-router-dom';
 import type { Perfil } from '@/features/10-acesso';
 import { LayoutComercial } from './00-base/components/LayoutComercial';
+import { TelaAgenda } from './10-funil/components/TelaAgenda';
 import { TelaFunil } from './10-funil/components/TelaFunil';
 import { TelaNegocio } from './20-negocio/components/TelaNegocio';
 import { MesaNegociacao } from './30-negociacao/components/MesaNegociacao';
@@ -25,6 +26,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
     <Routes>
       <Route element={<LayoutComercial perfil={perfil} />}>
         <Route index element={<TelaFunil perfil={perfil} />} />
+        <Route path="agenda" element={<TelaAgenda perfil={perfil} />} />
         <Route path="negocios/:id" element={<TelaNegocio perfil={perfil} />} />
         <Route path="negocios/:id/proposta" element={<MesaNegociacao perfil={perfil} />} />
         <Route path="aprovacoes" element={<TelaAprovacoes perfil={perfil} />} />

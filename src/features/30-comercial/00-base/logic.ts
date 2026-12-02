@@ -3,10 +3,10 @@
  * Título: Comercial › Base › Regras do funil (etapas, alertas)
  * BREX:   FTT-00-00-00-022A
  */
-import { ETAPAS_PLANEJADOS, ETAPAS_SOLTOS, type Etapa, type Negocio, type TipoNegocio } from './schemas';
+import { compromissoDaEtapa, PENDENTES, statusDoNegocio } from './etapas';
+import { ETAPAS_PLANEJADOS, ETAPAS_SOLTOS, type Etapa, type Negocio, type StatusEtapa, type TipoNegocio } from './schemas';
 
 export const DIAS_ALERTA_PARADO = 3;
-const ETAPAS_COM_ALERTA: ReadonlySet<Etapa> = new Set<Etapa>(['contato', 'devolutiva', 'retorno', 'envio_proposta']);
 const MS_DIA = 86_400_000;
 
 export function etapasDoTipo(tipo: TipoNegocio): readonly Etapa[] {
@@ -20,16 +20,54 @@ export function diasEntre(deIso: string, ateIso: string): number {
   return Math.floor((ate - de) / MS_DIA);
 }
 
-export type Alerta = { readonly tipo: 'parado'; readonly dias: number } | { readonly tipo: 'aprovacao' } | { readonly tipo: 'atrasado' };
+export type Alerta =
+  | { readonly tipo: 'parado'; readonly dias: number }
+  | { readonly tipo: 'aprovacao' }
+  | { readonly tipo: 'vencido' }
+  | { readonly tipo: 'prazo_projeto' }
+  | { readonly tipo: 'retomar' };
+
+/** Status em que o próximo passo depende da vendedora (contam como parados). */
+const ESPERANDO_VENDEDORA: ReadonlySet<StatusEtapa> = new Set<StatusEtapa>([
+  'novo', 'em_contato', 'qualificado', 'a_agendar', 'realizado', 'nao_compareceu', 'cancelado', 'pronto', 'versao_pronta', 'em_negociacao', 'a_emitir', 'emitido',
+]);
+
+function compromissoVencido(n: Negocio, agoraIso: string): boolean {
+  const c = compromissoDaEtapa(n);
+  return c !== undefined && PENDENTES.has(c.status) && c.inicio !== '' && c.inicio.slice(0, 10) < agoraIso.slice(0, 10);
+}
+
+/** Alerta das etapas com prazo próprio (nutrição e projeto); undefined se a etapa não tem. */
+function alertaDePrazo(n: Negocio, hoje: string): Alerta | null | undefined {
+  if (n.etapa === 'nutricao') return n.retomarEm !== undefined && n.retomarEm <= hoje ? { tipo: 'retomar' } : null;
+  if (n.etapa !== 'projeto' || n.status !== 'em_desenvolvimento') return undefined;
+  return n.prazoProjeto !== undefined && n.prazoProjeto < hoje ? { tipo: 'prazo_projeto' } : null;
+}
+
+function alertaParado(n: Negocio, agoraIso: string): Alerta | null {
+  const ultimo = n.ultimoContato > n.etapaDesde ? n.ultimoContato : n.etapaDesde;
+  const dias = diasEntre(ultimo, agoraIso);
+  return ESPERANDO_VENDEDORA.has(statusDoNegocio(n)) && dias >= DIAS_ALERTA_PARADO ? { tipo: 'parado', dias } : null;
+}
 
 /** Alerta principal de um negócio aberto, ou null. */
-export function alertaDoNegocio(negocio: Negocio, hojeIso: string): Alerta | null {
+export function alertaDoNegocio(negocio: Negocio, agoraIso: string): Alerta | null {
   if (negocio.situacao !== 'aberto') return null;
-  if (negocio.aprovacao?.situacao === 'pendente') return { tipo: 'aprovacao' };
-  if (negocio.proximoContato < hojeIso.slice(0, 10)) return { tipo: 'atrasado' };
-  const dias = diasEntre(negocio.ultimoContato, hojeIso);
-  if (ETAPAS_COM_ALERTA.has(negocio.etapa) && dias >= DIAS_ALERTA_PARADO) return { tipo: 'parado', dias };
-  return null;
+  if (negocio.aprovacao?.situacao === 'pendente' && negocio.etapa === 'negociacao') return { tipo: 'aprovacao' };
+  if (compromissoVencido(negocio, agoraIso)) return { tipo: 'vencido' };
+  const prazo = alertaDePrazo(negocio, agoraIso.slice(0, 10));
+  return prazo === undefined ? alertaParado(negocio, agoraIso) : prazo;
+}
+
+/** Texto curto do alerta (card e "Para fazer hoje"). */
+export function textoDoAlerta(a: Alerta): string {
+  switch (a.tipo) {
+    case 'aprovacao': return 'Desconto aguardando aprovação';
+    case 'vencido': return 'Compromisso passou sem ser marcado';
+    case 'prazo_projeto': return 'Projeto passou do prazo';
+    case 'retomar': return 'Hora de retomar o contato';
+    case 'parado': return `Parado há ${a.dias} dias`;
+  }
 }
 
 export type ResultadoMudanca = { readonly ok: true } | { readonly ok: false; readonly motivo: string };
@@ -39,10 +77,10 @@ export function podeMoverPara(negocio: Negocio, destino: Etapa): ResultadoMudanc
   if (!etapasDoTipo(negocio.tipo).includes(destino)) {
     return { ok: false, motivo: 'Esta etapa não existe neste funil.' };
   }
-  if (destino === 'fechamento' && negocio.ambientes.filter((a) => a.ativo).length === 0) {
+  if (destino === 'contrato' && negocio.ambientes.filter((a) => a.ativo).length === 0) {
     return { ok: false, motivo: 'Para fechar, o negócio precisa de uma proposta com ambientes.' };
   }
-  if (destino === 'fechamento' && negocio.aprovacao?.situacao === 'pendente') {
+  if (destino === 'contrato' && negocio.aprovacao?.situacao === 'pendente') {
     return { ok: false, motivo: 'Há um desconto esperando aprovação. Resolva antes de fechar.' };
   }
   return { ok: true };

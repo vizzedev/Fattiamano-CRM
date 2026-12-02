@@ -9,8 +9,9 @@ import { ArrowLeft } from 'lucide-react';
 import { Botao, Etiqueta } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
 import { podeMoverPara } from '../../00-base/logic';
-import { ROTULO_ETAPA, type Etapa } from '../../00-base/schemas';
-import { marcarPerdido, moverEtapa } from '../../00-base/acoes-negocio';
+import type { Etapa } from '../../00-base/schemas';
+import { irPara } from '../../00-base/acoes-agenda';
+import { marcarPerdido } from '../../00-base/acoes-negocio';
 import { useComercial } from '../../00-base/store';
 import { BarraEtapas } from './BarraEtapas';
 import { Historico } from './Historico';
@@ -31,7 +32,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
     if (!negocio || etapa === negocio.etapa) return;
     const r = podeMoverPara(negocio, etapa);
     setAviso(r.ok ? '' : r.motivo);
-    if (r.ok) moverEtapa(negocio.id, etapa, perfil.nome, ROTULO_ETAPA[etapa]);
+    if (r.ok) irPara(negocio.id, etapa, perfil.nome);
   }
 
   return (

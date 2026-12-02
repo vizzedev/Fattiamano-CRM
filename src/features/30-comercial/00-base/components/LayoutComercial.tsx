@@ -14,6 +14,7 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
   const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente').length;
   const abas = [
     { rota: '/comercial', rotulo: 'Funil' },
+    { rota: '/comercial/agenda', rotulo: 'Agenda' },
     { rota: '/comercial/clientes', rotulo: 'Clientes' },
     { rota: '/comercial/profissionais', rotulo: 'Profissionais' },
     { rota: '/comercial/projetistas', rotulo: 'Projetistas' },

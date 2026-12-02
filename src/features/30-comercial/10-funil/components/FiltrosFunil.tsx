@@ -36,14 +36,14 @@ export function FiltrosFunil({ tipo, setTipo, vendedora, setVendedora, vendedora
         ))}
       </div>
       <label className="flex items-center gap-2 text-sm text-texto-suave">
-        Vendedora
+        Pessoa
         <select
           value={vendedora}
           disabled={travado}
           onChange={(e) => setVendedora(e.target.value)}
           className="h-9 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto"
         >
-          <option value="">Todas</option>
+          <option value="">Todos</option>
           {vendedoras.map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
       </label>

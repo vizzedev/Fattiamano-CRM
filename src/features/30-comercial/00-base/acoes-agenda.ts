@@ -1,0 +1,119 @@
+/**
+ * DMC:    FTT-30-00-10-330A
+ * Título: Comercial › Base › Ações de etapa e de compromisso (agendar, status, classificar)
+ * BREX:   FTT-00-00-00-022A
+ */
+import { compromissoAtual, COMPROMISSO_DA_ETAPA, ROTULO_COMPROMISSO, ROTULO_STATUS, STATUS_INICIAL } from './etapas';
+import type { Atividade, Compromisso, Etapa, Negocio, StatusCompromisso, StatusManual, TipoCompromisso } from './schemas';
+import { ROTULO_ETAPA } from './schemas';
+import { alterarNegocio, auditar, hoje, novaAtividade, novoId } from './store';
+
+export const DIAS_PRAZO_PROJETO = 15;
+export const DIAS_NUTRICAO = 30;
+
+const MS_DIA = 86_400_000;
+export const emDias = (dias: number, base = hoje()): string => new Date(Date.parse(base) + dias * MS_DIA).toISOString().slice(0, 10);
+
+function comAtividade(n: Negocio, texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): Negocio {
+  const contato = tipo === 'sistema' ? n.ultimoContato : hoje();
+  return { ...n, ultimoContato: contato, atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] };
+}
+
+/** Compromisso novo "a agendar" ao entrar numa etapa cujo último compromisso já terminou. */
+function abrirCompromisso(n: Negocio, tipo: TipoCompromisso): readonly Compromisso[] {
+  const atual = compromissoAtual(n, tipo);
+  if (atual && atual.status !== 'realizado' && atual.status !== 'cancelado') return n.compromissos;
+  const novo: Compromisso = { id: novoId('cp-'), tipo, status: 'a_agendar', inicio: '', duracaoMin: 60, local: '', responsavel: '', observacao: '' };
+  return [...n.compromissos, novo];
+}
+
+/** Leva o negócio para outra etapa, com o status inicial dela. */
+export function entrarNaEtapa(n: Negocio, etapa: Etapa, autor: string): Negocio {
+  if (n.etapa === etapa) return n;
+  const tipo = COMPROMISSO_DA_ETAPA[etapa];
+  const base: Negocio = {
+    ...n, etapa, etapaDesde: hoje(), status: STATUS_INICIAL[etapa], situacao: 'aberto',
+    compromissos: tipo ? abrirCompromisso(n, tipo) : n.compromissos,
+    prazoProjeto: etapa === 'projeto' ? emDias(DIAS_PRAZO_PROJETO) : n.prazoProjeto,
+    retomarEm: etapa === 'nutricao' ? emDias(DIAS_NUTRICAO) : n.retomarEm,
+  };
+  return comAtividade(base, `Movido para ${ROTULO_ETAPA[etapa]}.`, autor);
+}
+
+export function irPara(id: string, etapa: Etapa, autor: string): void {
+  alterarNegocio(id, (n) => entrarNaEtapa(n, etapa, autor));
+}
+
+export function mudarStatusManual(id: string, status: StatusManual, autor: string, nota = ''): void {
+  const tipo = status === 'em_contato' || status === 'qualificado' ? 'contato' : 'sistema';
+  alterarNegocio(id, (n) => comAtividade({ ...n, status }, `${ROTULO_STATUS[status]}.${nota ? ` ${nota}` : ''}`, autor, tipo));
+}
+
+export interface DadosAgendamento {
+  readonly inicio: string;
+  readonly local: string;
+  readonly responsavel: string;
+  readonly observacao: string;
+}
+
+function trocarCompromisso(n: Negocio, tipo: TipoCompromisso, mudar: (c: Compromisso) => Compromisso): readonly Compromisso[] {
+  const atual = compromissoAtual(n, tipo);
+  if (!atual) return [...n.compromissos, mudar({ id: novoId('cp-'), tipo, status: 'a_agendar', inicio: '', duracaoMin: 60, local: '', responsavel: '', observacao: '' })];
+  return n.compromissos.map((c) => (c.id === atual.id ? mudar(c) : c));
+}
+
+/** No briefing, quem conduz vira a projetista do negócio se ainda não houver uma. */
+function projetistaDoBriefing(n: Negocio, tipo: TipoCompromisso, responsavel: string): string {
+  return tipo === 'briefing' && !n.projetista ? responsavel : n.projetista;
+}
+
+/** Agenda (ou remarca) o compromisso e leva o card para a etapa dele. */
+export function agendar(id: string, tipo: TipoCompromisso, d: DadosAgendamento, autor: string): void {
+  const etapa: Etapa = tipo;
+  alterarNegocio(id, (n0) => {
+    const n = entrarNaEtapa(n0, etapa, autor);
+    const anterior = compromissoAtual(n, tipo);
+    const remarcando = anterior !== undefined && anterior.inicio !== '' && anterior.status !== 'realizado';
+    const status: StatusCompromisso = remarcando ? 'remarcado' : 'agendado';
+    const fechado = anterior?.status === 'realizado' || anterior?.status === 'cancelado';
+    const base: Negocio = fechado ? { ...n, compromissos: abrirCompromisso(n, tipo) } : n;
+    const compromissos = trocarCompromisso(base, tipo, (c) => ({ ...c, ...d, status }));
+    const quando = `${d.inicio.slice(8, 10)}/${d.inicio.slice(5, 7)} às ${d.inicio.slice(11, 16)}`;
+    return comAtividade({ ...base, compromissos, projetista: projetistaDoBriefing(base, tipo, d.responsavel) }, `${ROTULO_COMPROMISSO[tipo]} ${remarcando ? 'remarcada' : 'agendada'} para ${quando} (${d.local}, ${d.responsavel}).`, autor, 'contato');
+  });
+  auditar(autor, 'Agendamento', `${ROTULO_COMPROMISSO[tipo]} no negócio ${id}: ${d.inicio}.`);
+}
+
+/** Briefing realizado manda o projeto para a projetista, com prazo. */
+function depoisDeRealizar(n: Negocio, tipo: TipoCompromisso, autor: string): Negocio {
+  if (tipo !== 'briefing') return n;
+  return entrarNaEtapa(n, 'projeto', autor);
+}
+
+/** Muda o status do compromisso da etapa atual. */
+export function mudarStatusCompromisso(id: string, status: StatusCompromisso, autor: string): void {
+  alterarNegocio(id, (n) => {
+    const tipo = COMPROMISSO_DA_ETAPA[n.etapa];
+    if (!tipo) return n;
+    const comNovo = { ...n, compromissos: trocarCompromisso(n, tipo, (c) => ({ ...c, status })) };
+    const tipoAtv: Atividade['tipo'] = status === 'realizado' ? (tipo === 'visita' ? 'visita' : 'reuniao') : 'sistema';
+    const registrado = comAtividade(comNovo, `${ROTULO_COMPROMISSO[tipo]}: ${ROTULO_STATUS[status].toLowerCase()}.`, autor, tipoAtv);
+    return status === 'realizado' ? depoisDeRealizar(registrado, tipo, autor) : registrado;
+  });
+}
+
+export type Classificacao = 'avancar' | 'nutricao' | 'sem_potencial';
+
+/** Depois da visita: segue (briefing ou proposta), vai para nutrição ou é perdido. */
+export function classificarVisita(id: string, destino: Classificacao, autor: string): void {
+  alterarNegocio(id, (n) => {
+    if (destino === 'sem_potencial') return comAtividade({ ...n, situacao: 'perdido', motivoPerda: 'Sem potencial' }, 'Visita classificada: sem potencial.', autor);
+    if (destino === 'nutricao') return entrarNaEtapa(n, 'nutricao', autor);
+    return entrarNaEtapa(n, n.tipo === 'planejados' ? 'briefing' : 'negociacao', autor);
+  });
+}
+
+export function marcarAssinado(id: string, autor: string): void {
+  alterarNegocio(id, (n) => comAtividade({ ...n, assinadoEm: hoje(), situacao: 'ganho' }, 'Contrato assinado pelo cliente.', autor));
+  auditar(autor, 'Contrato assinado', `Negócio ${id}.`);
+}
