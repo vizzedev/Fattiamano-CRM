@@ -4,20 +4,29 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useSyncExternalStore } from 'react';
-import { CLIENTES_EXEMPLO, NEGOCIOS_EXEMPLO } from './exemplos';
-import type { Ambiente, Atividade, Cliente, Etapa, Negocio, Origem, TipoNegocio } from './schemas';
+import { CLIENTES_EXEMPLO, CONFIGURACAO_EXEMPLO, NEGOCIOS_EXEMPLO, PROFISSIONAIS_EXEMPLO } from './exemplos';
+import type { Atividade, Cliente, Configuracao, Negocio, Profissional, RegistroAuditoria } from './schemas';
 
 export interface EstadoComercial {
   readonly clientes: readonly Cliente[];
   readonly negocios: readonly Negocio[];
+  readonly profissionais: readonly Profissional[];
+  readonly config: Configuracao;
+  readonly auditoria: readonly RegistroAuditoria[];
 }
 
-let estado: EstadoComercial = { clientes: CLIENTES_EXEMPLO, negocios: NEGOCIOS_EXEMPLO };
+const MAX_AUDITORIA = 500;
+
+let estado: EstadoComercial = { clientes: CLIENTES_EXEMPLO, negocios: NEGOCIOS_EXEMPLO, profissionais: PROFISSIONAIS_EXEMPLO, config: CONFIGURACAO_EXEMPLO, auditoria: [] };
 const ouvintes = new Set<() => void>();
 let seq = 100;
 
-function definir(novo: EstadoComercial): void {
-  estado = novo;
+export const lerEstado = (): EstadoComercial => estado;
+export const novoId = (prefixo: string): string => `${prefixo}${++seq}`;
+export const hoje = (): string => new Date().toISOString().slice(0, 10);
+
+export function definir(mudar: (e: EstadoComercial) => EstadoComercial): void {
+  estado = mudar(estado);
   ouvintes.forEach((f) => f());
 }
 
@@ -25,74 +34,16 @@ export function useComercial(): EstadoComercial {
   return useSyncExternalStore((f) => { ouvintes.add(f); return () => ouvintes.delete(f); }, () => estado);
 }
 
-const hoje = (): string => new Date().toISOString().slice(0, 10);
-const novaAtividade = (texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): Atividade => ({ id: `at-${++seq}`, data: new Date().toISOString(), tipo, texto, autor });
+export function novaAtividade(texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): Atividade {
+  return { id: novoId('at-'), data: new Date().toISOString(), tipo, texto, autor };
+}
+
+/** Registra na trilha de auditoria (mais recente primeiro). */
+export function auditar(usuario: string, acao: string, detalhe: string): void {
+  const r: RegistroAuditoria = { id: novoId('au-'), data: new Date().toISOString(), usuario, acao, detalhe };
+  definir((e) => ({ ...e, auditoria: [r, ...e.auditoria].slice(0, MAX_AUDITORIA) }));
+}
 
 export function alterarNegocio(id: string, mudar: (n: Negocio) => Negocio): void {
-  definir({ ...estado, negocios: estado.negocios.map((n) => (n.id === id ? mudar(n) : n)) });
-}
-
-export function registrar(id: string, texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): void {
-  alterarNegocio(id, (n) => ({ ...n, ultimoContato: tipo === 'sistema' ? n.ultimoContato : hoje(), atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] }));
-}
-
-export function moverEtapa(id: string, etapa: Etapa, autor: string, rotulo: string): void {
-  alterarNegocio(id, (n) => ({ ...n, etapa, situacao: etapa === 'fechamento' ? 'ganho' : 'aberto', atividades: [novaAtividade(`Movido para ${rotulo}.`, autor), ...n.atividades] }));
-}
-
-export function marcarPerdido(id: string, motivo: string, autor: string): void {
-  alterarNegocio(id, (n) => ({ ...n, situacao: 'perdido', motivoPerda: motivo, atividades: [novaAtividade(`Marcado como perdido: ${motivo}.`, autor), ...n.atividades] }));
-}
-
-export function trocarAmbientes(id: string, ambientes: readonly Ambiente[], autor: string): void {
-  alterarNegocio(id, (n) => ({ ...n, ambientes, versaoProjeto: n.versaoProjeto + 1, aprovacao: undefined, atividades: [novaAtividade(`Projeto R${n.versaoProjeto + 1} importado do PROMOB, ${ambientes.length} ambientes.`, autor, 'projeto'), ...n.atividades] }));
-}
-
-export interface DadosNovoLead {
-  readonly nome: string;
-  readonly telefone: string;
-  readonly origem: Origem;
-  readonly arquiteto: string;
-  readonly tipos: readonly TipoNegocio[];
-  readonly vendedora: string;
-}
-
-export function criarLead(d: DadosNovoLead): string {
-  const clienteId = `c${++seq}`;
-  const cliente: Cliente = { id: clienteId, nome: d.nome, telefone: d.telefone, email: '', documento: '', endereco: '', origem: d.origem };
-  const negocios: Negocio[] = d.tipos.map((tipo) => ({
-    id: `n${++seq}`, clienteId, titulo: d.nome, tipo, etapa: 'contato', situacao: 'aberto', vendedora: d.vendedora, projetista: '',
-    captacao: d.origem === 'arquiteto' && d.arquiteto !== '' ? d.arquiteto : d.vendedora, arquiteto: d.arquiteto, proximoContato: hoje(), ultimoContato: hoje(), versaoProjeto: 0, ambientes: [],
-    descontoPct: 0, parcelasSaldo: 5, atividades: [novaAtividade('Lead cadastrado.', d.vendedora)],
-  }));
-  definir({ clientes: [cliente, ...estado.clientes], negocios: [...negocios, ...estado.negocios] });
-  return clienteId;
-}
-
-export function ajustarProposta(id: string, mudanca: Partial<Pick<Negocio, 'descontoPct' | 'parcelasSaldo'>>): void {
-  alterarNegocio(id, (n) => {
-    const novoDesconto = mudanca.descontoPct ?? n.descontoPct;
-    const aprovacao = n.aprovacao && novoDesconto > n.aprovacao.descontoPct ? undefined : n.aprovacao;
-    return { ...n, ...mudanca, aprovacao };
-  });
-}
-
-export function alternarAmbiente(id: string, ambienteId: string): void {
-  alterarNegocio(id, (n) => ({ ...n, ambientes: n.ambientes.map((a) => (a.id === ambienteId ? { ...a, ativo: !a.ativo } : a)) }));
-}
-
-export function pedirAprovacao(id: string, autor: string): void {
-  alterarNegocio(id, (n) => ({
-    ...n,
-    aprovacao: { descontoPct: n.descontoPct, situacao: 'pendente', pedidoPor: autor },
-    atividades: [novaAtividade(`Pedido de aprovação de ${n.descontoPct.toLocaleString('pt-BR')}% de desconto.`, autor), ...n.atividades],
-  }));
-}
-
-export function decidirAprovacao(id: string, aprovar: boolean, autor: string, motivo = ''): void {
-  alterarNegocio(id, (n) => {
-    if (!n.aprovacao) return n;
-    const texto = aprovar ? `Desconto de ${n.aprovacao.descontoPct}% aprovado.` : `Desconto recusado: ${motivo}`;
-    return { ...n, aprovacao: { ...n.aprovacao, situacao: aprovar ? 'aprovada' : 'recusada', decididoPor: autor, motivo }, atividades: [novaAtividade(texto, autor), ...n.atividades] };
-  });
+  definir((e) => ({ ...e, negocios: e.negocios.map((n) => (n.id === id ? mudar(n) : n)) }));
 }

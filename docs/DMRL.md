@@ -5,34 +5,34 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | DMC | Título | Arquivo | Status |
 | --- | --- | --- | --- |
 | FTT-00-00-00-022A | BREX computável — ESLint | brex/eslint.brex.js | nao-verificado |
-| FTT-00-00-00-022B | BREX — configuração ESLint do projeto | eslint.config.js | nao-verificado |
-| FTT-00-00-00-022C | BREX — fronteiras entre sistemas | brex/.dependency-cruiser.cjs | nao-verificado |
-| FTT-00-00-00-022D | BREX — verificação DMC x DMRL | brex/check-dmc.ts | nao-verificado |
+| FTT-00-00-00-022B | BREX computável — configuração ESLint do projeto | eslint.config.js | nao-verificado |
+| FTT-00-00-00-022C | BREX computável — fronteiras entre sistemas | brex/.dependency-cruiser.cjs | nao-verificado |
+| FTT-00-00-00-022D | BREX computável — verificação de cabeçalhos DMC x DMRL | brex/check-dmc.ts | nao-verificado |
 | FTT-00-00-00-100A | Núcleo › Tipos globais | src/types/global.d.ts | nao-verificado |
 | FTT-00-00-10-200A | Núcleo › Configuração › Leitura da configuração pública | src/lib/config.ts | nao-verificado |
 | FTT-00-00-10-300A | Núcleo › Configuração › Cliente Supabase | src/lib/supabase.ts | nao-verificado |
 | FTT-00-10-00-000A | Núcleo › Design system › Interface pública | src/components/ui/index.ts | nao-verificado |
-| FTT-00-10-00-400A | Núcleo › Design system › Tokens | src/styles/tokens.css | nao-verificado |
+| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano) | src/styles/tokens.css | nao-verificado |
 | FTT-00-10-10-400A | Núcleo › Design system › Botão | src/components/ui/Botao.tsx | nao-verificado |
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
-| FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
-| FTT-00-20-10-400A | Núcleo › Layout › Página em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
+| FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
+| FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
 | FTT-00-20-20-400A | Núcleo › Layout › Página inicial | src/features/00-nucleo/10-layout/components/PaginaInicio.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |
 | FTT-10-00-00-000A | Identidade e acesso › Interface pública | src/features/10-acesso/index.ts | nao-verificado |
 | FTT-10-10-00-100A | Identidade e acesso › Sessão › Tipos e schemas | src/features/10-acesso/10-sessao/schemas.ts | nao-verificado |
-| FTT-10-10-00-200A | Identidade e acesso › Sessão › Permissão e alçada | src/features/10-acesso/10-sessao/logic.ts | nao-verificado |
-| FTT-10-10-00-300A | Identidade e acesso › Sessão › Login e perfil | src/features/10-acesso/10-sessao/api.ts | nao-verificado |
+| FTT-10-10-00-200A | Identidade e acesso › Sessão › Regras de permissão e alçada | src/features/10-acesso/10-sessao/logic.ts | nao-verificado |
+| FTT-10-10-00-300A | Identidade e acesso › Sessão › Acesso a dados (login e perfil) | src/features/10-acesso/10-sessao/api.ts | nao-verificado |
 | FTT-10-10-10-300A | Identidade e acesso › Sessão › Hook da sessão atual | src/features/10-acesso/10-sessao/useSessao.ts | nao-verificado |
 | FTT-10-10-00-400A | Identidade e acesso › Sessão › Tela de login | src/features/10-acesso/10-sessao/components/TelaLogin.tsx | nao-verificado |
-| FTT-10-10-00-600A | Identidade e acesso › Sessão › Perfis e RLS | supabase/migrations/20261202000001_perfis.sql | nao-verificado |
-| FTT-10-10-90-600A | Identidade e acesso › Sessão › Primeiro acesso (modelo) | supabase/seed.sql | nao-verificado |
-| FTT-10-10-00-700A | Identidade e acesso › Sessão › Testes | src/features/10-acesso/10-sessao/logic.test.ts | nao-verificado |
+| FTT-10-10-00-600A | Identidade e acesso › Sessão › Perfis de usuário e permissões (RLS) | supabase/migrations/20261202000001_perfis.sql | nao-verificado |
+| FTT-10-10-90-600A | Identidade e acesso › Sessão › Primeiro acesso da diretoria (modelo) | supabase/seed.sql | nao-verificado |
+| FTT-10-10-00-700A | Identidade e acesso › Sessão › Testes das regras de permissão e alçada | src/features/10-acesso/10-sessao/logic.test.ts | nao-verificado |
 | FTT-90-00-00-900A | Infraestrutura › Configuração do Vite | vite.config.ts | nao-verificado |
-| FTT-90-10-00-500A | Infraestrutura › Servidor web | server/index.ts | nao-verificado |
-| FTT-90-10-00-900A | Infraestrutura › Imagem de produção | Dockerfile | nao-verificado |
+| FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração) | server/index.ts | nao-verificado |
+| FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas do comercial e aviso de protótipo | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
@@ -46,7 +46,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-20-20-400A | Comercial › Negócio › Histórico e registro de contato | src/features/30-comercial/20-negocio/components/Historico.tsx | nao-verificado |
 | FTT-30-20-30-400A | Comercial › Negócio › Resumo da proposta e do projeto | src/features/30-comercial/20-negocio/components/ResumoLateral.tsx | nao-verificado |
 | FTT-30-20-00-400A | Comercial › Negócio › Tela do negócio | src/features/30-comercial/20-negocio/components/TelaNegocio.tsx | nao-verificado |
-| FTT-30-30-30-400A | Comercial › Negociação › Desconto, pagamento e alçada | src/features/30-comercial/30-negociacao/components/ControlesProposta.tsx | nao-verificado |
+| FTT-30-30-30-400A | Comercial › Negociação › Desconto, alçada e RT | src/features/30-comercial/30-negociacao/components/ControlesProposta.tsx | nao-verificado |
 | FTT-30-30-20-400A | Comercial › Negociação › Ambientes e importação do PROMOB | src/features/30-comercial/30-negociacao/components/ListaAmbientes.tsx | nao-verificado |
 | FTT-30-30-00-400A | Comercial › Negociação › Mesa de negociação | src/features/30-comercial/30-negociacao/components/MesaNegociacao.tsx | nao-verificado |
 | FTT-30-30-40-400A | Comercial › Negociação › Fila de aprovações de desconto | src/features/30-comercial/30-negociacao/components/TelaAprovacoes.tsx | nao-verificado |
@@ -61,7 +61,38 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-00-20-200A | Núcleo › Formatação › Moeda, número e data no padrão brasileiro | src/lib/formato.ts | nao-verificado |
 | FTT-00-00-30-200A | Núcleo › Utilidades › Leitura de campos de formulário | src/lib/formulario.ts | nao-verificado |
 | FTT-30-00-00-700A | Comercial › Base › Testes das regras do funil | src/features/30-comercial/00-base/logic.test.ts | nao-verificado |
+| FTT-30-00-10-320A | Comercial › Base › Ações de cadastro e configuração | src/features/30-comercial/00-base/acoes-cadastro.ts | nao-verificado |
+| FTT-30-00-10-310A | Comercial › Base › Ações sobre negócios (funil, proposta, aprovação, contrato) | src/features/30-comercial/00-base/acoes-negocio.ts | nao-verificado |
+| FTT-30-20-40-400A | Comercial › Negócio › Alterar quem trouxe o contato | src/features/30-comercial/20-negocio/components/EditarCaptacao.tsx | nao-verificado |
+| FTT-30-30-60-400A | Comercial › Negociação › Cronograma de pagamento | src/features/30-comercial/30-negociacao/components/Cronograma.tsx | nao-verificado |
+| FTT-30-30-70-400A | Comercial › Negociação › DRE do negócio (oculto por padrão) | src/features/30-comercial/30-negociacao/components/PainelDre.tsx | nao-verificado |
+| FTT-30-30-50-400A | Comercial › Negociação › Configuração do pagamento | src/features/30-comercial/30-negociacao/components/PainelPagamento.tsx | nao-verificado |
+| FTT-30-30-70-200A | Comercial › Negociação › Proposta e DRE a partir de um negócio | src/features/30-comercial/30-negociacao/doNegocio.ts | nao-verificado |
+| FTT-30-30-60-200A | Comercial › Negociação › DRE do negócio | src/features/30-comercial/30-negociacao/dre.ts | nao-verificado |
+| FTT-30-30-50-700A | Comercial › Negociação › Testes do cronograma e do DRE | src/features/30-comercial/30-negociacao/pagamento.test.ts | nao-verificado |
+| FTT-30-30-50-200A | Comercial › Negociação › Plano e cronograma de pagamento | src/features/30-comercial/30-negociacao/pagamento.ts | nao-verificado |
+| FTT-30-40-40-400A | Comercial › Clientes › Formulário do cadastro do cliente | src/features/30-comercial/40-clientes/components/FormCliente.tsx | nao-verificado |
+| FTT-30-40-30-400A | Comercial › Clientes › Quem trouxe o contato e arquiteto do projeto | src/features/30-comercial/40-clientes/components/SeletorCaptacao.tsx | nao-verificado |
+| FTT-30-40-00-700A | Comercial › Clientes › Testes de validação do cadastro | src/features/30-comercial/40-clientes/logic.test.ts | nao-verificado |
+| FTT-30-40-00-200A | Comercial › Clientes › Validação de CPF, CNPJ e dados para contrato | src/features/30-comercial/40-clientes/logic.ts | nao-verificado |
+| FTT-30-50-10-400A | Comercial › Cadastros › Formulário de profissional | src/features/30-comercial/50-cadastros/components/FormProfissional.tsx | nao-verificado |
+| FTT-30-50-00-400A | Comercial › Cadastros › Profissionais (arquitetos, indicadores, projetistas, vendedoras) | src/features/30-comercial/50-cadastros/components/TelaProfissionais.tsx | nao-verificado |
+| FTT-30-60-20-400A | Comercial › Contrato › Documento do contrato e Anexo 01 (impressão) | src/features/30-comercial/60-contrato/components/DocumentoContrato.tsx | nao-verificado |
+| FTT-30-60-00-400A | Comercial › Contrato › Emissão do contrato | src/features/30-comercial/60-contrato/components/TelaContrato.tsx | nao-verificado |
+| FTT-30-60-30-400A | Comercial › Documentos › Orçamento para o cliente (impressão em PDF) | src/features/30-comercial/60-contrato/components/TelaOrcamento.tsx | nao-verificado |
+| FTT-30-60-10-400A | Comercial › Contrato › Texto com trechos em negrito | src/features/30-comercial/60-contrato/components/TextoRico.tsx | nao-verificado |
+| FTT-30-60-20-200A | Comercial › Documentos › Cor de sinalização por ambiente (manual da marca) | src/features/30-comercial/60-contrato/cores.ts | nao-verificado |
+| FTT-30-60-10-700A | Comercial › Contrato › Testes da forma de pagamento e do memorial | src/features/30-comercial/60-contrato/logic.test.ts | nao-verificado |
+| FTT-30-60-10-200A | Comercial › Contrato › Forma de pagamento, data e memorial (Anexo 01) | src/features/30-comercial/60-contrato/logic.ts | nao-verificado |
+| FTT-30-60-00-200A | Comercial › Contrato › Modelo do contrato de compra e venda (cláusulas) | src/features/30-comercial/60-contrato/modelo.ts | nao-verificado |
+| FTT-30-70-10-400A | Comercial › Gestão › Campos numéricos de parâmetros e prazos | src/features/30-comercial/70-gestao/components/CamposParametros.tsx | nao-verificado |
+| FTT-30-70-20-400A | Comercial › Gestão › Contas bancárias do contrato | src/features/30-comercial/70-gestao/components/ContasBancarias.tsx | nao-verificado |
+| FTT-30-70-30-400A | Comercial › Gestão › Trilha de auditoria | src/features/30-comercial/70-gestao/components/TelaAuditoria.tsx | nao-verificado |
+| FTT-30-70-00-400A | Comercial › Gestão › Parâmetros, prazos e empresa (diretoria) | src/features/30-comercial/70-gestao/components/TelaParametros.tsx | nao-verificado |
+| FTT-30-70-40-400A | Comercial › Gestão › O que cada projetista tem em mãos | src/features/30-comercial/70-gestao/components/TelaProjetistas.tsx | nao-verificado |
+| FTT-00-00-40-700A | Núcleo › Utilidades › Testes do valor por extenso | src/lib/extenso.test.ts | nao-verificado |
+| FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)
 
-Gravação no Supabase (clientes, negócios, atividades, ambientes, aprovações) com RLS por papel, contrato e PDF do orçamento.
+Gravação no Supabase (clientes, profissionais, negócios, atividades, ambientes, aprovações, contratos, parâmetros, auditoria) com RLS por papel; gestão de usuários pelo servidor (service_role só no servidor).

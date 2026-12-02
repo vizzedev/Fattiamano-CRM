@@ -10,7 +10,8 @@ import { Botao } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
 import { etapasDoTipo, podeMoverPara } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa, type Negocio, type TipoNegocio } from '../../00-base/schemas';
-import { moverEtapa, useComercial } from '../../00-base/store';
+import { moverEtapa } from '../../00-base/acoes-negocio';
+import { useComercial } from '../../00-base/store';
 import { CartaoNegocio } from './CartaoNegocio';
 import { FiltrosFunil } from './FiltrosFunil';
 

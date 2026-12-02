@@ -10,7 +10,8 @@ import { Botao, Etiqueta } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
 import { podeMoverPara } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa } from '../../00-base/schemas';
-import { marcarPerdido, moverEtapa, useComercial } from '../../00-base/store';
+import { marcarPerdido, moverEtapa } from '../../00-base/acoes-negocio';
+import { useComercial } from '../../00-base/store';
 import { BarraEtapas } from './BarraEtapas';
 import { Historico } from './Historico';
 import { ResumoLateral } from './ResumoLateral';
@@ -57,7 +58,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Historico negocio={negocio} autor={perfil.nome} />
-        <ResumoLateral negocio={negocio} cliente={cliente} />
+        <ResumoLateral negocio={negocio} cliente={cliente} autor={perfil.nome} />
       </div>
     </section>
   );

@@ -3,49 +3,69 @@
  * Título: Comercial › Clientes › Ficha do cliente
  * BREX:   FTT-00-00-00-022A
  */
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { Etiqueta, Painel } from '@/components/ui';
+import { ArrowLeft, Pencil } from 'lucide-react';
+import { Botao, Etiqueta, Painel } from '@/components/ui';
+import type { Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
-import { ROTULO_ETAPA, ROTULO_ORIGEM, type Negocio } from '../../00-base/schemas';
+import { ROTULO_CAPTACAO, ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente, type Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
-import { PARAMETROS_PADRAO } from '../../30-negociacao/logic';
+import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { pendenciasParaContrato } from '../logic';
+import { FormCliente } from './FormCliente';
 
 function CartaoNegocioCliente({ n }: { readonly n: Negocio }) {
-  const tabela = n.ambientes.filter((a) => a.ativo).reduce((s, a) => s + a.custoFabrica, 0) * PARAMETROS_PADRAO.markup;
+  const p = propostaDoNegocio(n);
   return (
     <Link to={`/comercial/negocios/${n.id}`} className="block rounded-xl border border-borda bg-superficie p-4 hover:border-primaria">
       <p className="flex items-center justify-between gap-2">
         <Etiqueta tom={n.tipo === 'planejados' ? 'primaria' : 'petroleo'}>{n.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</Etiqueta>
-        <span className="text-xs text-texto-suave">contrato próprio</span>
+        <span className="text-xs text-texto-suave">{n.contrato ? `Contrato ${n.contrato.numero}` : 'contrato próprio'}</span>
       </p>
       <p className="mt-2 font-medium">{n.titulo}</p>
       <p className="text-sm text-texto-suave">{n.situacao === 'aberto' ? ROTULO_ETAPA[n.etapa] : n.situacao} · {n.vendedora}</p>
-      <p className="mt-2 text-sm tabular-nums">{tabela > 0 ? `Tabela ${brl(tabela)}` : 'Sem proposta ainda'}</p>
+      <p className="mt-1 text-xs text-texto-suave">Trouxe: {n.captacao} ({ROTULO_CAPTACAO[n.captacaoTipo].toLowerCase()}){n.arquiteto ? ` · Arquiteto: ${n.arquiteto}` : ''}</p>
+      <p className="mt-2 text-sm tabular-nums">{p ? `Negociado ${brl(p.negociado)}` : 'Sem proposta ainda'}</p>
       <p className="text-xs text-texto-suave">Próximo contato {data(n.proximoContato)}</p>
     </Link>
   );
 }
 
-export function FichaCliente() {
+function Dados({ cliente }: { readonly cliente: Cliente }) {
+  const pf = cliente.tipoPessoa === 'pf';
+  const linhas = [
+    [pf ? 'CPF' : 'CNPJ', cliente.documento], ['Telefone', cliente.telefone], ['E-mail', cliente.email],
+    [pf ? 'Residência' : 'Sede', cliente.endereco], ['Obra', cliente.enderecoObra], ['Como chegou', ROTULO_ORIGEM[cliente.origem]],
+  ];
+  const faltas = pendenciasParaContrato(cliente);
+  return (
+    <>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
+        {linhas.map(([k, v]) => <div key={k} className="contents"><dt className="text-texto-suave">{k}</dt><dd className={v ? '' : 'text-texto-suave'}>{v || '—'}</dd></div>)}
+      </dl>
+      {faltas.length > 0 ? <p className="mt-3 rounded-lg bg-alerta/10 p-2 text-xs text-alerta">Para o contrato falta: {faltas.join(', ')}.</p> : null}
+    </>
+  );
+}
+
+export function FichaCliente({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { clientes, negocios } = useComercial();
+  const [editando, setEditando] = useState(false);
   const cliente = clientes.find((c) => c.id === id);
   if (!cliente) return <p className="text-texto-suave">Cliente não encontrado.</p>;
-  const doCliente = negocios.filter((n) => n.clienteId === cliente.id);
-  const dados = [['Telefone', cliente.telefone], ['E-mail', cliente.email || '—'], ['CPF/CNPJ', cliente.documento || '—'], ['Endereço da obra', cliente.endereco || '—'], ['Origem', ROTULO_ORIGEM[cliente.origem]]] as const;
+  const acao = editando ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-4">
       <Link to="/comercial/clientes" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Clientes</Link>
       <h1 className="text-2xl font-semibold">{cliente.nome}</h1>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <Painel titulo="Dados">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
-            {dados.map(([k, v]) => <div key={k} className="contents"><dt className="text-texto-suave">{k}</dt><dd>{v}</dd></div>)}
-          </dl>
+        <Painel titulo="Cadastro" acao={acao}>
+          {editando ? <FormCliente cliente={cliente} autor={perfil.nome} aoTerminar={() => setEditando(false)} /> : <Dados cliente={cliente} />}
         </Painel>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {doCliente.map((n) => <CartaoNegocioCliente key={n.id} n={n} />)}
+        <div className="grid content-start gap-3 sm:grid-cols-2">
+          {negocios.filter((n) => n.clienteId === cliente.id).map((n) => <CartaoNegocioCliente key={n.id} n={n} />)}
         </div>
       </div>
     </section>

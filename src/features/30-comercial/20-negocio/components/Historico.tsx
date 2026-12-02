@@ -8,7 +8,7 @@ import { Botao, Painel } from '@/components/ui';
 import { data } from '@/lib/formato';
 import { textoDoCampo } from '@/lib/formulario';
 import type { Atividade, Negocio } from '../../00-base/schemas';
-import { registrar } from '../../00-base/store';
+import { registrar } from '../../00-base/acoes-negocio';
 
 const ROTULO: Readonly<Record<Atividade['tipo'], string>> = { contato: 'Contato', visita: 'Visita', reuniao: 'Reunião', projeto: 'Projeto', sistema: 'Sistema' };
 const TIPOS_MANUAIS = ['contato', 'visita', 'reuniao'] as const satisfies readonly Atividade['tipo'][];

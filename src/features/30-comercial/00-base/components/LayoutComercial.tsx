@@ -7,7 +7,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import type { Perfil } from '@/features/10-acesso';
 import { useComercial } from '../store';
 
-const APROVA = new Set<Perfil['papel']>(['diretoria', 'gerente_comercial']);
+const GESTAO = new Set<Perfil['papel']>(['diretoria', 'gerente_comercial']);
 
 export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
   const { negocios } = useComercial();
@@ -15,7 +15,13 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
   const abas = [
     { rota: '/comercial', rotulo: 'Funil' },
     { rota: '/comercial/clientes', rotulo: 'Clientes' },
-    ...(APROVA.has(perfil.papel) ? [{ rota: '/comercial/aprovacoes', rotulo: `Aprovações${pendentes > 0 ? ` (${pendentes})` : ''}` }] : []),
+    { rota: '/comercial/profissionais', rotulo: 'Profissionais' },
+    { rota: '/comercial/projetistas', rotulo: 'Projetistas' },
+    ...(GESTAO.has(perfil.papel) ? [
+      { rota: '/comercial/aprovacoes', rotulo: `Aprovações${pendentes > 0 ? ` (${pendentes})` : ''}` },
+      { rota: '/comercial/historico', rotulo: 'Histórico' },
+    ] : []),
+    ...(perfil.papel === 'diretoria' ? [{ rota: '/comercial/parametros', rotulo: 'Parâmetros' }] : []),
   ];
   return (
     <div className="flex flex-col gap-4">

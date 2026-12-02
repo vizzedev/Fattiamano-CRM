@@ -13,6 +13,12 @@ import { TelaAprovacoes } from './30-negociacao/components/TelaAprovacoes';
 import { FichaCliente } from './40-clientes/components/FichaCliente';
 import { NovoLead } from './40-clientes/components/NovoLead';
 import { TelaClientes } from './40-clientes/components/TelaClientes';
+import { TelaProfissionais } from './50-cadastros/components/TelaProfissionais';
+import { TelaContrato } from './60-contrato/components/TelaContrato';
+import { TelaOrcamento } from './60-contrato/components/TelaOrcamento';
+import { TelaAuditoria } from './70-gestao/components/TelaAuditoria';
+import { TelaParametros } from './70-gestao/components/TelaParametros';
+import { TelaProjetistas } from './70-gestao/components/TelaProjetistas';
 
 export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
   return (
@@ -23,8 +29,14 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="negocios/:id/proposta" element={<MesaNegociacao perfil={perfil} />} />
         <Route path="aprovacoes" element={<TelaAprovacoes perfil={perfil} />} />
         <Route path="clientes" element={<TelaClientes />} />
-        <Route path="clientes/:id" element={<FichaCliente />} />
+        <Route path="clientes/:id" element={<FichaCliente perfil={perfil} />} />
         <Route path="novo-lead" element={<NovoLead perfil={perfil} />} />
+        <Route path="negocios/:id/contrato" element={<TelaContrato perfil={perfil} />} />
+        <Route path="negocios/:id/orcamento" element={<TelaOrcamento />} />
+        <Route path="profissionais" element={<TelaProfissionais perfil={perfil} />} />
+        <Route path="projetistas" element={<TelaProjetistas />} />
+        <Route path="historico" element={<TelaAuditoria />} />
+        <Route path="parametros" element={<TelaParametros perfil={perfil} />} />
       </Route>
     </Routes>
   );

@@ -1,0 +1,64 @@
+/**
+ * DMC:    FTT-30-50-00-400A
+ * Título: Comercial › Cadastros › Profissionais (arquitetos, indicadores, projetistas, vendedoras)
+ * BREX:   FTT-00-00-00-022A
+ */
+import { useState } from 'react';
+import { Pencil, Plus } from 'lucide-react';
+import { Botao, Etiqueta, Painel } from '@/components/ui';
+import type { Perfil } from '@/features/10-acesso';
+import { salvarProfissional } from '../../00-base/acoes-cadastro';
+import { ROTULO_PROFISSIONAL, type Profissional, type TipoProfissional } from '../../00-base/schemas';
+import { useComercial } from '../../00-base/store';
+import { FormProfissional } from './FormProfissional';
+
+const TIPOS = Object.keys(ROTULO_PROFISSIONAL).filter((t): t is TipoProfissional => t in ROTULO_PROFISSIONAL);
+type Edicao = { readonly modo: 'novo' } | { readonly modo: 'editar'; readonly p: Profissional } | null;
+
+function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; readonly negocios: number; readonly aoEditar: () => void; readonly autor: string }) {
+  return (
+    <li className={`flex flex-wrap items-center gap-3 py-3 ${p.ativo ? '' : 'opacity-50'}`}>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{p.nome} {p.percentualPadrao !== undefined ? <Etiqueta tom="petroleo">{p.tipo === 'arquiteto' ? 'RT' : 'Comissão'} {p.percentualPadrao}%</Etiqueta> : null}</p>
+        <p className="text-xs text-texto-suave">{[p.escritorio, p.telefone, p.email].filter(Boolean).join(' · ') || 'Sem contato'}</p>
+      </div>
+      <span className="text-xs text-texto-suave">{negocios} negócio(s)</span>
+      <Botao variante="fantasma" className="h-8" onClick={() => salvarProfissional({ ...p, ativo: !p.ativo }, autor)}>{p.ativo ? 'Desativar' : 'Reativar'}</Botao>
+      <Botao variante="fantasma" className="h-8" onClick={aoEditar} aria-label={`Editar ${p.nome}`}><Pencil size={14} aria-hidden /></Botao>
+    </li>
+  );
+}
+
+export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
+  const { profissionais, negocios } = useComercial();
+  const [tipo, setTipo] = useState<TipoProfissional>('arquiteto');
+  const [edicao, setEdicao] = useState<Edicao>(null);
+  const contar = (nome: string): number => negocios.filter((n) => [n.captacao, n.arquiteto, n.projetista, n.vendedora].includes(nome)).length;
+  const lista = profissionais.filter((p) => p.tipo === tipo);
+  return (
+    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Profissionais</h1>
+        <Botao onClick={() => setEdicao({ modo: 'novo' })}><Plus size={16} aria-hidden /> Cadastrar</Botao>
+      </header>
+      {edicao ? (
+        <Painel titulo={edicao.modo === 'novo' ? 'Novo profissional' : `Editar ${edicao.p.nome}`}>
+          <FormProfissional key={edicao.modo === 'novo' ? 'novo' : edicao.p.id} inicial={edicao.modo === 'editar' ? edicao.p : undefined} tipoInicial={tipo} autor={perfil.nome} aoTerminar={() => setEdicao(null)} />
+        </Painel>
+      ) : null}
+      <div className="flex gap-1 overflow-x-auto rounded-lg border border-borda bg-superficie p-1" role="tablist">
+        {TIPOS.map((t) => (
+          <button key={t} role="tab" aria-selected={tipo === t} onClick={() => setTipo(t)} className={`rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap ${tipo === t ? 'bg-primaria text-white' : 'text-texto-suave hover:text-texto'}`}>
+            {ROTULO_PROFISSIONAL[t]} ({profissionais.filter((p) => p.tipo === t).length})
+          </button>
+        ))}
+      </div>
+      <Painel>
+        {lista.length === 0 ? <p className="text-sm text-texto-suave">Ninguém cadastrado ainda.</p> : null}
+        <ul className="divide-y divide-borda">
+          {lista.map((p) => <Linha key={p.id} p={p} negocios={contar(p.nome)} autor={perfil.nome} aoEditar={() => setEdicao({ modo: 'editar', p })} />)}
+        </ul>
+      </Painel>
+    </section>
+  );
+}

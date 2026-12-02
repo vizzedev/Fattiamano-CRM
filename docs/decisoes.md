@@ -17,3 +17,4 @@
 | 2026-12-02 | Captação pode ser do arquiteto quando o cliente é dele, com comissão diferente | Captação sempre da loja | Resposta do usuário; percentuais a confirmar |
 | 2026-12-02 | Alerta de negócio parado após 3 dias sem contato | 5 dias | Resposta do usuário |
 | 2026-12-02 | PDF do orçamento segue o modelo atual, com design renovado | PDF novo do zero | Resposta do usuário |
+| 2026-12-02 | Arquiteto recebe só RT (reserva técnica), padrão 10%, ajustável por negócio | Comissão de 5% do protótipo v7 | Resposta do usuário |

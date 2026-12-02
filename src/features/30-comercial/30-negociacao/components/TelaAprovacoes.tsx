@@ -9,13 +9,13 @@ import { Botao, Etiqueta, Painel } from '@/components/ui';
 import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
-import { decidirAprovacao, useComercial } from '../../00-base/store';
-import { calcularProposta } from '../logic';
+import { decidirAprovacao } from '../../00-base/acoes-negocio';
+import { useComercial } from '../../00-base/store';
+import { propostaDoNegocio } from '../doNegocio';
 
 function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; readonly nomeCliente: string; readonly perfil: Perfil }) {
   const [motivo, setMotivo] = useState('');
-  const custos = negocio.ambientes.filter((a) => a.ativo).map((a) => a.custoFabrica);
-  const p = calcularProposta({ custos, descontoPct: negocio.descontoPct, parcelas: negocio.parcelasSaldo, comArquiteto: negocio.arquiteto !== '' });
+  const p = propostaDoNegocio(negocio);
   const pode = papelAprovaDesconto(perfil.papel, negocio.descontoPct);
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-borda p-4 md:flex-row md:items-center">
@@ -23,7 +23,7 @@ function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; r
         <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="font-medium hover:underline">{nomeCliente}</Link>
         <p className="text-sm text-texto-suave">{negocio.titulo} · pedido por {negocio.aprovacao?.pedidoPor}</p>
         <p className="mt-1 text-sm tabular-nums">
-          <strong>{negocio.descontoPct.toLocaleString('pt-BR')}%</strong> de desconto · negociado {brl(p.negociado)} · margem {p.margemPct.toLocaleString('pt-BR')}%
+          <strong>{negocio.descontoPct.toLocaleString('pt-BR')}%</strong> de desconto · negociado {brl(p?.negociado ?? 0)} · margem {(p?.margemPct ?? 0).toLocaleString('pt-BR')}%
         </p>
       </div>
       {pode ? (

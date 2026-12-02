@@ -8,8 +8,10 @@ import { useNavigate } from 'react-router-dom';
 import { Botao, Campo } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
 import { textoDoCampo } from '@/lib/formulario';
+import { criarLead } from '../../00-base/acoes-negocio';
 import { ROTULO_ORIGEM, type Origem, type TipoNegocio } from '../../00-base/schemas';
-import { criarLead } from '../../00-base/store';
+import { useComercial } from '../../00-base/store';
+import { SeletorCaptacao, type ValorCaptacao } from './SeletorCaptacao';
 
 const ORIGENS = Object.keys(ROTULO_ORIGEM).filter((o): o is Origem => o in ROTULO_ORIGEM);
 const TIPOS: readonly { readonly valor: TipoNegocio; readonly rotulo: string }[] = [
@@ -17,13 +19,14 @@ const TIPOS: readonly { readonly valor: TipoNegocio; readonly rotulo: string }[]
   { valor: 'soltos', rotulo: 'Móveis soltos' },
 ];
 
-function origemDe(v: FormDataEntryValue | null): Origem {
-  return ORIGENS.find((o) => o === v) ?? 'loja';
-}
+const origemDe = (v: string): Origem => ORIGENS.find((o) => o === v) ?? 'loja';
 
 export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
   const navegar = useNavigate();
+  const { profissionais, config } = useComercial();
+  const vendedora = perfil.nome.split(' ')[0] ?? perfil.nome;
   const [tipos, setTipos] = useState<readonly TipoNegocio[]>(['planejados']);
+  const [captacao, setCaptacao] = useState<ValorCaptacao>({ captacaoTipo: 'vendedora', captacao: vendedora, arquiteto: '' });
   const [erro, setErro] = useState('');
   const alternar = (t: TipoNegocio) => setTipos(tipos.includes(t) ? tipos.filter((x) => x !== t) : [...tipos, t]);
 
@@ -34,7 +37,8 @@ export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
     const telefone = textoDoCampo(f, 'telefone');
     if (nome.length < 2 || telefone.length < 8) { setErro('Informe nome e telefone com DDD.'); return; }
     if (tipos.length === 0) { setErro('Escolha planejados, móveis soltos ou os dois.'); return; }
-    const id = criarLead({ nome, telefone, origem: origemDe(f.get('origem')), arquiteto: textoDoCampo(f, 'arquiteto'), tipos, vendedora: perfil.nome.split(' ')[0] ?? perfil.nome });
+    const rtPct = profissionais.find((p) => p.nome === captacao.arquiteto)?.percentualPadrao ?? config.parametros.comissaoArquitetoPct;
+    const id = criarLead({ nome, telefone, origem: origemDe(textoDoCampo(f, 'origem')), tipos, vendedora, rtPct, ...captacao });
     void navegar(`/comercial/clientes/${id}`);
   }
 
@@ -45,13 +49,12 @@ export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
         <Campo rotulo="Nome do cliente" name="nome" autoComplete="off" required />
         <Campo rotulo="Telefone (WhatsApp)" name="telefone" inputMode="tel" required />
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Origem
+          Como chegou
           <select name="origem" defaultValue="instagram" className="h-11 rounded-lg border border-borda bg-superficie px-3 font-normal">
             {ORIGENS.map((o) => <option key={o} value={o}>{ROTULO_ORIGEM[o]}</option>)}
           </select>
         </label>
-        <Campo rotulo="Arquiteto (se houver)" name="arquiteto" autoComplete="off" />
-        <p className="-mt-2 text-xs text-texto-suave">Com origem “Arquiteto”, a captação fica com ele e vale a comissão de arquiteto captador.</p>
+        <SeletorCaptacao valor={captacao} profissionais={profissionais} vendedora={vendedora} aoMudar={setCaptacao} />
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium">Interesse</legend>
           <div className="grid grid-cols-2 gap-2">

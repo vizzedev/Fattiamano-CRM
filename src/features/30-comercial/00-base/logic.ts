@@ -47,3 +47,10 @@ export function podeMoverPara(negocio: Negocio, destino: Etapa): ResultadoMudanc
   }
   return { ok: true };
 }
+
+/** Desconto liberado para emitir orçamento e contrato. */
+export function descontoLiberado(negocio: Negocio, aprovaAte: (pct: number) => boolean): boolean {
+  if (aprovaAte(negocio.descontoPct)) return true;
+  const ap = negocio.aprovacao;
+  return ap?.situacao === 'aprovada' && ap.descontoPct >= negocio.descontoPct;
+}

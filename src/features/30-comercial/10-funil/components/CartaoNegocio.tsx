@@ -8,7 +8,7 @@ import { AlertTriangle, Clock, ShieldQuestion } from 'lucide-react';
 import { brlCurto, dataRelativa } from '@/lib/formato';
 import { alertaDoNegocio, type Alerta } from '../../00-base/logic';
 import type { Cliente, Negocio } from '../../00-base/schemas';
-import { calcularProposta } from '../../30-negociacao/logic';
+import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 
 function TextoAlerta({ alerta }: { readonly alerta: Alerta }) {
   switch (alerta.tipo) {
@@ -23,8 +23,7 @@ function TextoAlerta({ alerta }: { readonly alerta: Alerta }) {
 
 export function CartaoNegocio({ negocio, cliente }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined }) {
   const alerta = alertaDoNegocio(negocio, new Date().toISOString());
-  const ativos = negocio.ambientes.filter((a) => a.ativo);
-  const valor = ativos.length > 0 ? calcularProposta({ custos: ativos.map((a) => a.custoFabrica), descontoPct: negocio.descontoPct, parcelas: negocio.parcelasSaldo, comArquiteto: negocio.arquiteto !== '' }).negociado : null;
+  const valor = propostaDoNegocio(negocio)?.negociado ?? null;
   return (
     <Link
       to={`/comercial/negocios/${negocio.id}`}

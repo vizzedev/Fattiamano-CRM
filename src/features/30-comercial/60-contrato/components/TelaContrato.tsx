@@ -1,0 +1,89 @@
+/**
+ * DMC:    FTT-30-60-00-400A
+ * Título: Comercial › Contrato › Emissão do contrato
+ * BREX:   FTT-00-00-00-022A
+ */
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Printer } from 'lucide-react';
+import { Botao, Painel } from '@/components/ui';
+import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
+import { emitirContrato } from '../../00-base/acoes-negocio';
+import { descontoLiberado } from '../../00-base/logic';
+import type { Cliente, Negocio } from '../../00-base/schemas';
+import { hoje, useComercial, type EstadoComercial } from '../../00-base/store';
+import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { cronograma } from '../../30-negociacao/pagamento';
+import { pendenciasParaContrato } from '../../40-clientes/logic';
+import { dataPorExtenso, formaDePagamento, memorial, valorComExtenso } from '../logic';
+import { montarContrato } from '../modelo';
+import { DocumentoContrato } from './DocumentoContrato';
+
+function Bloqueio({ titulo, children, voltar }: { readonly titulo: string; readonly children: React.ReactNode; readonly voltar: string }) {
+  return (
+    <Painel titulo={titulo}>
+      <div className="text-sm">{children}</div>
+      <Link to={voltar} className="mt-3 inline-block text-sm font-medium text-primaria underline">Resolver agora</Link>
+    </Painel>
+  );
+}
+
+function Documento({ negocio, cliente, estado, numero }: { readonly negocio: Negocio; readonly cliente: Cliente; readonly estado: EstadoComercial; readonly numero: string }) {
+  const { config } = estado;
+  const p = propostaDoNegocio(negocio, config.parametros);
+  if (!p) return null;
+  const assinatura = negocio.contrato?.emitidoEm.slice(0, 10) ?? hoje();
+  const parcelas = cronograma(p, negocio.pagamento, assinatura);
+  const dataExtenso = dataPorExtenso(assinatura);
+  const secoes = montarContrato({
+    numero, dataExtenso, cliente, empresa: config.empresa, prazos: config.prazos,
+    valorTotal: valorComExtenso(p.totalCliente), formaPagamento: formaDePagamento(parcelas, config.contas, negocio.pagamento.modalidade),
+  });
+  return <DocumentoContrato numero={numero} dataExtenso={dataExtenso} secoes={secoes} memorial={memorial(negocio.ambientes, p.negociado)} negociado={p.negociado} negocio={negocio} cliente={cliente} empresa={config.empresa} />;
+}
+
+function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly proximo: string }) {
+  if (negocio.contrato) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-sm text-texto-suave">Emitido por {negocio.contrato.emitidoPor}. Para salvar em PDF, escolha “Salvar como PDF” na janela de impressão.</p>
+        <Botao onClick={() => window.print()}><Printer size={16} aria-hidden /> Imprimir ou salvar PDF</Botao>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <p className="text-sm text-texto-suave">Prévia. Ao emitir, o contrato recebe o número {proximo} e fica registrado no histórico.</p>
+      <Botao onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao>
+    </div>
+  );
+}
+
+function Conteudo({ negocio, cliente, estado, perfil, voltar }: { readonly negocio: Negocio; readonly cliente: Cliente; readonly estado: EstadoComercial; readonly perfil: Perfil; readonly voltar: string }) {
+  const faltas = pendenciasParaContrato(cliente);
+  const liberado = negocio.contrato !== undefined || descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct));
+  const proximo = `${String(estado.config.proximoContrato).padStart(5, '0')}/${new Date().getFullYear()}`;
+  if (!liberado) return <Bloqueio titulo="Desconto ainda não aprovado" voltar={voltar}>O desconto de {negocio.descontoPct}% precisa de aprovação antes do contrato.</Bloqueio>;
+  if (faltas.length > 0) return <Bloqueio titulo="Cadastro do cliente incompleto" voltar={`/comercial/clientes/${cliente.id}`}>Falta: {faltas.join(', ')}.</Bloqueio>;
+  return (
+    <>
+      <Barra negocio={negocio} perfil={perfil} proximo={proximo} />
+      <Documento negocio={negocio} cliente={cliente} estado={estado} numero={negocio.contrato?.numero ?? proximo} />
+    </>
+  );
+}
+
+export function TelaContrato({ perfil }: { readonly perfil: Perfil }) {
+  const { id } = useParams();
+  const estado = useComercial();
+  const negocio = estado.negocios.find((n) => n.id === id);
+  const cliente = estado.clientes.find((c) => c.id === negocio?.clienteId);
+  if (!negocio || !cliente) return <p className="text-texto-suave">Negócio não encontrado.</p>;
+  const voltar = `/comercial/negocios/${negocio.id}/proposta`;
+  return (
+    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+      <Link to={voltar} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Mesa de negociação</Link>
+      <h1 className="text-2xl font-semibold">Contrato · {negocio.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</h1>
+      <Conteudo negocio={negocio} cliente={cliente} estado={estado} perfil={perfil} voltar={voltar} />
+    </section>
+  );
+}

@@ -1,0 +1,50 @@
+/**
+ * DMC:    FTT-30-70-40-400A
+ * Título: Comercial › Gestão › O que cada projetista tem em mãos
+ * BREX:   FTT-00-00-00-022A
+ */
+import { Link } from 'react-router-dom';
+import { Etiqueta, Painel } from '@/components/ui';
+import { dataRelativa } from '@/lib/formato';
+import { ROTULO_ETAPA, type Etapa } from '../../00-base/schemas';
+import { useComercial } from '../../00-base/store';
+
+/** Etapas em que o negócio está nas mãos da projetista. */
+const TAREFA: Partial<Readonly<Record<Etapa, string>>> = {
+  contato: 'Briefing',
+  projeto: 'Elaboração de orçamento',
+  alteracao: 'Ajustes de projeto',
+  reapresentacao: 'Apresentação de ajustes',
+  envio_proposta: 'Proposta',
+};
+
+export function TelaProjetistas() {
+  const { negocios, clientes, profissionais } = useComercial();
+  const abertos = negocios.filter((n) => n.situacao === 'aberto' && TAREFA[n.etapa] !== undefined);
+  const nomes = [...new Set([...profissionais.filter((p) => p.tipo === 'projetista' && p.ativo).map((p) => p.nome), ...abertos.map((n) => n.projetista || 'Sem projetista')])];
+  return (
+    <section className="mx-auto flex max-w-6xl flex-col gap-4">
+      <h1 className="text-2xl font-semibold">Projetistas</h1>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {nomes.map((nome) => {
+          const tarefas = abertos.filter((n) => (n.projetista || 'Sem projetista') === nome);
+          return (
+            <Painel key={nome} titulo={`${nome} · ${tarefas.length}`}>
+              {tarefas.length === 0 ? <p className="text-sm text-texto-suave">Livre.</p> : null}
+              <ul className="flex flex-col gap-2">
+                {tarefas.map((n) => (
+                  <li key={n.id}>
+                    <Link to={`/comercial/negocios/${n.id}`} className="block rounded-lg border border-borda p-2.5 hover:border-primaria">
+                      <p className="flex items-center justify-between gap-2 text-sm font-medium">{clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo}<Etiqueta tom="petroleo">{TAREFA[n.etapa]}</Etiqueta></p>
+                      <p className="text-xs text-texto-suave">{ROTULO_ETAPA[n.etapa]} · próximo contato {dataRelativa(n.proximoContato)}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Painel>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

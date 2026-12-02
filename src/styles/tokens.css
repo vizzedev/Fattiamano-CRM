@@ -56,3 +56,36 @@ body {
   outline: 2px solid var(--cor-petroleo);
   outline-offset: 2px;
 }
+
+/* Impressão de documentos (contrato, orçamento): só a área marcada sai no papel. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .area-impressao,
+  .area-impressao * {
+    visibility: visible;
+  }
+  .area-impressao {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .quebra-pagina {
+    break-before: page;
+  }
+  .sem-quebra {
+    break-inside: avoid;
+  }
+}

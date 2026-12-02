@@ -8,7 +8,7 @@ import { FolderUp } from 'lucide-react';
 import { Painel } from '@/components/ui';
 import { brl } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
-import { alternarAmbiente, trocarAmbientes } from '../../00-base/store';
+import { alternarAmbiente, trocarAmbientes } from '../../00-base/acoes-negocio';
 import { PARAMETROS_PADRAO } from '../logic';
 import { lerPastaPromob } from '../promob';
 

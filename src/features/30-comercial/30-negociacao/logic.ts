@@ -6,7 +6,8 @@
 export interface Parametros {
   readonly markup: number;
   readonly parcelasSemJuros: number;
-  readonly jurosMensalPct: number;
+  readonly jurosMensalPct: number; // parcelamento direto (Pix) acima do limite
+  readonly taxaCartaoPct: number; // cartão acima do limite
   readonly fretePct: number; // sobre custo de fábrica
   readonly montagemPct: number; // sobre custo de fábrica
   readonly impostoPct: number; // sobre venda
@@ -21,6 +22,7 @@ export const PARAMETROS_PADRAO: Parametros = {
   markup: 2.75,
   parcelasSemJuros: 5,
   jurosMensalPct: 1,
+  taxaCartaoPct: 1.5,
   fretePct: 13,
   montagemPct: 17,
   impostoPct: 10,
@@ -28,16 +30,23 @@ export const PARAMETROS_PADRAO: Parametros = {
   comissaoProjetistaPct: 2,
   comissaoGerentePct: 1,
   comissaoVendedoraPct: 2,
-  comissaoArquitetoPct: 5,
+  comissaoArquitetoPct: 10, // RT (reserva técnica), ajustável por negócio
 };
 
 export const MAX_PARCELAS = 24;
+
+export type ModalidadeSaldo = 'pix' | 'cartao';
 
 export interface EntradaProposta {
   readonly custos: readonly number[]; // custo de fábrica dos ambientes ativos
   readonly descontoPct: number;
   readonly parcelas: number;
   readonly comArquiteto: boolean;
+  /** Entrada combinada em R$; sem valor, a entrada cobre o custo de fábrica. */
+  readonly entradaValor?: number | undefined;
+  readonly modalidade?: ModalidadeSaldo | undefined;
+  /** RT do arquiteto neste negócio; sem valor, usa o padrão dos parâmetros. */
+  readonly rtPct?: number | undefined;
 }
 
 export interface Proposta {
@@ -58,7 +67,13 @@ export interface Proposta {
 
 export const arred = (v: number): number => Math.round(v * 100) / 100;
 
+function validarOpcionais(e: EntradaProposta): void {
+  if (e.entradaValor !== undefined && !(Number.isFinite(e.entradaValor) && e.entradaValor >= 0)) throw new RangeError('Entrada inválida.');
+  if (e.rtPct !== undefined && !(e.rtPct >= 0 && e.rtPct <= 30)) throw new RangeError('RT fora da faixa 0–30%.');
+}
+
 function validar(e: EntradaProposta, p: Parametros): void {
+  validarOpcionais(e);
   if (e.custos.some((c) => !Number.isFinite(c) || c < 0)) throw new RangeError('Custo de fábrica inválido.');
   if (!(e.descontoPct >= 0 && e.descontoPct <= 100)) throw new RangeError('Desconto fora da faixa 0–100.');
   if (!Number.isInteger(e.parcelas) || e.parcelas < 1 || e.parcelas > MAX_PARCELAS) {
@@ -76,8 +91,19 @@ export function valorParcelaPrice(saldo: number, parcelas: number, jurosMensalPc
 
 function custosDaVenda(custoFabrica: number, negociado: number, e: EntradaProposta, p: Parametros): number {
   const sobreCusto = custoFabrica * (1 + (p.fretePct + p.montagemPct) / 100);
-  const comissoes = p.comissaoProjetistaPct + p.comissaoGerentePct + p.comissaoVendedoraPct + (e.comArquiteto ? p.comissaoArquitetoPct : 0);
+  const comissoes = p.comissaoProjetistaPct + p.comissaoGerentePct + p.comissaoVendedoraPct + (e.comArquiteto ? (e.rtPct ?? p.comissaoArquitetoPct) : 0);
   return sobreCusto + negociado * ((p.impostoPct + p.operacionalPct + comissoes) / 100);
+}
+
+/** Taxa mensal do saldo: zero até o limite sem juros; depois Pix ou cartão. */
+export function taxaDoSaldo(parcelas: number, modalidade: ModalidadeSaldo, p: Parametros): number {
+  if (parcelas <= p.parcelasSemJuros) return 0;
+  return modalidade === 'cartao' ? p.taxaCartaoPct : p.jurosMensalPct;
+}
+
+function entradaDe(e: EntradaProposta, custoFabrica: number, negociado: number): number {
+  const sugerida = e.entradaValor ?? Math.ceil(custoFabrica / 10) * 10;
+  return arred(Math.min(negociado, sugerida));
 }
 
 export function calcularProposta(e: EntradaProposta, p: Parametros = PARAMETROS_PADRAO): Proposta {
@@ -85,9 +111,9 @@ export function calcularProposta(e: EntradaProposta, p: Parametros = PARAMETROS_
   const custoFabrica = arred(e.custos.reduce((s, c) => s + c, 0));
   const tabela = arred(custoFabrica * p.markup);
   const negociado = arred(tabela * (1 - e.descontoPct / 100));
-  const entrada = arred(Math.min(negociado, Math.ceil(custoFabrica / 10) * 10));
+  const entrada = entradaDe(e, custoFabrica, negociado);
   const saldo = arred(negociado - entrada);
-  const taxa = e.parcelas > p.parcelasSemJuros ? p.jurosMensalPct : 0;
+  const taxa = taxaDoSaldo(e.parcelas, e.modalidade ?? 'pix', p);
   const valorParcela = arred(saldo > 0 ? valorParcelaPrice(saldo, e.parcelas, taxa) : 0);
   const juros = arred(saldo > 0 && taxa > 0 ? valorParcela * e.parcelas - saldo : 0);
   const custosTotais = arred(custosDaVenda(custoFabrica, negociado, e, p));

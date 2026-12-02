@@ -3,6 +3,9 @@
  * Título: Comercial › Base › Tipos do domínio comercial
  * BREX:   FTT-00-00-00-022A
  */
+import type { Parametros } from '../30-negociacao/logic';
+import type { PlanoPagamento } from '../30-negociacao/pagamento';
+
 export type TipoNegocio = 'planejados' | 'soltos';
 
 export const ETAPAS_PLANEJADOS = [
@@ -47,14 +50,103 @@ export const ROTULO_ORIGEM: Readonly<Record<Origem, string>> = {
   site: 'Site',
 };
 
+export type TipoPessoa = 'pf' | 'pj';
+
 export interface Cliente {
   readonly id: string;
+  readonly tipoPessoa: TipoPessoa;
   readonly nome: string;
   readonly telefone: string;
   readonly email: string;
-  readonly documento: string;
-  readonly endereco: string;
+  readonly documento: string; // CPF ou CNPJ
+  readonly endereco: string; // residencial ou sede (cláusula 1.1)
+  readonly enderecoObra: string; // entrega e montagem (cláusula 2.1)
   readonly origem: Origem;
+}
+
+export type TipoProfissional = 'arquiteto' | 'indicador' | 'projetista' | 'vendedora';
+
+export const ROTULO_PROFISSIONAL: Readonly<Record<TipoProfissional, string>> = {
+  arquiteto: 'Arquiteto(a)',
+  indicador: 'Indicador(a)',
+  projetista: 'Projetista',
+  vendedora: 'Vendedor(a)',
+};
+
+export interface Profissional {
+  readonly id: string;
+  readonly tipo: TipoProfissional;
+  readonly nome: string;
+  readonly escritorio: string;
+  readonly telefone: string;
+  readonly email: string;
+  readonly documento: string;
+  readonly chavePix: string;
+  /** RT padrão (arquiteto) ou comissão de indicação; vazio usa os parâmetros. */
+  readonly percentualPadrao?: number | undefined;
+  readonly ativo: boolean;
+}
+
+/** Quem trouxe o contato. */
+export type TipoCaptacao = 'vendedora' | 'arquiteto' | 'indicador';
+
+export const ROTULO_CAPTACAO: Readonly<Record<TipoCaptacao, string>> = {
+  vendedora: 'Vendedora',
+  arquiteto: 'Arquiteto(a)',
+  indicador: 'Indicação',
+};
+
+export interface ContaBancaria {
+  readonly id: string;
+  readonly apelido: string;
+  readonly banco: string;
+  readonly agencia: string;
+  readonly conta: string;
+  readonly titular: string;
+  readonly documento: string;
+}
+
+export interface Prazos {
+  readonly entregaDias: number;
+  readonly inicioMontagemDiasUteis: number;
+  readonly conclusaoMontagemDias: number;
+  readonly avariaDias: number;
+  readonly validadeOrcamentoDias: number;
+}
+
+export interface Empresa {
+  readonly cabecalho: string;
+  readonly razaoSocial: string;
+  readonly cnpj: string;
+  readonly endereco: string; // sede (contrato)
+  readonly enderecoLoja: string; // loja (orçamento)
+  readonly cidade: string;
+  readonly fabrica: string;
+  readonly origemFabrica: string;
+  readonly foro: string;
+}
+
+export interface Configuracao {
+  readonly empresa: Empresa;
+  readonly parametros: Parametros;
+  readonly prazos: Prazos;
+  readonly contas: readonly ContaBancaria[];
+  readonly contaFabricaId: string;
+  readonly proximoContrato: number;
+}
+
+export interface RegistroAuditoria {
+  readonly id: string;
+  readonly data: string; // ISO
+  readonly usuario: string;
+  readonly acao: string;
+  readonly detalhe: string;
+}
+
+export interface Contrato {
+  readonly numero: string; // NNNNN/AAAA
+  readonly emitidoEm: string; // ISO
+  readonly emitidoPor: string;
 }
 
 export interface Ambiente {
@@ -98,14 +190,17 @@ export interface Negocio {
   readonly situacao: SituacaoNegocio;
   readonly vendedora: string;
   readonly projetista: string;
-  readonly captacao: string;
+  readonly captacaoTipo: TipoCaptacao;
+  readonly captacao: string; // nome de quem trouxe
   readonly arquiteto: string;
+  readonly rtPct: number; // RT do arquiteto neste negócio
   readonly proximoContato: string; // ISO (data)
   readonly ultimoContato: string; // ISO (data)
   readonly versaoProjeto: number;
   readonly ambientes: readonly Ambiente[];
   readonly descontoPct: number;
-  readonly parcelasSaldo: number;
+  readonly pagamento: PlanoPagamento;
+  readonly contrato?: Contrato | undefined;
   readonly aprovacao?: PedidoAprovacao | undefined;
   readonly atividades: readonly Atividade[];
   readonly motivoPerda?: string | undefined;

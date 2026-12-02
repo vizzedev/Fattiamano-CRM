@@ -1,16 +1,17 @@
 /**
  * DMC:    FTT-30-30-30-400A
- * Título: Comercial › Negociação › Desconto, pagamento e alçada
+ * Título: Comercial › Negociação › Desconto, alçada e RT
  * BREX:   FTT-00-00-00-022A
  */
 import { Botao, Etiqueta, Painel } from '@/components/ui';
 import { alcadaNecessaria, papelAprovaDesconto, ROTULO_PAPEL, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
+import { ajustarProposta, pedirAprovacao } from '../../00-base/acoes-negocio';
 import type { Negocio } from '../../00-base/schemas';
-import { ajustarProposta, pedirAprovacao } from '../../00-base/store';
-import { MAX_PARCELAS, PARAMETROS_PADRAO, type Proposta } from '../logic';
+import type { Proposta } from '../logic';
 
 const MAX_DESCONTO = 30;
+const MAX_RT = 30;
 
 function SituacaoAlcada({ negocio, perfil }: { readonly negocio: Negocio; readonly perfil: Perfil }) {
   const nivel = alcadaNecessaria(negocio.descontoPct);
@@ -26,29 +27,29 @@ function SituacaoAlcada({ negocio, perfil }: { readonly negocio: Negocio; readon
   );
 }
 
-export function ControlesProposta({ negocio, perfil, p }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly p: Proposta }) {
-  const opcoes = Array.from({ length: MAX_PARCELAS }, (_, i) => i + 1);
+function CampoRt({ negocio, perfil }: { readonly negocio: Negocio; readonly perfil: Perfil }) {
   return (
-    <Painel titulo="Negociação">
+    <label className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-fundo p-3 text-sm">
+      <span>RT de {negocio.arquiteto} <span className="text-xs text-texto-suave">(reserva técnica)</span></span>
+      <span className="flex items-center gap-1">
+        <input type="number" min={0} max={MAX_RT} step={0.5} value={negocio.rtPct} aria-label="RT do arquiteto em %"
+          onChange={(e) => ajustarProposta(negocio.id, perfil.nome, { rtPct: Math.min(MAX_RT, Math.max(0, Number(e.currentTarget.value))) })}
+          className="h-9 w-20 rounded-lg border border-borda bg-superficie px-2 text-right tabular-nums" />%
+      </span>
+    </label>
+  );
+}
+
+export function ControlesProposta({ negocio, perfil, p }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly p: Proposta }) {
+  return (
+    <Painel titulo="Desconto">
       <label className="flex flex-col gap-2 text-sm">
-        <span className="flex items-center justify-between"><span>Desconto</span><strong className="tabular-nums">{negocio.descontoPct.toLocaleString('pt-BR')}% · {brl(p.desconto)}</strong></span>
-        <input type="range" min={0} max={MAX_DESCONTO} step={0.5} value={negocio.descontoPct} onChange={(e) => ajustarProposta(negocio.id, { descontoPct: Number(e.currentTarget.value) })} className="accent-primaria" />
+        <span className="flex items-center justify-between"><span>Desconto sobre a tabela</span><strong className="tabular-nums">{negocio.descontoPct.toLocaleString('pt-BR')}% · {brl(p.desconto)}</strong></span>
+        <input type="range" min={0} max={MAX_DESCONTO} step={0.5} value={negocio.descontoPct} onChange={(e) => ajustarProposta(negocio.id, perfil.nome, { descontoPct: Number(e.currentTarget.value) })} className="accent-primaria" />
         <span className="flex justify-between text-xs text-texto-suave"><span>0%</span><span>vendedora até 5%</span><span>gerente até 15%</span><span>{MAX_DESCONTO}%</span></span>
       </label>
       <div className="mt-3"><SituacaoAlcada negocio={negocio} perfil={perfil} /></div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg bg-fundo p-3 text-sm">
-          <p className="text-xs text-texto-suave">Entrada (cobre o custo de fábrica)</p>
-          <p className="text-lg font-semibold tabular-nums">{brl(p.entrada)}</p>
-        </div>
-        <label className="flex flex-col gap-1 rounded-lg bg-fundo p-3 text-sm">
-          <span className="text-xs text-texto-suave">Saldo de {brl(p.saldo)} em</span>
-          <select value={negocio.parcelasSaldo} onChange={(e) => ajustarProposta(negocio.id, { parcelasSaldo: Number(e.currentTarget.value) })} className="h-9 rounded-lg border border-borda bg-superficie px-2">
-            {opcoes.map((n) => <option key={n} value={n}>{n}× {n <= PARAMETROS_PADRAO.parcelasSemJuros ? 'sem juros' : `com ${PARAMETROS_PADRAO.jurosMensalPct}% a.m.`}</option>)}
-          </select>
-          <span className="tabular-nums">{negocio.parcelasSaldo}× de {brl(p.valorParcela)}{p.juros > 0 ? ` (juros ${brl(p.juros)})` : ''}</span>
-        </label>
-      </div>
+      {negocio.arquiteto ? <CampoRt negocio={negocio} perfil={perfil} /> : null}
     </Painel>
   );
 }

@@ -3,11 +3,14 @@
  * Título: Comercial › Negócio › Resumo da proposta e do projeto
  * BREX:   FTT-00-00-00-022A
  */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pencil } from 'lucide-react';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
 import { brl, data } from '@/lib/formato';
-import type { Cliente, Negocio, PedidoAprovacao } from '../../00-base/schemas';
-import { calcularProposta } from '../../30-negociacao/logic';
+import { ROTULO_CAPTACAO, type Cliente, type Negocio, type PedidoAprovacao } from '../../00-base/schemas';
+import { EditarCaptacao } from './EditarCaptacao';
+import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 
 function Linha({ rotulo, valor, forte = false }: { readonly rotulo: string; readonly valor: string; readonly forte?: boolean }) {
   return (
@@ -23,9 +26,28 @@ function EtiquetaAprovacao({ ap }: { readonly ap: PedidoAprovacao | undefined })
   return <p className="mt-2"><Etiqueta tom={tom}>Desconto {ap.situacao}</Etiqueta></p>;
 }
 
-export function ResumoLateral({ negocio, cliente }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined }) {
-  const ativos = negocio.ambientes.filter((a) => a.ativo);
-  const p = ativos.length > 0 ? calcularProposta({ custos: ativos.map((a) => a.custoFabrica), descontoPct: negocio.descontoPct, parcelas: negocio.parcelasSaldo, comArquiteto: negocio.arquiteto !== '' }) : null;
+function PainelPessoas({ negocio, cliente, autor }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined; readonly autor: string }) {
+  const [editando, setEditando] = useState(false);
+  const acao = editando ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
+  return (
+    <Painel titulo="Pessoas" acao={acao}>
+      {editando ? <EditarCaptacao negocio={negocio} autor={autor} aoTerminar={() => setEditando(false)} /> : (
+        <>
+          <Linha rotulo="Cliente" valor={cliente?.nome ?? '—'} />
+          <Linha rotulo="Vendedora" valor={negocio.vendedora} />
+          <Linha rotulo="Projetista" valor={negocio.projetista || '—'} />
+          <Linha rotulo="Quem trouxe" valor={`${negocio.captacao} (${ROTULO_CAPTACAO[negocio.captacaoTipo].toLowerCase()})`} />
+          <Linha rotulo="Arquiteto" valor={negocio.arquiteto ? `${negocio.arquiteto} · RT ${negocio.rtPct}%` : '—'} />
+          <Linha rotulo="Próximo contato" valor={data(negocio.proximoContato)} />
+          <Linha rotulo="Projeto" valor={negocio.versaoProjeto > 0 ? `R${negocio.versaoProjeto}` : 'Sem projeto'} />
+        </>
+      )}
+    </Painel>
+  );
+}
+
+export function ResumoLateral({ negocio, cliente, autor }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined; readonly autor: string }) {
+  const p = propostaDoNegocio(negocio);
   return (
     <div className="flex flex-col gap-4">
       <Painel titulo="Proposta atual">
@@ -39,15 +61,7 @@ export function ResumoLateral({ negocio, cliente }: { readonly negocio: Negocio;
         ) : <p className="text-sm text-texto-suave">Ainda sem proposta. Importe a pasta do PROMOB na mesa de negociação.</p>}
         <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="mt-3 block"><Botao variante="secundario" className="w-full">Abrir mesa de negociação</Botao></Link>
       </Painel>
-      <Painel titulo="Pessoas">
-        <Linha rotulo="Cliente" valor={cliente?.nome ?? '—'} />
-        <Linha rotulo="Vendedora" valor={negocio.vendedora} />
-        <Linha rotulo="Projetista" valor={negocio.projetista || '—'} />
-        <Linha rotulo="Captação" valor={negocio.captacao === negocio.arquiteto ? `${negocio.captacao} (arquiteto)` : negocio.captacao} />
-        <Linha rotulo="Arquiteto" valor={negocio.arquiteto || '—'} />
-        <Linha rotulo="Próximo contato" valor={data(negocio.proximoContato)} />
-        <Linha rotulo="Projeto" valor={negocio.versaoProjeto > 0 ? `R${negocio.versaoProjeto}` : 'Sem projeto'} />
-      </Painel>
+      <PainelPessoas negocio={negocio} cliente={cliente} autor={autor} />
     </div>
   );
 }
