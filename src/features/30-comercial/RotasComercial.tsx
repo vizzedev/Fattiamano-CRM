@@ -18,8 +18,11 @@ import { TelaProfissionais } from './50-cadastros/components/TelaProfissionais';
 import { TelaContrato } from './60-contrato/components/TelaContrato';
 import { TelaOrcamento } from './60-contrato/components/TelaOrcamento';
 import { TelaAuditoria } from './70-gestao/components/TelaAuditoria';
+import { TelaComissoes } from './70-gestao/components/TelaComissoes';
 import { TelaParametros } from './70-gestao/components/TelaParametros';
 import { TelaProjetistas } from './70-gestao/components/TelaProjetistas';
+
+const GESTAO = new Set<Perfil['papel']>(['diretoria', 'gerente_comercial']);
 
 export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
   return (
@@ -38,6 +41,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="profissionais" element={<TelaProfissionais perfil={perfil} />} />
         <Route path="projetistas" element={<TelaProjetistas />} />
         <Route path="historico" element={<TelaAuditoria />} />
+        <Route path="comissoes" element={GESTAO.has(perfil.papel) ? <TelaComissoes /> : <p className="text-texto-suave">Só a gestão comercial vê as comissões.</p>} />
         <Route path="parametros" element={<TelaParametros perfil={perfil} />} />
       </Route>
     </Routes>

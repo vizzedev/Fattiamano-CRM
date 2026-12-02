@@ -111,6 +111,9 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-30-80-200A | Comercial › Negociação › Tabela de taxas do cartão por faixa de volume mensal | src/features/30-comercial/30-negociacao/cartao.ts | nao-verificado |
 | FTT-30-30-80-700A | Comercial › Negociação › Testes da tabela do cartão | src/features/30-comercial/30-negociacao/cartao.test.ts | nao-verificado |
 | FTT-30-70-60-400A | Comercial › Gestão › Tabela de taxas do cartão (faixa em uso destacada) | src/features/30-comercial/70-gestao/components/TabelaCartao.tsx | nao-verificado |
+| FTT-30-70-70-200A | Comercial › Gestão › Comissão da vendedora por faixa de venda no mês e RT dos arquitetos | src/features/30-comercial/70-gestao/comissoes.ts | nao-verificado |
+| FTT-30-70-70-400A | Comercial › Gestão › Comissões das vendedoras e RT dos arquitetos no mês | src/features/30-comercial/70-gestao/components/TelaComissoes.tsx | nao-verificado |
+| FTT-30-70-70-700A | Comercial › Gestão › Testes das comissões por faixa e do RT | src/features/30-comercial/70-gestao/comissoes.test.ts | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)
 

@@ -20,6 +20,7 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
     { rota: '/comercial/projetistas', rotulo: 'Projetistas' },
     ...(GESTAO.has(perfil.papel) ? [
       { rota: '/comercial/aprovacoes', rotulo: `Aprovações${pendentes > 0 ? ` (${pendentes})` : ''}` },
+      { rota: '/comercial/comissoes', rotulo: 'Comissões' },
       { rota: '/comercial/historico', rotulo: 'Histórico' },
     ] : []),
     ...(perfil.papel === 'diretoria' ? [{ rota: '/comercial/parametros', rotulo: 'Parâmetros' }] : []),

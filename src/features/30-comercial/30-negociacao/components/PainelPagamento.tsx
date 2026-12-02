@@ -55,7 +55,7 @@ function BlocoEntrada({ negocio, p, contas }: { readonly negocio: Negocio; reado
 function opcoesParcelas(cartao: boolean, parametros: Parametros): { readonly n: number; readonly texto: string }[] {
   if (cartao) {
     const taxas = TABELA_CARTAO[faixaDoVolume(parametros.volumeCartaoMensal)];
-    return taxas.map((t, i) => ({ n: i + 1, texto: `${i + 1}× no cartão (taxa ${t.toLocaleString('pt-BR')}%)` }));
+    return taxas.map((t, i) => ({ n: i + 1, texto: `${i + 1}× · taxa ${t.toLocaleString("pt-BR")}%` }));
   }
   const juros = parametros.jurosMensalPct.toLocaleString('pt-BR');
   return Array.from({ length: MAX_PARCELAS }, (_, i) => i + 1).map((n) => ({ n, texto: `${n}× ${n <= parametros.parcelasSemJuros ? 'sem juros' : `com ${juros}% a.m.`}` }));
