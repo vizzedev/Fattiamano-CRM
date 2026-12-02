@@ -6,4 +6,4 @@ cd "$(dirname "$0")/.."
 dropdb --if-exists ftt_teste && createdb ftt_teste
 psql -q -v ON_ERROR_STOP=1 -d ftt_teste -f testes/00_simula_supabase.sql
 for m in migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d ftt_teste -f "$m"; done
-psql -q -v ON_ERROR_STOP=1 -d ftt_teste -f testes/10_rls_comercial.sql
+for t in testes/[1-9]*.sql; do psql -q -v ON_ERROR_STOP=1 -d ftt_teste -f "$t"; done
