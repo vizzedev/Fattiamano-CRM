@@ -90,6 +90,20 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-70-30-400A | Comercial › Gestão › Trilha de auditoria | src/features/30-comercial/70-gestao/components/TelaAuditoria.tsx | nao-verificado |
 | FTT-30-70-00-400A | Comercial › Gestão › Parâmetros, prazos e empresa (diretoria) | src/features/30-comercial/70-gestao/components/TelaParametros.tsx | nao-verificado |
 | FTT-30-70-40-400A | Comercial › Gestão › O que cada projetista tem em mãos | src/features/30-comercial/70-gestao/components/TelaProjetistas.tsx | nao-verificado |
+| FTT-30-00-20-200A | Comercial › Base › Status de cada etapa e próxima ação do card | src/features/30-comercial/00-base/etapas.ts | nao-verificado |
+| FTT-30-00-20-700A | Comercial › Base › Testes de status, próxima ação e agenda | src/features/30-comercial/00-base/etapas.test.ts | nao-verificado |
+| FTT-30-00-30-200A | Comercial › Base › Botão principal do card e lista "Para fazer hoje" | src/features/30-comercial/00-base/proxima-acao.ts | nao-verificado |
+| FTT-30-00-40-200A | Comercial › Base › Datas da agenda e link "Adicionar ao Google Agenda" | src/features/30-comercial/00-base/google-agenda.ts | nao-verificado |
+| FTT-30-00-10-330A | Comercial › Base › Ações de etapa e de compromisso (agendar, status, classificar) | src/features/30-comercial/00-base/acoes-agenda.ts | nao-verificado |
+| FTT-30-10-30-400A | Comercial › Funil › Status da etapa trocado direto no card | src/features/30-comercial/10-funil/components/SeletorStatus.tsx | nao-verificado |
+| FTT-30-10-40-400A | Comercial › Funil › Botão principal do card (próximo passo) | src/features/30-comercial/10-funil/components/BotaoAcao.tsx | nao-verificado |
+| FTT-30-10-50-400A | Comercial › Funil › Agendar ou remarcar visita, briefing e apresentação | src/features/30-comercial/10-funil/components/DialogoAgendar.tsx | nao-verificado |
+| FTT-30-10-55-400A | Comercial › Funil › Registrar contato, qualificar e classificar | src/features/30-comercial/10-funil/components/DialogosEtapa.tsx | nao-verificado |
+| FTT-30-10-60-400A | Comercial › Funil › Menu "⋯" do card (remarcar, agenda, nutrição, perdido) | src/features/30-comercial/10-funil/components/MenuCartao.tsx | nao-verificado |
+| FTT-30-10-70-400A | Comercial › Funil › Lista "Para fazer hoje" | src/features/30-comercial/10-funil/components/ParaHoje.tsx | nao-verificado |
+| FTT-30-10-80-400A | Comercial › Agenda › Visitas, briefings e apresentações da semana | src/features/30-comercial/10-funil/components/TelaAgenda.tsx | nao-verificado |
+| FTT-30-10-90-400A | Comercial › Funil › Janela de diálogo das ações do card | src/features/30-comercial/10-funil/components/Dialogo.tsx | nao-verificado |
+| FTT-30-70-50-400A | Comercial › Gestão › Perfil responsável por cada etapa do funil | src/features/30-comercial/70-gestao/components/ResponsaveisEtapas.tsx | nao-verificado |
 | FTT-00-00-40-700A | Núcleo › Utilidades › Testes do valor por extenso | src/lib/extenso.test.ts | nao-verificado |
 | FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
 

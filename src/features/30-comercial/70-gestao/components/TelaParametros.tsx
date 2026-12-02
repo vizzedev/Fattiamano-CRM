@@ -12,6 +12,7 @@ import type { Configuracao, Empresa } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { CAMPOS_PARAMETROS, CAMPOS_PRAZOS, GradeNumeros } from './CamposParametros';
 import { ContasBancarias } from './ContasBancarias';
+import { ResponsaveisEtapas } from './ResponsaveisEtapas';
 
 const CAMPOS_EMPRESA: readonly (readonly [keyof Empresa, string])[] = [
   ['razaoSocial', 'Razão social'], ['cnpj', 'CNPJ'], ['endereco', 'Endereço da sede (contrato)'], ['enderecoLoja', 'Endereço da loja (orçamento)'],
@@ -36,7 +37,7 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
         <h1 className="text-2xl font-semibold">Parâmetros da loja</h1>
         <div className="flex items-center gap-2">
           {salvo ? <span className="text-sm text-sucesso">Salvo.</span> : null}
-          <Botao variante="secundario" onClick={() => mudar({ ...rascunho, parametros: CONFIGURACAO_EXEMPLO.parametros, prazos: CONFIGURACAO_EXEMPLO.prazos })}>Restaurar padrão</Botao>
+          <Botao variante="secundario" onClick={() => mudar({ ...rascunho, parametros: CONFIGURACAO_EXEMPLO.parametros, prazos: CONFIGURACAO_EXEMPLO.prazos, responsaveis: CONFIGURACAO_EXEMPLO.responsaveis })}>Restaurar padrão</Botao>
           <Botao disabled={!ok} onClick={() => { salvarConfiguracao(rascunho, perfil.nome); setSalvo(true); }}>Salvar</Botao>
         </div>
       </header>
@@ -51,6 +52,7 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
           <input type="number" min={1} value={rascunho.proximoContrato} onChange={(e) => mudar({ ...rascunho, proximoContrato: Math.max(1, Math.round(Number(e.currentTarget.value))) })} className="h-10 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto" />
         </label>
       </Painel>
+      <ResponsaveisEtapas valores={rascunho.responsaveis} aoMudar={(r) => mudar({ ...rascunho, responsaveis: r })} />
       <Painel titulo="Dados da empresa nos documentos">
         <div className="grid gap-3 sm:grid-cols-2">
           {CAMPOS_EMPRESA.map(([k, r]) => <Campo key={k} rotulo={r} value={rascunho.empresa[k]} onChange={(e) => mudar({ ...rascunho, empresa: { ...rascunho.empresa, [k]: e.currentTarget.value } })} />)}

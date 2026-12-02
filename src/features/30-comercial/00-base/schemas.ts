@@ -8,35 +8,52 @@ import type { PlanoPagamento } from '../30-negociacao/pagamento';
 
 export type TipoNegocio = 'planejados' | 'soltos';
 
-export const ETAPAS_PLANEJADOS = [
-  'contato',
-  'projeto',
-  'apresentacao',
-  'devolutiva',
-  'alteracao',
-  'reapresentacao',
-  'congelado',
-  'fechamento',
-] as const;
+export const ETAPAS_PLANEJADOS = ['lead', 'visita', 'briefing', 'projeto', 'apresentacao', 'ajustes', 'negociacao', 'contrato', 'nutricao'] as const;
+export const ETAPAS_SOLTOS = ['lead', 'visita', 'negociacao', 'contrato', 'nutricao'] as const;
 
-export const ETAPAS_SOLTOS = ['contato', 'envio_proposta', 'retorno', 'fechamento'] as const;
-
-export type EtapaPlanejados = (typeof ETAPAS_PLANEJADOS)[number];
-export type EtapaSoltos = (typeof ETAPAS_SOLTOS)[number];
-export type Etapa = EtapaPlanejados | EtapaSoltos;
+export type Etapa = (typeof ETAPAS_PLANEJADOS)[number];
 
 export const ROTULO_ETAPA: Readonly<Record<Etapa, string>> = {
-  contato: 'Contato',
-  projeto: 'Envio ou criação do projeto',
-  apresentacao: 'Apresentação da proposta',
-  devolutiva: 'Devolutiva do cliente',
-  alteracao: 'Alteração',
-  reapresentacao: 'Reapresentação da proposta',
-  congelado: 'Congelado',
-  fechamento: 'Fechamento',
-  envio_proposta: 'Envio de proposta',
-  retorno: 'Retorno do cliente',
+  lead: 'Lead',
+  visita: 'Visita à loja',
+  briefing: 'Briefing',
+  projeto: 'Projeto',
+  apresentacao: 'Apresentação',
+  ajustes: 'Ajustes',
+  negociacao: 'Negociação',
+  contrato: 'Contrato',
+  nutricao: 'Nutrição',
 };
+
+/** Perfis que podem ser donos de uma etapa do funil. */
+export const PAPEIS_DE_ETAPA = ['vendedor', 'projetista', 'gerente_comercial', 'diretoria'] as const;
+export type PapelDeEtapa = (typeof PAPEIS_DE_ETAPA)[number];
+export type ResponsaveisEtapa = Readonly<Record<Etapa, PapelDeEtapa>>;
+
+/** Compromissos com data marcada: cada um é uma etapa do funil. */
+export const TIPOS_COMPROMISSO = ['visita', 'briefing', 'apresentacao'] as const;
+export type TipoCompromisso = (typeof TIPOS_COMPROMISSO)[number];
+
+export const STATUS_COMPROMISSO = ['a_agendar', 'agendado', 'confirmado', 'remarcado', 'realizado', 'nao_compareceu', 'cancelado'] as const;
+export type StatusCompromisso = (typeof STATUS_COMPROMISSO)[number];
+
+export interface Compromisso {
+  readonly id: string;
+  readonly tipo: TipoCompromisso;
+  readonly status: StatusCompromisso;
+  readonly inicio: string; // 'AAAA-MM-DDTHH:mm' no horário da loja; vazio se ainda não marcado
+  readonly duracaoMin: number;
+  readonly local: string;
+  readonly responsavel: string;
+  readonly observacao: string;
+}
+
+/** Status guardados no próprio negócio (etapas sem compromisso). */
+export const STATUS_MANUAL = ['novo', 'em_contato', 'qualificado', 'em_desenvolvimento', 'pronto', 'em_revisao', 'versao_pronta', 'aguardando'] as const;
+export type StatusManual = (typeof STATUS_MANUAL)[number];
+/** Status calculados (negociação e contrato). */
+export type StatusCalculado = 'em_negociacao' | 'aguardando_aprovacao' | 'aprovado' | 'a_emitir' | 'emitido' | 'assinado';
+export type StatusEtapa = StatusCompromisso | StatusManual | StatusCalculado;
 
 export type SituacaoNegocio = 'aberto' | 'ganho' | 'perdido';
 export type Origem = 'instagram' | 'whatsapp' | 'indicacao' | 'arquiteto' | 'loja' | 'site';
@@ -133,6 +150,8 @@ export interface Configuracao {
   readonly contas: readonly ContaBancaria[];
   readonly contaFabricaId: string;
   readonly proximoContrato: number;
+  /** Perfil que cuida de cada etapa do funil. */
+  readonly responsaveis: ResponsaveisEtapa;
 }
 
 export interface RegistroAuditoria {
@@ -187,6 +206,11 @@ export interface Negocio {
   readonly titulo: string;
   readonly tipo: TipoNegocio;
   readonly etapa: Etapa;
+  readonly etapaDesde: string; // ISO (data) em que entrou na etapa
+  readonly status: StatusManual;
+  readonly compromissos: readonly Compromisso[];
+  readonly prazoProjeto?: string | undefined; // ISO (data)
+  readonly assinadoEm?: string | undefined; // ISO (data)
   readonly situacao: SituacaoNegocio;
   readonly vendedora: string;
   readonly projetista: string;

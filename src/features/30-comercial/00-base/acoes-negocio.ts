@@ -4,16 +4,13 @@
  * BREX:   FTT-00-00-00-022A
  */
 import type { PlanoPagamento } from '../30-negociacao/pagamento';
+import { entrarNaEtapa } from './acoes-agenda';
 import { planoPadrao } from './exemplos';
-import type { Ambiente, Atividade, Cliente, Etapa, Negocio, Origem, TipoCaptacao, TipoNegocio } from './schemas';
+import type { Ambiente, Atividade, Cliente, Negocio, Origem, TipoCaptacao, TipoNegocio } from './schemas';
 import { alterarNegocio, auditar, definir, hoje, lerEstado, novaAtividade, novoId } from './store';
 
 export function registrar(id: string, texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): void {
   alterarNegocio(id, (n) => ({ ...n, ultimoContato: tipo === 'sistema' ? n.ultimoContato : hoje(), atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] }));
-}
-
-export function moverEtapa(id: string, etapa: Etapa, autor: string, rotulo: string): void {
-  alterarNegocio(id, (n) => ({ ...n, etapa, situacao: etapa === 'fechamento' ? 'ganho' : 'aberto', atividades: [novaAtividade(`Movido para ${rotulo}.`, autor), ...n.atividades] }));
 }
 
 export function marcarPerdido(id: string, motivo: string, autor: string): void {
@@ -41,7 +38,7 @@ export function criarLead(d: DadosNovoLead): string {
   const clienteId = novoId('c');
   const cliente: Cliente = { id: clienteId, tipoPessoa: 'pf', nome: d.nome, telefone: d.telefone, email: '', documento: '', endereco: '', enderecoObra: '', origem: d.origem };
   const negocios: Negocio[] = d.tipos.map((tipo) => ({
-    id: novoId('n'), clienteId, titulo: d.nome, tipo, etapa: 'contato', situacao: 'aberto', vendedora: d.vendedora, projetista: '',
+    id: novoId('n'), clienteId, titulo: d.nome, tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto', vendedora: d.vendedora, projetista: '',
     captacaoTipo: d.captacaoTipo, captacao: d.captacao, arquiteto: d.arquiteto, rtPct: d.rtPct, proximoContato: hoje(), ultimoContato: hoje(),
     versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: lerEstado().config.contaFabricaId },
     atividades: [novaAtividade('Lead cadastrado.', d.vendedora)],
@@ -96,7 +93,10 @@ export function emitirContrato(id: string, autor: string): string {
   const { config } = lerEstado();
   const numero = `${String(config.proximoContrato).padStart(5, '0')}/${new Date().getFullYear()}`;
   definir((e) => ({ ...e, config: { ...e.config, proximoContrato: e.config.proximoContrato + 1 } }));
-  alterarNegocio(id, (n) => ({ ...n, contrato: { numero, emitidoEm: new Date().toISOString(), emitidoPor: autor }, atividades: [novaAtividade(`Contrato ${numero} emitido.`, autor), ...n.atividades] }));
+  alterarNegocio(id, (n0) => {
+    const n = entrarNaEtapa(n0, 'contrato', autor);
+    return { ...n, contrato: { numero, emitidoEm: new Date().toISOString(), emitidoPor: autor }, atividades: [novaAtividade(`Contrato ${numero} emitido.`, autor), ...n.atividades] };
+  });
   auditar(autor, 'Contrato emitido', `Contrato ${numero}, negócio ${id}.`);
   return numero;
 }

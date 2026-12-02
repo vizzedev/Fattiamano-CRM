@@ -11,11 +11,10 @@ import { useComercial } from '../../00-base/store';
 
 /** Etapas em que o negócio está nas mãos da projetista. */
 const TAREFA: Partial<Readonly<Record<Etapa, string>>> = {
-  contato: 'Briefing',
-  projeto: 'Elaboração de orçamento',
-  alteracao: 'Ajustes de projeto',
-  reapresentacao: 'Apresentação de ajustes',
-  envio_proposta: 'Proposta',
+  briefing: 'Briefing',
+  projeto: 'Projeto em desenvolvimento',
+  apresentacao: 'Apresentação',
+  ajustes: 'Ajustes de projeto',
 };
 
 export function TelaProjetistas() {
@@ -36,7 +35,7 @@ export function TelaProjetistas() {
                   <li key={n.id}>
                     <Link to={`/comercial/negocios/${n.id}`} className="block rounded-lg border border-borda p-2.5 hover:border-primaria">
                       <p className="flex items-center justify-between gap-2 text-sm font-medium">{clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo}<Etiqueta tom="petroleo">{TAREFA[n.etapa]}</Etiqueta></p>
-                      <p className="text-xs text-texto-suave">{ROTULO_ETAPA[n.etapa]} · próximo contato {dataRelativa(n.proximoContato)}</p>
+                      <p className="text-xs text-texto-suave">{ROTULO_ETAPA[n.etapa]}{n.etapa === 'projeto' && n.prazoProjeto ? ` · entrega ${dataRelativa(n.prazoProjeto)}` : ''}</p>
                     </Link>
                   </li>
                 ))}
