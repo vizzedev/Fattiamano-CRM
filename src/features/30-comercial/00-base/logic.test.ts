@@ -53,6 +53,10 @@ describe('podeMoverPara', () => {
     const n: Negocio = { ...base, aprovacao: { descontoPct: 10, situacao: 'pendente', pedidoPor: 'X' } };
     expect(podeMoverPara(n, 'contrato').ok).toBe(false);
   });
+  it('não vai para contrato sem contrato emitido (igual ao banco)', () => {
+    expect(podeMoverPara({ ...base, contrato: undefined }, 'contrato').ok).toBe(false);
+    expect(podeMoverPara({ ...base, contrato: { numero: '00001/2026', emitidoEm: '2026-12-01', emitidoPor: 'X' } }, 'contrato').ok).toBe(true);
+  });
   it('soltos não têm briefing', () => {
     expect(podeMoverPara({ ...base, tipo: 'soltos' }, 'briefing').ok).toBe(false);
   });

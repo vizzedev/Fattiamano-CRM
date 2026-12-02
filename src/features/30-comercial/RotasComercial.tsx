@@ -17,6 +17,7 @@ import { TelaClientes } from './40-clientes/components/TelaClientes';
 import { TelaProfissionais } from './50-cadastros/components/TelaProfissionais';
 import { TelaContrato } from './60-contrato/components/TelaContrato';
 import { TelaOrcamento } from './60-contrato/components/TelaOrcamento';
+import { TelaOrcamentos } from './60-contrato/components/TelaOrcamentos';
 import { TelaAuditoria } from './70-gestao/components/TelaAuditoria';
 import { TelaComissoes } from './70-gestao/components/TelaComissoes';
 import { TelaParametros } from './70-gestao/components/TelaParametros';
@@ -38,6 +39,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="novo-lead" element={<NovoLead perfil={perfil} />} />
         <Route path="negocios/:id/contrato" element={<TelaContrato perfil={perfil} />} />
         <Route path="negocios/:id/orcamento" element={<TelaOrcamento />} />
+        <Route path="orcamentos" element={<TelaOrcamentos perfil={perfil} />} />
         <Route path="profissionais" element={<TelaProfissionais perfil={perfil} />} />
         <Route path="projetistas" element={<TelaProjetistas />} />
         <Route path="historico" element={<TelaAuditoria />} />

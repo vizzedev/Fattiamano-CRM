@@ -4,10 +4,19 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Estrutura, PaginaEmConstrucao, PaginaInicio } from '@/features/00-nucleo';
+import { Home, Settings, Truck, Wallet } from 'lucide-react';
+import { Estrutura, PaginaEmConstrucao, PaginaInicio, type SecaoMenu } from '@/features/00-nucleo';
 import { TelaLogin, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
-import { RotasComercial } from '@/features/30-comercial';
+import { RotasComercial, SECOES_COMERCIAL } from '@/features/30-comercial';
+
+const SECOES: readonly SecaoMenu[] = [
+  { area: null, rota: '/', rotulo: 'Início', subtitulo: 'Resumo do dia', icone: Home },
+  ...SECOES_COMERCIAL,
+  { area: 'pos_venda', rota: '/pos-venda', rotulo: 'Pós-venda', subtitulo: 'Próximo ciclo', icone: Truck, grupo: 'Outras áreas' },
+  { area: 'financeiro', rota: '/financeiro', rotulo: 'Financeiro', subtitulo: 'Próximo ciclo', icone: Wallet },
+  { area: 'administracao', rota: '/administracao', rotulo: 'Administração', subtitulo: 'Usuários e acessos', icone: Settings },
+];
 
 function Protegida({ perfil, area, children }: { readonly perfil: Perfil; readonly area: Area; readonly children: React.ReactNode }) {
   if (!podeAcessarArea(perfil.papel, area)) {
@@ -50,7 +59,7 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<Estrutura perfil={perfil} />}>
+      <Route element={<Estrutura perfil={perfil} secoes={SECOES} />}>
         <Route index element={<PaginaInicio perfil={perfil} />} />
         <Route path="comercial/*" element={<Protegida perfil={perfil} area="comercial"><RotasComercial perfil={perfil} /></Protegida>} />
         <Route path="pos-venda" element={<Protegida perfil={perfil} area="pos_venda"><PaginaEmConstrucao titulo="Pós-venda" ciclo={2} /></Protegida>} />

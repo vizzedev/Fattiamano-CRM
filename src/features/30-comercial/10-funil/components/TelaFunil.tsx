@@ -4,32 +4,46 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { Botao } from '@/components/ui';
+import { Zap } from 'lucide-react';
 import type { Perfil } from '@/features/10-acesso';
-import { etapasDoTipo, podeMoverPara } from '../../00-base/logic';
-import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
-import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa, type TipoNegocio } from '../../00-base/schemas';
 import { irPara } from '../../00-base/acoes-agenda';
+import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
+import { AUTOMACAO_ETAPA, doFunil, etapasDoFunil, SLA_ETAPA, type Funil } from '../../00-base/funis';
+import { podeMoverPara } from '../../00-base/logic';
+import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
+import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { CartaoNegocio } from './CartaoNegocio';
-import { FiltrosFunil } from './FiltrosFunil';
+import { BarraFunil, FiltroPessoas, type Visao } from './FiltrosFunil';
 import { ParaHoje } from './ParaHoje';
+import { TabelaFunil } from './TabelaFunil';
+
+const CHAVE_VISAO = 'ftt-visao-funil';
+
+function lerVisao(): Visao {
+  try { return localStorage.getItem(CHAVE_VISAO) === 'tabela' ? 'tabela' : 'kanban'; } catch { return 'kanban'; }
+}
+
+function gravarVisao(v: Visao): void {
+  try { localStorage.setItem(CHAVE_VISAO, v); } catch { /* sem armazenamento: só não lembra */ }
+}
 
 export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes, config } = useComercial();
-  const [tipo, setTipo] = useState<TipoNegocio>('planejados');
+  const [funil, setFunil] = useState<Funil>('planejados');
+  const [visao, setVisaoEstado] = useState<Visao>(lerVisao);
   const travado = perfil.papel === 'vendedor' || perfil.papel === 'projetista';
-  const [vendedora, setVendedora] = useState(travado ? perfil.nome.split(' ')[0] ?? '' : '');
+  const [pessoa, setPessoa] = useState(travado ? perfil.nome.split(' ')[0] ?? '' : '');
   const [aviso, setAviso] = useState('');
   const visiveis = useMemo(
-    () => negocios.filter((n) => n.tipo === tipo && n.situacao !== 'perdido' && (vendedora === '' || n.vendedora === vendedora || n.projetista === vendedora)),
-    [negocios, tipo, vendedora],
+    () => negocios.filter((n) => doFunil(n, funil) && (pessoa === '' || n.vendedora === pessoa || n.projetista === pessoa)),
+    [negocios, funil, pessoa],
   );
-  const vendedoras = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
+  const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
+  const carteira = visiveis.filter((n) => n.situacao === 'aberto').reduce((s, n) => s + (propostaDoNegocio(n, config.parametros)?.negociado ?? 0), 0);
+  const setVisao = (v: Visao) => { gravarVisao(v); setVisaoEstado(v); };
 
-  function soltar(negocioId: string, etapa: Etapa) {
+  function mover(negocioId: string, etapa: Etapa) {
     const n = negocios.find((x) => x.id === negocioId);
     if (!n || n.etapa === etapa) return;
     const r = podeMoverPara(n, etapa);
@@ -40,23 +54,23 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Funil</h1>
-        <Link to="/comercial/novo-lead"><Botao><Plus size={16} aria-hidden /> Novo lead</Botao></Link>
-      </header>
-      <FiltrosFunil tipo={tipo} setTipo={setTipo} vendedora={vendedora} setVendedora={setVendedora} vendedoras={vendedoras} travado={travado} />
+      <BarraFunil visao={visao} setVisao={setVisao} funil={funil} setFunil={setFunil} carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} />
+      <FiltroPessoas pessoa={pessoa} setPessoa={setPessoa} pessoas={pessoas} travado={travado} />
       <ParaHoje negocios={visiveis} clientes={clientes} responsaveis={config.responsaveis} />
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
-      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8">
-        {etapasDoTipo(tipo).map((etapa) => (
-          <Coluna key={etapa} etapa={etapa} papel={config.responsaveis[etapa]} negocios={visiveis.filter((n) => n.etapa === etapa)} clientes={clientes} soltar={soltar} autor={perfil.nome} />
-        ))}
-      </div>
+      {visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} /> : (
+        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8">
+          {etapasDoFunil(funil).map((etapa, i) => (
+            <Coluna key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={visiveis.filter((n) => n.etapa === etapa)} clientes={clientes} soltar={mover} autor={perfil.nome} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
 interface PropsColuna {
+  readonly numero: number;
   readonly etapa: Etapa;
   readonly papel: PapelDeEtapa;
   readonly negocios: readonly Negocio[];
@@ -65,18 +79,20 @@ interface PropsColuna {
   readonly autor: string;
 }
 
-function Coluna({ etapa, papel, negocios, clientes, soltar, autor }: PropsColuna) {
+function Coluna({ numero, etapa, papel, negocios, clientes, soltar, autor }: PropsColuna) {
+  const automacao = AUTOMACAO_ETAPA[etapa];
   return (
     <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), etapa)}
       className={`flex w-64 shrink-0 flex-col gap-2 rounded-xl p-2 ${etapa === 'nutricao' ? 'bg-borda/20 opacity-90' : 'bg-borda/35'}`}
     >
-      <h2 className="flex items-center justify-between px-1 pt-1 text-xs font-semibold">
-        <span>{ROTULO_ETAPA[etapa]}</span>
+      <h2 className="flex items-center justify-between gap-2 px-1 pt-1 text-xs font-semibold">
+        <span className="flex items-center gap-1.5"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-superficie text-[10px] text-texto-suave">{numero}</span>{ROTULO_ETAPA[etapa]}</span>
         <span className="rounded-full bg-superficie px-2 text-texto-suave">{negocios.length}</span>
       </h2>
-      <p className="-mt-1 px-1 text-[11px] text-texto-suave">Responsável: {ROTULO_PAPEL_ETAPA[papel]}</p>
+      <p className="-mt-1 px-1 text-[11px] text-texto-suave">SLA: <strong className="text-texto">{SLA_ETAPA[etapa]}</strong> · {ROTULO_PAPEL_ETAPA[papel]}</p>
+      {automacao ? <p className="mx-1 flex items-start gap-1 rounded-md bg-primaria-suave px-2 py-1 text-[11px] text-primaria-escura"><Zap size={11} aria-hidden className="mt-0.5 shrink-0" />{automacao}</p> : null}
       {negocios.length === 0 ? <p className="px-1 py-4 text-center text-xs text-texto-suave">Arraste um negócio para cá.</p> : null}
       {negocios.map((n) => <CartaoNegocio key={n.id} negocio={n} cliente={clientes.find((c) => c.id === n.clienteId)} autor={autor} />)}
     </div>

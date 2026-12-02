@@ -3,6 +3,7 @@
  * Título: Núcleo › Layout › Interface pública
  * BREX:   FTT-00-00-00-022A
  */
-export { Estrutura, MENU } from './10-layout/components/Estrutura';
+export { Estrutura } from './10-layout/components/Estrutura';
+export { abasPara, secaoAtiva, type AbaMenu, type SecaoMenu } from './10-layout/menu';
 export { PaginaEmConstrucao } from './10-layout/components/PaginaEmConstrucao';
 export { PaginaInicio } from './10-layout/components/PaginaInicio';

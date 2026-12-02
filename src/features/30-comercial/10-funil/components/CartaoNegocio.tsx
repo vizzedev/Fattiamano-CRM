@@ -4,12 +4,14 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { Link } from 'react-router-dom';
-import { CalendarDays, Lock, UserRound } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Compass, Lock, UserRound } from 'lucide-react';
 import { brlCurto, dataRelativa } from '@/lib/formato';
+import { irPara } from '../../00-base/acoes-agenda';
+import { codigoDoNegocio, etapaVizinha } from '../../00-base/funis';
 import { compromissoDaEtapa, PENDENTES, responsavelDaEtapa, textoResponsavel } from '../../00-base/etapas';
 import { alertaDoNegocio, textoDoAlerta } from '../../00-base/logic';
 import { acaoPrincipal } from '../../00-base/proxima-acao';
-import type { Bloqueio, Cliente, Negocio } from '../../00-base/schemas';
+import { ROTULO_ETAPA, type Bloqueio, type Cliente, type Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { BotaoAcao } from './BotaoAcao';
@@ -43,6 +45,21 @@ function FaixaBloqueio({ b }: { readonly b: Bloqueio }) {
   );
 }
 
+const SETA = 'flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] text-texto-suave hover:bg-borda/60 hover:text-texto';
+
+/** Recuar e Avançar uma etapa, como no app da equipe (só quando a mudança é permitida). */
+function Setas({ negocio, autor }: { readonly negocio: Negocio; readonly autor: string }) {
+  const antes = etapaVizinha(negocio, 'recuar');
+  const depois = etapaVizinha(negocio, 'avancar');
+  if (!antes && !depois) return null;
+  return (
+    <div className="mt-2 flex items-center justify-between border-t border-borda pt-1.5">
+      {antes ? <button type="button" className={SETA} title={`Voltar para ${ROTULO_ETAPA[antes]}`} onClick={() => irPara(negocio.id, antes, autor)}><ChevronLeft size={12} aria-hidden /> Recuar</button> : <span />}
+      {depois ? <button type="button" className={SETA} title={`Avançar para ${ROTULO_ETAPA[depois]}`} onClick={() => irPara(negocio.id, depois, autor)}>Avançar <ChevronRight size={12} aria-hidden /></button> : null}
+    </div>
+  );
+}
+
 function borda(bloqueado: boolean, alerta: boolean): string {
   if (alerta) return 'border-erro/60 ring-1 ring-erro/30';
   return bloqueado ? 'border-dashed border-chumbo/50' : 'border-borda';
@@ -65,12 +82,15 @@ export function CartaoNegocio({ negocio, cliente, autor }: { readonly negocio: N
         <SeletorStatus negocio={negocio} nomeCliente={nome} autor={autor} />
         <MenuCartao negocio={negocio} nomeCliente={nome} autor={autor} />
       </div>
-      <Link to={`/comercial/negocios/${negocio.id}`} className="mt-1.5 block text-sm font-semibold leading-snug hover:text-primaria">{nome}</Link>
+      <p className="mt-1.5 font-mono text-[10px] text-texto-suave">{codigoDoNegocio(negocio)}</p>
+      <Link to={`/comercial/negocios/${negocio.id}`} className="block text-sm font-semibold leading-snug hover:text-primaria">{nome}</Link>
       <p className="mt-0.5 flex items-center gap-1 text-xs text-texto-suave"><Detalhe negocio={negocio} /></p>
       <p className={`mt-0.5 flex items-center gap-1 text-xs ${quem ? 'text-texto-suave' : 'font-medium text-alerta'}`}><UserRound size={12} aria-hidden /> {textoResponsavel({ ...resp, nome: quem })}</p>
+      {negocio.arquiteto ? <p className="mt-0.5 flex items-center gap-1 text-xs text-texto-suave"><Compass size={12} aria-hidden /> {negocio.arquiteto}</p> : null}
       {negocio.bloqueio ? <FaixaBloqueio b={negocio.bloqueio} /> : null}
       {alerta ? <p className="mt-1.5 text-xs font-semibold text-erro">{textoDoAlerta(alerta)}</p> : null}
       {acao ? <BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={autor} /> : null}
+      <Setas negocio={negocio} autor={autor} />
     </article>
   );
 }

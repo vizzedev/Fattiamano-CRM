@@ -86,6 +86,9 @@ export function podeMoverPara(negocio: Negocio, destino: Etapa): ResultadoMudanc
   if (destino === 'contrato' && negocio.aprovacao?.situacao === 'pendente') {
     return { ok: false, motivo: 'Há um desconto esperando aprovação. Resolva antes de fechar.' };
   }
+  if (destino === 'contrato' && !negocio.contrato) {
+    return { ok: false, motivo: 'O negócio vai para Contrato quando o contrato é emitido na mesa de negociação.' };
+  }
   return { ok: true };
 }
 
