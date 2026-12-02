@@ -1,0 +1,14 @@
+# Diário de decisões
+
+| Data | Decisão | Alternativas descartadas | Motivo |
+| --- | --- | --- | --- |
+| 2026-12-02 | Nível N2 (MVP online), validado localmente antes | N1 local; N3 direto | Equipe usa cedo, com login e permissões no servidor desde o início |
+| 2026-12-02 | Ciclos: 1 comercial, 2 pós-venda, 3 financeiro | Tudo de uma vez | Cada ciclo entrega algo em uso |
+| 2026-12-02 | Cliente com N negócios; tipo Planejados ou Soltos, cada um com seu funil | Um negócio com itens mistos | Funis e pós-venda são diferentes |
+| 2026-12-02 | Contratos separados para planejados e soltos | Contrato único | Decisão do usuário: fornecedor, prazo e pós-venda diferentes |
+| 2026-12-02 | Supabase auto-hospedado no Coolify da VPS | Supabase na nuvem; Postgres puro | Escolha do usuário; nuvem é plano B |
+| 2026-12-02 | Deploy igual ao VIZZE Compras: Dockerfile na raiz, 2 etapas, Express, porta 3000 | Nginx estático | Padrão que a equipe já opera no Coolify |
+| 2026-12-02 | Login pelo Supabase Auth + RLS por papel (não JWT próprio como no Compras) | Sessão própria com bcrypt/JWT | Permissões ficam no banco; menos código de segurança próprio |
+| 2026-12-02 | Configuração pública lida em tempo de execução (/config.js) | Variáveis VITE_ no build | Trocar chave no Coolify sem rebuild |
+| 2026-12-02 | Node 22 executa o servidor TypeScript direto (sem tsx) | tsx como no Compras | Node 22.18+ já remove os tipos; uma dependência a menos |
+| 2026-12-02 | Perfil "Supervisão técnica" adicionado (8 perfis) | 7 perfis | O Miro mostra a supervisora conferindo PI e plano de montagem |

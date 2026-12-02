@@ -1,0 +1,48 @@
+{
+  "name": "fattiamano-crm",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "depcruise": "depcruise src --config brex/.dependency-cruiser.cjs",
+    "check-dmc": "node brex/check-dmc.ts",
+    "brex": "npm run typecheck && npm run lint && npm run depcruise && npm run check-dmc"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.86.0",
+    "@tanstack/react-query": "5.90.2",
+    "express": "^5.1.0",
+    "lucide-react": "0.546.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-router-dom": "7.9.4",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.38.0",
+    "@tailwindcss/vite": "4.1.16",
+    "@types/express": "^5.0.3",
+    "@types/node": "22.18.12",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "5.1.0",
+    "dependency-cruiser": "17.1.0",
+    "eslint": "9.38.0",
+    "eslint-plugin-react-hooks": "7.0.0",
+    "globals": "16.4.0",
+    "tailwindcss": "4.1.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.2",
+    "vite": "7.1.12",
+    "vitest": "4.0.3"
+  }
+}

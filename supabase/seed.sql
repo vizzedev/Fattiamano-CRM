@@ -1,0 +1,5 @@
+-- DMC:    FTT-10-10-90-600A
+-- Título: Identidade e acesso › Sessão › Primeiro acesso da diretoria (modelo)
+-- Como usar: crie o usuário no Supabase Studio (Authentication > Add user),
+-- copie o UUID dele e rode o insert abaixo trocando os valores.
+-- insert into public.perfis (id, nome, papel) values ('<uuid-do-usuario>', 'Nome da Diretoria', 'diretoria');

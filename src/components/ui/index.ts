@@ -1,0 +1,7 @@
+/**
+ * DMC:    FTT-00-10-00-000A
+ * Título: Núcleo › Design system › Interface pública
+ * BREX:   FTT-00-00-00-022A
+ */
+export { Botao } from './Botao';
+export { Campo } from './Campo';

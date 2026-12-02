@@ -1,0 +1,58 @@
+/**
+ * DMC:    FTT-00-10-00-400A
+ * Título: Núcleo › Design system › Tokens (manual de marca Fattiamano)
+ * BREX:   FTT-00-00-00-022A
+ */
+@import 'tailwindcss';
+
+:root {
+  --cor-primaria: #bb5929; /* Terracota, Pantone 7584C */
+  --cor-primaria-escura: #9a4520;
+  --cor-primaria-suave: #f6e9e1;
+  --cor-chumbo: #383d4b; /* Substitui o preto */
+  --cor-petroleo: #2a919e;
+  --cor-fundo: #fffef8; /* Creme */
+  --cor-superficie: #ffffff;
+  --cor-texto: #383d4b;
+  --cor-texto-suave: #6b6f7a;
+  --cor-borda: #e6e1d8;
+  --cor-sucesso: #3f7d3a;
+  --cor-alerta: #b7791f;
+  --cor-erro: #b42318;
+  /* Sinalização por ambiente */
+  --cor-amb-cozinha: #4fbbc6;
+  --cor-amb-quarto: #602c6d;
+  --cor-amb-sala: #53722f;
+  --cor-amb-banheiro: #757575;
+  --cor-amb-externa: #c97200;
+}
+
+@theme inline {
+  --color-primaria: var(--cor-primaria);
+  --color-primaria-escura: var(--cor-primaria-escura);
+  --color-primaria-suave: var(--cor-primaria-suave);
+  --color-chumbo: var(--cor-chumbo);
+  --color-petroleo: var(--cor-petroleo);
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-texto: var(--cor-texto);
+  --color-texto-suave: var(--cor-texto-suave);
+  --color-borda: var(--cor-borda);
+  --color-sucesso: var(--cor-sucesso);
+  --color-alerta: var(--cor-alerta);
+  --color-erro: var(--cor-erro);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-petroleo);
+  outline-offset: 2px;
+}
