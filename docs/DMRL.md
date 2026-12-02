@@ -114,6 +114,15 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-70-70-200A | Comercial › Gestão › Comissão da vendedora por faixa de venda no mês e RT dos arquitetos | src/features/30-comercial/70-gestao/comissoes.ts | nao-verificado |
 | FTT-30-70-70-400A | Comercial › Gestão › Comissões das vendedoras e RT dos arquitetos no mês | src/features/30-comercial/70-gestao/components/TelaComissoes.tsx | nao-verificado |
 | FTT-30-70-70-700A | Comercial › Gestão › Testes das comissões por faixa e do RT | src/features/30-comercial/70-gestao/comissoes.test.ts | nao-verificado |
+| FTT-30-70-80-200A | Comercial › Gestão › Rotina: prazo de cada negócio e filas (vencidas, hoje, próximos 3 dias, travados) | src/features/30-comercial/70-gestao/rotina.ts | nao-verificado |
+| FTT-30-70-80-400A | Comercial › Gestão › Rotina & Tarefas (fila do dia, travados e pauta da reunião comercial) | src/features/30-comercial/70-gestao/components/TelaRotina.tsx | nao-verificado |
+| FTT-30-70-80-700A | Comercial › Gestão › Testes da rotina (prazos e filas) | src/features/30-comercial/70-gestao/rotina.test.ts | nao-verificado |
+| FTT-30-70-90-200A | Comercial › Gestão › Painéis de gestão (carteira, contratos, bloqueios, valor por etapa e por pessoa) | src/features/30-comercial/70-gestao/paineis.ts | nao-verificado |
+| FTT-30-70-90-400A | Comercial › Gestão › Painéis de gestão (carteira, contratos, bloqueios, valor por etapa e por pessoa) | src/features/30-comercial/70-gestao/components/TelaPaineis.tsx | nao-verificado |
+| FTT-30-70-90-700A | Comercial › Gestão › Testes dos painéis de gestão | src/features/30-comercial/70-gestao/paineis.test.ts | nao-verificado |
+| FTT-30-70-95-200A | Comercial › Gestão › Catálogo das regras e automações que o sistema aplica, e matriz de permissões | src/features/30-comercial/70-gestao/regras.ts | nao-verificado |
+| FTT-30-70-95-400A | Comercial › Gestão › Regras & Automações (catálogo das regras e matriz de permissões) | src/features/30-comercial/70-gestao/components/TelaRegras.tsx | nao-verificado |
+| FTT-30-70-95-700A | Comercial › Gestão › Testes do catálogo de regras e da matriz de permissões | src/features/30-comercial/70-gestao/regras.test.ts | nao-verificado |
 | FTT-00-20-10-200A | Núcleo › Layout › Seções do menu lateral e seção ativa | src/features/00-nucleo/10-layout/menu.ts | nao-verificado |
 | FTT-30-00-50-200A | Comercial › Seções do menu (Pipeline, Cadastros, Orçamentos, Gerencial, Parâmetros) | src/features/30-comercial/menu.ts | nao-verificado |
 | FTT-30-00-60-200A | Comercial › Base › Funis do pipeline, SLA e automação de cada etapa, recuar e avançar | src/features/30-comercial/00-base/funis.ts | nao-verificado |

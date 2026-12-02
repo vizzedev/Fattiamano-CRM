@@ -20,8 +20,11 @@ import { TelaOrcamento } from './60-contrato/components/TelaOrcamento';
 import { TelaOrcamentos } from './60-contrato/components/TelaOrcamentos';
 import { TelaAuditoria } from './70-gestao/components/TelaAuditoria';
 import { TelaComissoes } from './70-gestao/components/TelaComissoes';
+import { TelaPaineis } from './70-gestao/components/TelaPaineis';
 import { TelaParametros } from './70-gestao/components/TelaParametros';
 import { TelaProjetistas } from './70-gestao/components/TelaProjetistas';
+import { TelaRegras } from './70-gestao/components/TelaRegras';
+import { TelaRotina } from './70-gestao/components/TelaRotina';
 
 const GESTAO = new Set<Perfil['papel']>(['diretoria', 'gerente_comercial']);
 
@@ -44,6 +47,9 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="projetistas" element={<TelaProjetistas />} />
         <Route path="historico" element={<TelaAuditoria />} />
         <Route path="comissoes" element={GESTAO.has(perfil.papel) ? <TelaComissoes /> : <p className="text-texto-suave">Só a gestão comercial vê as comissões.</p>} />
+        <Route path="rotina" element={<TelaRotina perfil={perfil} />} />
+        <Route path="paineis" element={GESTAO.has(perfil.papel) ? <TelaPaineis /> : <p className="text-texto-suave">Só a gestão comercial vê os painéis.</p>} />
+        <Route path="regras" element={<TelaRegras />} />
         <Route path="parametros" element={<TelaParametros perfil={perfil} />} />
       </Route>
     </Routes>
