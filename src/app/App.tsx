@@ -7,6 +7,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Estrutura, PaginaEmConstrucao, PaginaInicio } from '@/features/00-nucleo';
 import { TelaLogin, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
+import { RotasComercial } from '@/features/30-comercial';
 
 function Protegida({ perfil, area, children }: { readonly perfil: Perfil; readonly area: Area; readonly children: React.ReactNode }) {
   if (!podeAcessarArea(perfil.papel, area)) {
@@ -51,7 +52,7 @@ export function App() {
     <Routes>
       <Route element={<Estrutura perfil={perfil} />}>
         <Route index element={<PaginaInicio perfil={perfil} />} />
-        <Route path="comercial" element={<Protegida perfil={perfil} area="comercial"><PaginaEmConstrucao titulo="Comercial" ciclo={1} /></Protegida>} />
+        <Route path="comercial/*" element={<Protegida perfil={perfil} area="comercial"><RotasComercial perfil={perfil} /></Protegida>} />
         <Route path="pos-venda" element={<Protegida perfil={perfil} area="pos_venda"><PaginaEmConstrucao titulo="Pós-venda" ciclo={2} /></Protegida>} />
         <Route path="financeiro" element={<Protegida perfil={perfil} area="financeiro"><PaginaEmConstrucao titulo="Financeiro" ciclo={3} /></Protegida>} />
         <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><PaginaEmConstrucao titulo="Administração" ciclo={1} /></Protegida>} />

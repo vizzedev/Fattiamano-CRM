@@ -33,7 +33,35 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-90-00-00-900A | Infraestrutura › Configuração do Vite | vite.config.ts | nao-verificado |
 | FTT-90-10-00-500A | Infraestrutura › Servidor web | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção | Dockerfile | nao-verificado |
+| FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
+| FTT-30-00-20-400A | Comercial › Base › Abas do comercial e aviso de protótipo | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
+| FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
+| FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
+| FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
+| FTT-30-00-10-300A | Comercial › Base › Estado do protótipo (em memória) | src/features/30-comercial/00-base/store.ts | nao-verificado |
+| FTT-30-10-10-400A | Comercial › Funil › Cartão do negócio | src/features/30-comercial/10-funil/components/CartaoNegocio.tsx | nao-verificado |
+| FTT-30-10-20-400A | Comercial › Funil › Filtros (tipo e vendedora) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
+| FTT-30-10-00-400A | Comercial › Funil › Quadro do funil | src/features/30-comercial/10-funil/components/TelaFunil.tsx | nao-verificado |
+| FTT-30-20-10-400A | Comercial › Negócio › Barra de etapas | src/features/30-comercial/20-negocio/components/BarraEtapas.tsx | nao-verificado |
+| FTT-30-20-20-400A | Comercial › Negócio › Histórico e registro de contato | src/features/30-comercial/20-negocio/components/Historico.tsx | nao-verificado |
+| FTT-30-20-30-400A | Comercial › Negócio › Resumo da proposta e do projeto | src/features/30-comercial/20-negocio/components/ResumoLateral.tsx | nao-verificado |
+| FTT-30-20-00-400A | Comercial › Negócio › Tela do negócio | src/features/30-comercial/20-negocio/components/TelaNegocio.tsx | nao-verificado |
+| FTT-30-30-30-400A | Comercial › Negociação › Desconto, pagamento e alçada | src/features/30-comercial/30-negociacao/components/ControlesProposta.tsx | nao-verificado |
+| FTT-30-30-20-400A | Comercial › Negociação › Ambientes e importação do PROMOB | src/features/30-comercial/30-negociacao/components/ListaAmbientes.tsx | nao-verificado |
+| FTT-30-30-00-400A | Comercial › Negociação › Mesa de negociação | src/features/30-comercial/30-negociacao/components/MesaNegociacao.tsx | nao-verificado |
+| FTT-30-30-40-400A | Comercial › Negociação › Fila de aprovações de desconto | src/features/30-comercial/30-negociacao/components/TelaAprovacoes.tsx | nao-verificado |
+| FTT-30-30-00-700A | Comercial › Negociação › Testes do cálculo e da leitura do PROMOB | src/features/30-comercial/30-negociacao/logic.test.ts | nao-verificado |
+| FTT-30-30-00-200A | Comercial › Negociação › Cálculo da proposta (valores, pagamento, resultado) | src/features/30-comercial/30-negociacao/logic.ts | nao-verificado |
+| FTT-30-30-10-200A | Comercial › Negociação › Leitura da pasta do PROMOB | src/features/30-comercial/30-negociacao/promob.ts | nao-verificado |
+| FTT-30-40-10-400A | Comercial › Clientes › Ficha do cliente | src/features/30-comercial/40-clientes/components/FichaCliente.tsx | nao-verificado |
+| FTT-30-40-20-400A | Comercial › Clientes › Cadastro rápido de lead | src/features/30-comercial/40-clientes/components/NovoLead.tsx | nao-verificado |
+| FTT-30-40-00-400A | Comercial › Clientes › Lista de clientes | src/features/30-comercial/40-clientes/components/TelaClientes.tsx | nao-verificado |
+| FTT-30-00-30-400A | Comercial › Rotas da área comercial | src/features/30-comercial/RotasComercial.tsx | nao-verificado |
+| FTT-30-00-00-000A | Comercial › Interface pública | src/features/30-comercial/index.ts | nao-verificado |
+| FTT-00-00-20-200A | Núcleo › Formatação › Moeda, número e data no padrão brasileiro | src/lib/formato.ts | nao-verificado |
+| FTT-00-00-30-200A | Núcleo › Utilidades › Leitura de campos de formulário | src/lib/formulario.ts | nao-verificado |
+| FTT-30-00-00-700A | Comercial › Base › Testes das regras do funil | src/features/30-comercial/00-base/logic.test.ts | nao-verificado |
 
-## Previstos (ciclo 1, após aprovação das telas)
+## Previstos (ciclo 1, depois do protótipo aprovado)
 
-Clientes (20), negócios e funis (30), atividades, importação PROMOB, mesa de negociação, contrato. Entram aqui quando o protótipo for aprovado.
+Gravação no Supabase (clientes, negócios, atividades, ambientes, aprovações) com RLS por papel, contrato e PDF do orçamento.

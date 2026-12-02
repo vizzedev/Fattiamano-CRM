@@ -5,3 +5,4 @@
  */
 export { Botao } from './Botao';
 export { Campo } from './Campo';
+export { Etiqueta, Painel } from './Etiqueta';

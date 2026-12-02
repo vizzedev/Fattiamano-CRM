@@ -12,3 +12,8 @@
 | 2026-12-02 | Configuração pública lida em tempo de execução (/config.js) | Variáveis VITE_ no build | Trocar chave no Coolify sem rebuild |
 | 2026-12-02 | Node 22 executa o servidor TypeScript direto (sem tsx) | tsx como no Compras | Node 22.18+ já remove os tipos; uma dependência a menos |
 | 2026-12-02 | Perfil "Supervisão técnica" adicionado (8 perfis) | 7 perfis | O Miro mostra a supervisora conferindo PI e plano de montagem |
+| 2026-12-02 | Gerente comercial vê os negócios de todas as vendedoras | Só da própria equipe | Resposta do usuário (pergunta 1 da E2) |
+| 2026-12-02 | Custo e margem ficam ocultos por padrão na mesa, com botão para mostrar | Esconder da vendedora sempre | Resposta do usuário: pode ver, mas não aparece na tela durante o atendimento |
+| 2026-12-02 | Captação pode ser do arquiteto quando o cliente é dele, com comissão diferente | Captação sempre da loja | Resposta do usuário; percentuais a confirmar |
+| 2026-12-02 | Alerta de negócio parado após 3 dias sem contato | 5 dias | Resposta do usuário |
+| 2026-12-02 | PDF do orçamento segue o modelo atual, com design renovado | PDF novo do zero | Resposta do usuário |
