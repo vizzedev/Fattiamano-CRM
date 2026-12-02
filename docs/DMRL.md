@@ -107,6 +107,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-00-40-700A | Núcleo › Utilidades › Testes do valor por extenso | src/lib/extenso.test.ts | nao-verificado |
 | FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
 | FTT-30-00-10-340A | Comercial › Base › Bloquear e desbloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/00-base/acoes-bloqueio.ts | nao-verificado |
+| FTT-30-00-10-730A | Comercial › Base › Testes das automações da agenda, da nutrição, do PROMOB e da aprovação | src/features/30-comercial/00-base/automacoes.test.ts | nao-verificado |
 | FTT-30-10-95-400A | Comercial › Funil › Bloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/10-funil/components/DialogoBloqueio.tsx | nao-verificado |
 | FTT-30-30-80-200A | Comercial › Negociação › Tabela de taxas do cartão por faixa de volume mensal | src/features/30-comercial/30-negociacao/cartao.ts | nao-verificado |
 | FTT-30-30-80-700A | Comercial › Negociação › Testes da tabela do cartão | src/features/30-comercial/30-negociacao/cartao.test.ts | nao-verificado |
