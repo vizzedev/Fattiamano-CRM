@@ -89,7 +89,11 @@ function operacoesDoNegocio(a: Negocio, d: Negocio, equipe: Equipe): Operacao[] 
   if (!igual(linhaA, linhaD)) ops.push({ tipo: 'alterar', tabela: 'negocios', id: d.id, campos: linhaD });
   const comp = [...novos(a.compromissos, d.compromissos), ...mudados(a.compromissos, d.compromissos)];
   if (comp.length > 0) ops.push({ tipo: 'gravar', tabela: 'compromissos', linhas: comp.map((c) => linhaDoCompromisso(d.id, c)) });
-  if (!funcao) mudados(a.ambientes, d.ambientes).forEach((x) => ops.push({ tipo: 'alterar', tabela: 'ambientes', id: x.id, campos: { ativo: x.ativo } }));
+  if (!funcao) {
+    mudados(a.ambientes, d.ambientes).forEach((x) => ops.push({
+      tipo: 'alterar', tabela: 'ambientes', id: x.id, campos: { ativo: x.ativo, nome: x.nome, cor: x.cor, puxador: x.puxador, ferragem: x.ferragem, observacao: x.observacao },
+    }));
+  }
   if (funcao) ops.push(funcao);
   const atividades = atividadesParaGravar(a, d, funcao);
   if (atividades.length > 0) ops.push({ tipo: 'gravar', tabela: 'atividades', linhas: atividades });

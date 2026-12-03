@@ -4,12 +4,13 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
 import { brl } from '@/lib/formato';
 import type { Ambiente, Negocio } from '../../00-base/schemas';
 import { alternarAmbiente, trocarAmbientes } from '../../00-base/acoes-negocio';
 import { novoId } from '../../00-base/store';
+import { EditarAmbiente } from './EditarAmbiente';
 import { AreaSoltar, BotoesImportar, useImportacao } from '../../90-promob/components/ImportarPromob';
 import { rotuloVersao } from '../../00-base/logic';
 
@@ -79,18 +80,25 @@ interface PropsLinha {
   readonly remover: (id: string) => void;
 }
 
-function LinhaAmbiente({ a, negocio, markup, travada, removivel, remover }: PropsLinha) {
+function LinhaAmbiente({ a, negocio, markup, travada, removivel, remover, autor }: PropsLinha & { readonly autor: string }) {
+  const [editando, setEditando] = useState(false);
   return (
-    <li className={`flex items-start gap-3 py-2.5 ${a.ativo ? '' : 'opacity-50'}`}>
-      <input type="checkbox" checked={a.ativo} disabled={travada} onChange={() => alternarAmbiente(negocio.id, a.id)} aria-label={`Incluir ${a.nome}`} className="mt-0.5 h-4 w-4 shrink-0 accent-primaria" />
-      <div className="min-w-0 flex-1">
-        <p className={`text-sm font-medium ${a.ativo ? '' : 'line-through'}`}>{a.nome}</p>
-        <Descricao a={a} />
+    <li className={`py-2.5 ${a.ativo ? '' : 'opacity-50'}`}>
+      <div className="flex items-start gap-3">
+        <input type="checkbox" checked={a.ativo} disabled={travada} onChange={() => alternarAmbiente(negocio.id, a.id)} aria-label={`Incluir ${a.nome}`} className="mt-0.5 h-4 w-4 shrink-0 accent-primaria" />
+        <div className="min-w-0 flex-1">
+          <p className={`flex items-center gap-1 text-sm font-medium ${a.ativo ? '' : 'line-through'}`}>
+            <span className="min-w-0 break-words">{a.nome}</span>
+            {travada || editando ? null : <button type="button" onClick={() => setEditando(true)} aria-label={`Revisar os textos de ${a.nome}`} className="shrink-0 rounded-full p-1 text-texto-suave hover:bg-fundo hover:text-primaria"><Pencil size={13} aria-hidden /></button>}
+          </p>
+          {editando ? null : <Descricao a={a} />}
+        </div>
+        <span className={`shrink-0 text-sm tabular-nums ${a.custoFabrica <= 0 ? 'font-semibold text-erro' : ''}`}>{brl(a.custoFabrica * markup)}</span>
+        {removivel ? (
+          <button type="button" onClick={() => remover(a.id)} aria-label={`Remover ${a.nome}`} className="-my-1 shrink-0 rounded-full p-1.5 text-texto-suave hover:bg-erro/10 hover:text-erro"><Trash2 size={15} aria-hidden /></button>
+        ) : null}
       </div>
-      <span className={`shrink-0 text-sm tabular-nums ${a.custoFabrica <= 0 ? 'font-semibold text-erro' : ''}`}>{brl(a.custoFabrica * markup)}</span>
-      {removivel ? (
-        <button type="button" onClick={() => remover(a.id)} aria-label={`Remover ${a.nome}`} className="-my-1 shrink-0 rounded-full p-1.5 text-texto-suave hover:bg-erro/10 hover:text-erro"><Trash2 size={15} aria-hidden /></button>
-      ) : null}
+      {editando ? <EditarAmbiente negocioId={negocio.id} a={a} autor={autor} fechar={() => setEditando(false)} /> : null}
     </li>
   );
 }
@@ -116,7 +124,7 @@ export function ListaAmbientes({ negocio, autor, markup, travada }: Props) {
       {negocio.ambientes.length === 0 ? <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">{vazio}</p> : null}
       {aviso ? <p role="alert" className="mb-2 flex gap-2 rounded-xl bg-alerta/10 p-2.5 text-xs text-alerta"><AlertTriangle size={15} aria-hidden className="mt-px shrink-0" />{aviso}</p> : null}
       <ul className="divide-y divide-borda">
-        {negocio.ambientes.map((a) => <LinhaAmbiente key={a.id} a={a} {...{ negocio, markup, travada }} removivel={soltos && !travada} remover={remover} />)}
+        {negocio.ambientes.map((a) => <LinhaAmbiente key={a.id} a={a} {...{ negocio, markup, travada, autor }} removivel={soltos && !travada} remover={remover} />)}
       </ul>
       </AreaSoltar>
       {soltos && !travada ? <NovoItemSolto negocio={negocio} autor={autor} markup={markup} /> : null}

@@ -97,6 +97,14 @@ export function alternarAmbiente(id: string, ambienteId: string): void {
   alterarNegocio(id, (n) => ({ ...n, ambientes: n.ambientes.map((a) => (a.id === ambienteId ? { ...a, ativo: !a.ativo } : a)) }));
 }
 
+export type TextosDoAmbiente = Pick<Ambiente, 'nome' | 'cor' | 'puxador' | 'ferragem' | 'observacao'>;
+
+/** O projetista revisa o nome e os quatro textos que vão para o cliente. */
+export function editarAmbiente(id: string, ambienteId: string, textos: TextosDoAmbiente, autor: string): void {
+  alterarNegocio(id, (n) => ({ ...n, ambientes: n.ambientes.map((a) => (a.id === ambienteId ? { ...a, ...textos } : a)) }));
+  auditar(autor, 'Ambiente revisado', `${nomeDoNegocio(id)}: ${textos.nome}`);
+}
+
 export function pedirAprovacao(id: string, autor: string): void {
   const pct = lerEstado().negocios.find((n) => n.id === id)?.descontoPct ?? 0;
   alterarNegocio(id, (n) => ({
