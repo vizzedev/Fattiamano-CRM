@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { describe, expect, it } from 'vitest';
-import { responsavelDaEtapa, statusDoNegocio, textoResponsavel } from './etapas';
+import { impedimentoDoStatus, responsavelDaEtapa, statusDoNegocio, textoResponsavel } from './etapas';
 import { NEGOCIOS_EXEMPLO, RESPONSAVEIS_PADRAO } from './exemplos';
 import { inicioDaSemana, linkGoogleAgenda } from './google-agenda';
 import { acaoPrincipal, tarefasDoDia } from './proxima-acao';
@@ -90,5 +90,17 @@ describe('responsavelDaEtapa', () => {
   it('avisa quando falta a pessoa e respeita a configuração da diretoria', () => {
     expect(textoResponsavel(responsavelDaEtapa({ ...base, etapa: 'briefing', projetista: '' }, RESPONSAVEIS_PADRAO))).toBe('Projetista a definir');
     expect(textoResponsavel(responsavelDaEtapa({ ...base, etapa: 'negociacao' }, { ...RESPONSAVEIS_PADRAO, negociacao: 'gerente_comercial' }))).toBe('Gerente comercial');
+  });
+});
+
+describe('impedimentoDoStatus', () => {
+  const visita: Negocio = { ...base, etapa: 'visita', compromissos: [comp('visita', 'agendado', '2026-12-10T14:00')] };
+  it('não marca realizado antes do horário do compromisso', () => {
+    expect(impedimentoDoStatus(visita, 'realizado', '2026-12-09T12:00')).toContain('10/12 às 14:00');
+    expect(impedimentoDoStatus(visita, 'realizado', '2026-12-10T14:30')).toBe('');
+  });
+  it('projeto pronto exige o PROMOB importado', () => {
+    expect(impedimentoDoStatus({ ...base, etapa: 'projeto', versaoProjeto: 0 }, 'pronto', HOJE)).toContain('PROMOB');
+    expect(impedimentoDoStatus({ ...base, etapa: 'projeto', versaoProjeto: 1 }, 'pronto', HOJE)).toBe('');
   });
 });

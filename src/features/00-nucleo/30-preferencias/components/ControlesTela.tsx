@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-00-50-10-400A
- * Título: Núcleo › Preferências › Botão flutuante de tema e escala (abre após 1,5 s com o mouse em cima)
+ * Título: Núcleo › Preferências › Tema e escala: botão flutuante no computador, dentro do menu no celular
  * BREX:   FTT-00-00-00-022A
  *
  * Fica quase escondido no canto inferior direito. Com o mouse parado em cima por 1,5 s,
@@ -32,8 +32,30 @@ function Opcoes({ p, mudar }: { readonly p: Preferencias; readonly mudar: (n: Pa
   );
 }
 
-export function ControlesTela() {
+function usePreferencias(): readonly [Preferencias, (n: Partial<Preferencias>) => void] {
   const [p, setP] = useState<Preferencias>(lerPreferencias);
+  const mudar = (n: Partial<Preferencias>) => {
+    const novo = { ...p, ...n };
+    aplicarPreferencias(novo);
+    gravarPreferencias(novo);
+    setP(novo);
+  };
+  return [p, mudar];
+}
+
+/** No celular, tema e escala ficam dentro do menu (o botão flutuante cobriria o conteúdo). */
+export function OpcoesTelaNoMenu() {
+  const [p, mudar] = usePreferencias();
+  return (
+    <div className="border-t border-white/10 px-1 py-3 md:hidden">
+      <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/50 uppercase">Tela</p>
+      <div className="tema-claro inline-flex rounded-full bg-superficie/95"><Opcoes p={p} mudar={mudar} /></div>
+    </div>
+  );
+}
+
+export function ControlesTela() {
+  const [p, mudar] = usePreferencias();
   const [aberto, setAberto] = useState(false);
   const espera = useRef<number | undefined>(undefined);
   const agendar = (abrir: boolean, ms: number) => {
@@ -41,18 +63,12 @@ export function ControlesTela() {
     espera.current = window.setTimeout(() => setAberto(abrir), ms);
   };
   useEffect(() => () => window.clearTimeout(espera.current), []);
-  const mudar = (n: Partial<Preferencias>) => {
-    const novo = { ...p, ...n };
-    aplicarPreferencias(novo);
-    gravarPreferencias(novo);
-    setP(novo);
-  };
   return (
     <div
       onMouseEnter={() => agendar(true, ESPERA_ABRIR_MS)}
       onMouseLeave={() => agendar(false, ESPERA_FECHAR_MS)}
       onKeyDown={(e) => { if (e.key === 'Escape') setAberto(false); }}
-      className={`clay fixed bottom-4 z-50 flex flex-row-reverse items-center rounded-full p-1.5 transition-all duration-500 ease-out print:hidden ${aberto ? 'right-4 opacity-100' : 'right-0 translate-x-1/2 opacity-60 hover:opacity-100'}`}
+      className={`clay fixed bottom-4 z-50 hidden flex-row-reverse md:flex items-center rounded-full p-1.5 transition-all duration-500 ease-out print:hidden ${aberto ? 'right-4 opacity-100' : 'right-0 translate-x-1/2 opacity-60 hover:opacity-100'}`}
     >
       <button type="button" aria-label="Tema e escala da tela" aria-expanded={aberto} aria-controls="opcoes-tela" title="Tema e escala"
         onClick={() => { window.clearTimeout(espera.current); setAberto(!aberto); }}

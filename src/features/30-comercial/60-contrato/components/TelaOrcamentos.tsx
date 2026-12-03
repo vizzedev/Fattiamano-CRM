@@ -34,7 +34,7 @@ export function TelaOrcamentos({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-texto-suave">{lista.length} proposta(s) · {brl(total)}. Para importar um PROMOB novo, abra a mesa do negócio.</p>
+        <p className="min-w-[16rem] flex-1 text-sm text-texto-suave">{lista.length} {lista.length === 1 ? 'proposta' : 'propostas'} · {brl(total)}. Para importar um PROMOB novo, abra a mesa do negócio.</p>
         {GESTAO.has(perfil.papel) ? <Link to="/comercial/comissoes" className={ACAO}><DollarSign size={14} aria-hidden /> Comissões</Link> : null}
       </header>
       <div className="overflow-x-auto clay rounded-3xl">
@@ -54,7 +54,7 @@ export function TelaOrcamentos({ perfil }: { readonly perfil: Perfil }) {
                     <span className="inline-flex gap-1">
                       <Link to={`/comercial/negocios/${n.id}/proposta`} className={ACAO}><Handshake size={14} aria-hidden /> Mesa</Link>
                       <Link to={`/comercial/negocios/${n.id}/orcamento`} className={ACAO}><FileText size={14} aria-hidden /> Orçamento</Link>
-                      {n.contrato ? <Link to={`/comercial/negocios/${n.id}/contrato`} className={ACAO}><ScrollText size={14} aria-hidden /> Contrato</Link> : null}
+                      {n.contrato ? <Link to={`/comercial/negocios/${n.id}/contrato`} className={ACAO}><ScrollText size={14} aria-hidden /> Contrato</Link> : <span aria-hidden className={`${ACAO} invisible`}><ScrollText size={14} /> Contrato</span>}
                     </span>
                   </td>
                 </tr>

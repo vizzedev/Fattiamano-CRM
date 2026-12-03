@@ -4,10 +4,11 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
+import { FUSO_LOJA } from '@/lib/formato';
 import { Painel } from '@/components/ui';
 import { useComercial } from '../../00-base/store';
 
-const hora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO_LOJA, dateStyle: 'short', timeStyle: 'short' });
 
 export function TelaAuditoria() {
   const { auditoria } = useComercial();
@@ -15,8 +16,8 @@ export function TelaAuditoria() {
   const termo = filtro.trim().toLowerCase();
   const lista = auditoria.filter((r) => termo === '' || `${r.usuario} ${r.acao} ${r.detalhe}`.toLowerCase().includes(termo));
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Histórico de alterações</h1>
+    <section className="flex w-full min-w-0 flex-col gap-4">
+      <h1 className="sr-only">Histórico de alterações</h1>
       <input value={filtro} onChange={(e) => setFiltro(e.currentTarget.value)} placeholder="Filtrar por pessoa, ação ou detalhe" aria-label="Filtrar histórico" className="h-10 clay-campo rounded-xl px-3 text-sm" />
       <Painel>
         {lista.length === 0 ? <p className="text-sm text-texto-suave">Nada registrado ainda. Descontos, aprovações, contratos, importações e cadastros aparecem aqui.</p> : null}

@@ -119,3 +119,16 @@ export function textoResponsavel(r: Responsavel): string {
   if (r.nome) return `${r.nome} · ${ROTULO_PAPEL_ETAPA[r.papel]}`;
   return r.papel === 'projetista' || r.papel === 'vendedor' ? `${ROTULO_PAPEL_ETAPA[r.papel]} a definir` : ROTULO_PAPEL_ETAPA[r.papel];
 }
+
+const SO_DEPOIS: ReadonlySet<StatusEtapa> = new Set<StatusEtapa>(['realizado', 'nao_compareceu']);
+
+/** Por que o status pedido ainda não pode ser marcado (vazio quando pode). `agora` no horário da loja, 'AAAA-MM-DDTHH:mm'. */
+export function impedimentoDoStatus(n: Negocio, novo: StatusEtapa, agora: string): string {
+  const inicio = compromissoDaEtapa(n)?.inicio ?? '';
+  if (SO_DEPOIS.has(novo) && inicio > agora.slice(0, 16)) {
+    const quando = `${inicio.slice(8, 10)}/${inicio.slice(5, 7)} às ${inicio.slice(11, 16)}`;
+    return `Está marcado para ${quando}. Só dá para marcar "${ROTULO_STATUS[novo].toLowerCase()}" depois desse horário. Se a data mudou, remarque.`;
+  }
+  if (novo === 'pronto' && n.versaoProjeto === 0) return 'Importe o projeto do PROMOB antes de marcar como pronto: é dele que saem os ambientes e os valores da proposta.';
+  return '';
+}

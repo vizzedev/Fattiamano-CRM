@@ -48,6 +48,14 @@ describe('automações da agenda', () => {
     mudarStatusCompromisso('t1', 'realizado', 'T');
     expect([neg().etapa, neg().prazoProjeto]).toEqual(['projeto', emDias(DIAS_PRAZO_PROJETO)]);
   });
+  it('visita feita nos planejados vale para os móveis soltos do mesmo cliente', () => {
+    const soltos: Negocio = { ...base, id: 't2', tipo: 'soltos', etapa: 'lead' };
+    definir((e) => ({ ...e, negocios: [base, soltos] }));
+    agendar('t1', 'visita', AG, 'T');
+    mudarStatusCompromisso('t1', 'realizado', 'T');
+    const outro = lerEstado().negocios.find((x) => x.id === 't2');
+    expect([outro?.etapa, outro?.compromissos.at(-1)?.status]).toEqual(['visita', 'realizado']);
+  });
   it(`nutrição marca a retomada em ${DIAS_NUTRICAO} dias`, () => {
     irPara('t1', 'nutricao', 'T');
     expect(neg().retomarEm).toBe(emDias(DIAS_NUTRICAO));

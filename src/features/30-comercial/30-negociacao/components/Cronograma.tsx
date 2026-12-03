@@ -12,18 +12,18 @@ export function TabelaParcelas({ parcelas, contas }: { readonly parcelas: readon
   const conta = (id: string): string => contas.find((c) => c.id === id)?.apelido ?? '—';
   return (
     <table className="w-full text-sm">
-      <thead><tr className="text-left text-xs text-texto-suave"><th className="py-1 font-medium">Parcela</th><th className="font-medium">Vencimento</th><th className="font-medium">Conta</th><th className="text-right font-medium">Valor</th></tr></thead>
+      <thead><tr className="text-left text-xs text-texto-suave"><th className="py-1 font-medium">Parcela</th><th className="font-medium">Vencimento</th><th className="hidden font-medium sm:table-cell">Conta</th><th className="text-right font-medium">Valor</th></tr></thead>
       <tbody>
         {parcelas.map((x) => (
           <tr key={`${x.grupo}-${x.numero}`} className="border-t border-borda">
-            <td className="py-1.5">{x.grupo === 'entrada' ? 'Entrada' : 'Saldo'} {x.numero}</td>
-            <td>{data(x.vencimento)}</td>
-            <td className="text-texto-suave">{conta(x.contaId)}</td>
-            <td className="text-right tabular-nums">{brl(x.valor)}</td>
+            <td className="py-1.5 pr-2 whitespace-nowrap">{x.grupo === 'entrada' ? 'Entrada' : 'Saldo'} {x.numero}<span className="block text-xs text-texto-suave sm:hidden">{conta(x.contaId)}</span></td>
+            <td className="pr-2 whitespace-nowrap tabular-nums">{data(x.vencimento)}</td>
+            <td className="hidden pr-2 text-texto-suave sm:table-cell">{conta(x.contaId)}</td>
+            <td className="text-right whitespace-nowrap tabular-nums">{brl(x.valor)}</td>
           </tr>
         ))}
       </tbody>
-      <tfoot><tr className="border-t-2 border-borda font-semibold"><td className="py-1.5" colSpan={3}>Total</td><td className="text-right tabular-nums">{brl(parcelas.reduce((s, x) => s + x.valor, 0))}</td></tr></tfoot>
+      <tfoot><tr className="border-t-2 border-borda font-semibold"><td className="py-1.5" colSpan={2}>Total</td><td className="hidden sm:table-cell" /><td className="text-right tabular-nums">{brl(parcelas.reduce((s, x) => s + x.valor, 0))}</td></tr></tfoot>
     </table>
   );
 }

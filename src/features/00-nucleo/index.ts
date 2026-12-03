@@ -8,4 +8,4 @@ export { abasPara, maeAtiva, maesPara, secaoAtiva, type AbaMenu, type MaeMenu, t
 export { PaginaEmConstrucao } from './10-layout/components/PaginaEmConstrucao';
 export { PaginaInicio } from './20-inicio/components/PaginaInicio';
 export { aplicarPreferencias, lerPreferencias } from './30-preferencias/preferencias';
-export { ControlesTela } from './30-preferencias/components/ControlesTela';
+export { ControlesTela, OpcoesTelaNoMenu } from './30-preferencias/components/ControlesTela';

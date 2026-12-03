@@ -5,11 +5,13 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { horarioDaLoja } from '@/lib/formato';
 import { irPara, marcarAssinado, mudarStatusCompromisso, mudarStatusManual } from '../../00-base/acoes-agenda';
+import { COMPROMISSO_DA_ETAPA, impedimentoDoStatus } from '../../00-base/etapas';
 import type { Acao, IdAcao } from '../../00-base/proxima-acao';
-import type { Negocio, TipoCompromisso } from '../../00-base/schemas';
+import type { Negocio, StatusEtapa, TipoCompromisso } from '../../00-base/schemas';
 import { DialogoAgendar } from './DialogoAgendar';
-import { DialogoClassificar, DialogoContato, DialogoDepoisApresentacao, DialogoQualificar } from './DialogosEtapa';
+import { DialogoClassificar, DialogoContato, DialogoDepoisApresentacao, DialogoImpedido, DialogoQualificar } from './DialogosEtapa';
 
 interface Props {
   readonly negocio: Negocio;
@@ -30,10 +32,14 @@ const IMEDIATAS: Partial<Readonly<Record<IdAcao, Imediata>>> = {
   retomar: (n, a) => irPara(n.id, 'lead', a),
 };
 
+/** Status que a ação marca, para conferir se já pode. */
+const STATUS_DA_ACAO: Partial<Readonly<Record<IdAcao, StatusEtapa>>> = { realizar: 'realizado', projeto_pronto: 'pronto' };
+
 const ROTA: Partial<Readonly<Record<IdAcao, string>>> = { abrir_mesa: 'proposta', emitir_contrato: 'contrato' };
 
 /** Janela aberta pela ação (tipo de compromisso quando é agendamento). */
-type Janela = { readonly qual: 'agendar'; readonly tipo: TipoCompromisso } | { readonly qual: 'contato' | 'qualificar' | 'classificar' | 'depois' };
+type Janela = { readonly qual: 'agendar'; readonly tipo: TipoCompromisso } | { readonly qual: 'contato' | 'qualificar' | 'classificar' | 'depois' } | { readonly qual: 'impedido'; readonly texto: string; readonly saida?: Saida | undefined };
+type Saida = { readonly rotulo: string; readonly fazer: () => void };
 
 const JANELA: Partial<Readonly<Record<IdAcao, 'contato' | 'qualificar' | 'classificar' | 'depois'>>> = {
   registrar_contato: 'contato', qualificar: 'qualificar', classificar: 'classificar', depois_apresentacao: 'depois',
@@ -43,7 +49,14 @@ export function BotaoAcao({ negocio, acao, nomeCliente, autor }: Props) {
   const navegar = useNavigate();
   const [janela, setJanela] = useState<Janela | null>(null);
 
+  const saidaDe = (id: IdAcao): Saida => id === 'projeto_pronto'
+    ? { rotulo: 'Importar o PROMOB', fazer: () => void navegar(`/comercial/negocios/${negocio.id}/proposta`) }
+    : { rotulo: 'Remarcar', fazer: () => { const tipo = COMPROMISSO_DA_ETAPA[negocio.etapa]; if (tipo) setJanela({ qual: 'agendar', tipo }); } };
+
   function clicar() {
+    const marca = STATUS_DA_ACAO[acao.id];
+    const texto = marca ? impedimentoDoStatus(negocio, marca, horarioDaLoja()) : '';
+    if (texto) { setJanela({ qual: 'impedido', texto, saida: saidaDe(acao.id) }); return; }
     const imediata = IMEDIATAS[acao.id];
     if (imediata) { imediata(negocio, autor); return; }
     const rota = ROTA[acao.id];
@@ -70,5 +83,6 @@ function JanelaAcao({ janela, ...p }: { readonly janela: Janela; readonly negoci
     case 'qualificar': return <DialogoQualificar {...p} />;
     case 'classificar': return <DialogoClassificar {...p} />;
     case 'depois': return <DialogoDepoisApresentacao {...p} />;
+    case 'impedido': return <DialogoImpedido texto={janela.texto} saida={janela.saida} aoFechar={p.aoFechar} />;
   }
 }

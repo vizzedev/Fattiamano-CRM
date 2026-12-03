@@ -5,7 +5,7 @@
  */
 import { Link } from 'react-router-dom';
 import { CalendarDays, ChevronLeft, ChevronRight, Compass, Lock, UserRound } from 'lucide-react';
-import { brlCurto, dataRelativa } from '@/lib/formato';
+import { brlCurto, dataRelativa, agoraNaLoja } from '@/lib/formato';
 import { irPara } from '../../00-base/acoes-agenda';
 import { codigoDoNegocio, etapaVizinha } from '../../00-base/funis';
 import { compromissoDaEtapa, PENDENTES, responsavelDaEtapa, textoResponsavel } from '../../00-base/etapas';
@@ -75,7 +75,7 @@ function borda(bloqueado: boolean, alerta: boolean): string {
 }
 
 export function CartaoNegocio({ negocio, cliente, autor }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined; readonly autor: string }) {
-  const agora = new Date().toISOString();
+  const agora = agoraNaLoja();
   const alerta = alertaDoNegocio(negocio, agora);
   const acao = acaoPrincipal(negocio, agora);
   const nome = cliente?.nome ?? negocio.titulo;

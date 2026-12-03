@@ -23,7 +23,7 @@ interface Props {
 function TabelaGarantia() {
   return (
     <div className="sem-quebra my-3">
-      <table className="w-full border-collapse text-[12px]">
+      <table className="w-full border-collapse text-[12px] [overflow-wrap:anywhere]">
         <thead><tr>{['Item', 'Garantia Legal', 'Tempo total de Garantia', 'Responsabilidade'].map((h) => <th key={h} className="border border-zinc-400 px-2 py-1 text-left">{h}</th>)}</tr></thead>
         <tbody>{GARANTIA.map((l) => <tr key={l[0]}>{l.map((c, i) => <td key={i} className={`border border-zinc-400 px-2 py-0.5 ${i > 0 ? 'text-center' : ''}`}>{c}</td>)}</tr>)}</tbody>
       </table>
@@ -71,7 +71,7 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
 export function DocumentoContrato(props: Props) {
   const { numero, dataExtenso, secoes, cliente, empresa, negocio } = props;
   return (
-    <article className="tema-claro area-impressao mx-auto max-w-[210mm] rounded-xl border border-borda bg-white p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
+    <article className="tema-claro area-impressao mx-auto w-full max-w-[210mm] rounded-xl border border-borda bg-white p-4 break-words sm:p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
       <header className="mb-6 border-b-2 border-zinc-900 pb-3 text-center">
         <p className="text-xs font-semibold tracking-widest">{empresa.cabecalho}</p>
         <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>

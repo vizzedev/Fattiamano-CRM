@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { Painel } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
-import { data } from '@/lib/formato';
+import { data, agoraNaLoja } from '@/lib/formato';
 import { responsavelDaEtapa } from '../../00-base/etapas';
 import { codigoDoNegocio } from '../../00-base/funis';
 import { acaoPrincipal } from '../../00-base/proxima-acao';
@@ -26,7 +26,7 @@ function Indicador({ rotulo, valor, cor = '' }: { readonly rotulo: string; reado
 }
 
 function Item({ i, nome, quem }: { readonly i: ItemRotina; readonly nome: string; readonly quem: string }) {
-  const acao = acaoPrincipal(i.negocio, new Date().toISOString());
+  const acao = acaoPrincipal(i.negocio, agoraNaLoja());
   return (
     <li>
       <Link to={`/comercial/negocios/${i.negocio.id}`} className="block rounded-2xl border border-borda/70 p-3 hover:border-primaria">
@@ -54,7 +54,7 @@ export function TelaRotina({ perfil }: { readonly perfil: Perfil }) {
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const minha = perfil.papel === 'vendedor' || perfil.papel === 'projetista' ? perfil.nome.split(' ')[0] ?? '' : '';
   const meus = negocios.filter((n) => minha === '' || n.vendedora === minha || n.projetista === minha);
-  const r = montarRotina(meus, new Date().toISOString());
+  const r = montarRotina(meus, agoraNaLoja());
   const pauta = pautaDaReuniao(meus);
   const nome = (n: Negocio): string => clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
   const visiveis = r.itens.filter((i) => (filtro === 'todas' ? i.fila !== 'depois' : i.fila === filtro));

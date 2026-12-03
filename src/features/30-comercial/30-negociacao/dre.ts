@@ -21,7 +21,8 @@ export interface Dre {
   readonly coberturaFabricaPct: number;
 }
 
-export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADRAO): Dre {
+/** `faixaVendedora`: quando a comissão da vendedora vem da faixa do mês, o texto que explica a base. */
+export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADRAO, faixaVendedora = ''): Dre {
   const proposta = calcularProposta(e, p);
   const { custoFabrica: fab, negociado: venda } = proposta;
   const sobreFabrica = (rotulo: string, pct: number): readonly [string, string, number] => [rotulo, `${pct}% da fábrica`, (fab * pct) / 100];
@@ -35,7 +36,7 @@ export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADR
     sobreVenda('Operacional', p.operacionalPct),
     sobreVenda('Comissão projetista', p.comissaoProjetistaPct),
     sobreVenda('Comissão gerente', p.comissaoGerentePct),
-    sobreVenda('Comissão vendedora', p.comissaoVendedoraPct),
+    faixaVendedora ? ['Comissão vendedora', `${p.comissaoVendedoraPct.toLocaleString('pt-BR')}% (${faixaVendedora})`, (venda * p.comissaoVendedoraPct) / 100] as const : sobreVenda('Comissão vendedora', p.comissaoVendedoraPct),
     ...(e.comArquiteto ? [sobreVenda('RT do arquiteto', rt)] : []),
   ];
   const linhas = brutas.map(([rotulo, base, valor]): LinhaDre => ({ rotulo, base, valor: arred(valor), pctVenda: venda > 0 ? arred((valor / venda) * 100) : 0 }));

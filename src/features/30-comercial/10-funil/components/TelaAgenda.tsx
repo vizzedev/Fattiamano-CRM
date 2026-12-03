@@ -12,6 +12,7 @@ import { ROTULO_COMPROMISSO, ROTULO_STATUS } from '../../00-base/etapas';
 import { inicioDaSemana, somarDias as somar } from '../../00-base/google-agenda';
 import type { Compromisso, Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
+import { agoraNaLoja } from '@/lib/formato';
 
 const DIAS_SEMANA = 7;
 const NOME_DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
@@ -23,7 +24,7 @@ interface Item { readonly c: Compromisso; readonly n: Negocio }
 export function TelaAgenda({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes } = useComercial();
   const [semana, setSemana] = useState(0);
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = agoraNaLoja().slice(0, 10);
   const inicio = inicioDaSemana(hoje, semana);
   const fim = somar(inicio, DIAS_SEMANA);
   const minha = perfil.papel === 'vendedor' ? perfil.nome.split(' ')[0] ?? '' : '';
@@ -36,8 +37,8 @@ export function TelaAgenda({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Agenda</h1>
-        <div className="flex items-center gap-2">
+        <h1 className="sr-only">Agenda</h1>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Botao variante="secundario" aria-label="Semana anterior" onClick={() => setSemana(semana - 1)}><ChevronLeft size={16} aria-hidden /></Botao>
           <Botao variante="secundario" onClick={() => setSemana(0)}>Esta semana</Botao>
           <Botao variante="secundario" aria-label="Próxima semana" onClick={() => setSemana(semana + 1)}><ChevronRight size={16} aria-hidden /></Botao>

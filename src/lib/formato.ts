@@ -40,6 +40,14 @@ export function horarioDaLoja(instante: Date = new Date()): string {
   return `${p['year'] ?? ''}-${p['month'] ?? ''}-${p['day'] ?? ''}T${p['hour'] ?? ''}:${p['minute'] ?? ''}`;
 }
 
+/**
+ * "Agora" para as contas de dia do funil: o relógio da loja escrito como ISO.
+ * Assim o dia de hoje é o dia em Campo Grande, mesmo à noite (quando em UTC já é amanhã).
+ */
+export function agoraNaLoja(): string {
+  return `${horarioDaLoja()}:00.000Z`;
+}
+
 /** Carimbo ISO (UTC) → "03/12/2026 às 11:16" no horário da loja. */
 export function dataHora(iso: string): string {
   const d = new Date(iso);

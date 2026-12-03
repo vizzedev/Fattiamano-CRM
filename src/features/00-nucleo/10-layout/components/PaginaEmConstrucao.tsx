@@ -7,7 +7,7 @@ import { Hammer } from 'lucide-react';
 
 export function PaginaEmConstrucao({ titulo, ciclo }: { readonly titulo: string; readonly ciclo: number }) {
   return (
-    <section className="mx-auto max-w-3xl">
+    <section className="mx-auto w-full min-w-0 max-w-3xl">
       <h1 className="text-2xl font-semibold">{titulo}</h1>
       <div className="mt-6 flex items-start gap-4 rounded-xl border border-dashed border-borda bg-superficie p-6">
         <span className="rounded-lg bg-primaria-suave p-2 text-primaria">

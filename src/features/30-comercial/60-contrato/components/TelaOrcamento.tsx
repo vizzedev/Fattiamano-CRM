@@ -28,11 +28,11 @@ function Cabecalho({ cliente, negocio, config }: { readonly cliente: Cliente; re
   ];
   return (
     <header className="sem-quebra">
-      <div className="flex items-start justify-between gap-6 rounded-t-xl bg-[#383D4B] px-8 py-6 text-white">
-        <img src="/marca/logo-branco.png" alt="Fattiamano" className="h-10" />
-        <p className="text-right text-[11px] leading-snug opacity-90">{config.empresa.razaoSocial}<br />{config.empresa.enderecoLoja}</p>
+      <div className="flex items-start justify-between gap-6 rounded-t-xl bg-[#383D4B] px-4 sm:px-8 py-6 text-white">
+        <img src="/marca/logo-branco.png" alt="Fattiamano" className="h-8 shrink-0 sm:h-10" />
+        <p className="min-w-0 text-right text-[11px] leading-snug break-words opacity-90">{config.empresa.razaoSocial}<br />{config.empresa.enderecoLoja}</p>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#E7DDD3] bg-[#FFFEF8] px-8 py-6">
+      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#E7DDD3] bg-[#FFFEF8] px-4 sm:px-8 py-6">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
           {linhas.map(([k, v]) => <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
         </dl>
@@ -98,7 +98,7 @@ function Fechamento({ p, negocio, config }: { readonly p: Proposta; readonly neg
 
 function Bloqueado({ negocioId, texto }: { readonly negocioId: string; readonly texto: string }) {
   return (
-    <section className="mx-auto flex max-w-xl flex-col gap-3">
+    <section className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-3">
       <Link to={`/comercial/negocios/${negocioId}/proposta`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Mesa de negociação</Link>
       <p role="alert" className="clay rounded-2xl p-4 text-sm">{texto}</p>
     </section>
@@ -122,14 +122,14 @@ export function TelaOrcamento({ perfil }: { readonly perfil: Perfil }) {
   }
   const markup = parametrosDoNegocio(negocio, config.parametros).markup;
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+    <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Mesa de negociação</Link>
         <Botao onClick={() => window.print()}><Printer size={16} aria-hidden /> Imprimir ou salvar PDF</Botao>
       </div>
       <article className="tema-claro area-impressao mx-auto w-full max-w-[210mm] overflow-hidden rounded-xl border border-borda bg-white text-zinc-900">
         <Cabecalho cliente={cliente} negocio={negocio} config={config} />
-        <div className="flex flex-col gap-3 px-4 py-6 sm:px-8">
+        <div className="flex flex-col gap-3 px-4 py-6 sm:px-4 sm:px-8">
           {ativos.map((a) => <CartaoAmbiente key={a.id} a={a} valor={a.custoFabrica * markup} />)}
           <Fechamento p={p} negocio={negocio} config={config} />
           <p className="mt-4 text-center text-[10.5px] text-zinc-400">{config.empresa.cabecalho} · {config.empresa.cidade}</p>

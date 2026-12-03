@@ -90,6 +90,19 @@ html {
   zoom: var(--escala);
 }
 
+/* Os pontos de quebra (sm, md, lg, xl, 2xl) medem a largura útil do app, já com o zoom
+ * da escala: em 150% numa tela de 1440 px o layout se comporta como numa de 960 px
+ * (vira menos colunas e o menu vira barra), em vez de só aumentar e estourar. */
+body {
+  container: app / inline-size;
+}
+
+@custom-variant sm (@container app (width >= 40rem));
+@custom-variant md (@container app (width >= 48rem));
+@custom-variant lg (@container app (width >= 64rem));
+@custom-variant xl (@container app (width >= 80rem));
+@custom-variant 2xl (@container app (width >= 96rem));
+
 @theme inline {
   --color-primaria: var(--cor-primaria);
   --color-primaria-escura: var(--cor-primaria-escura);

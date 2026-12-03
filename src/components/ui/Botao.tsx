@@ -20,7 +20,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Botao({ variante = 'primario', className = '', ...resto }: Props) {
   return (
     <button
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-all duration-200 disabled:cursor-not-allowed ${ESTILO[variante]} ${className}`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none ${ESTILO[variante]} ${className}`}
       {...resto}
     />
   );

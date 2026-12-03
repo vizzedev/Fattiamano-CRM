@@ -4,10 +4,13 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { horarioDaLoja } from '@/lib/formato';
 import { mudarStatusCompromisso, mudarStatusManual } from '../../00-base/acoes-agenda';
-import { compromissoDaEtapa, COMPROMISSO_DA_ETAPA, PENDENTES, ROTULO_STATUS, STATUS_DA_ETAPA, statusDoNegocio, TOM_STATUS, type TomStatus } from '../../00-base/etapas';
+import { compromissoDaEtapa, COMPROMISSO_DA_ETAPA, impedimentoDoStatus, PENDENTES, ROTULO_STATUS, STATUS_DA_ETAPA, statusDoNegocio, TOM_STATUS, type TomStatus } from '../../00-base/etapas';
 import { STATUS_COMPROMISSO, STATUS_MANUAL, type Negocio, type StatusCompromisso, type StatusEtapa, type StatusManual } from '../../00-base/schemas';
 import { DialogoAgendar } from './DialogoAgendar';
+import { DialogoImpedido } from './DialogosEtapa';
 
 const COR: Readonly<Record<TomStatus, string>> = {
   neutro: 'bg-borda/60 text-texto',
@@ -29,8 +32,17 @@ interface Props {
   readonly autor: string;
 }
 
+type Janela = { readonly qual: 'agendar' } | { readonly qual: 'impedido'; readonly texto: string; readonly novo: StatusEtapa };
+
+/** Remarcar, ou escolher um status pendente sem data, abre a agenda em vez de só trocar o rótulo. */
+function pedeAgenda(n: Negocio, novo: StatusEtapa): boolean {
+  if (!COMPROMISSO_DA_ETAPA[n.etapa]) return false;
+  return novo === 'remarcado' || (PENDENTES.has(novo) && (compromissoDaEtapa(n)?.inicio ?? '') === '');
+}
+
 export function SeletorStatus({ negocio, nomeCliente, autor }: Props) {
-  const [agendando, setAgendando] = useState(false);
+  const navegar = useNavigate();
+  const [janela, setJanela] = useState<Janela | null>(null);
   const status = statusDoNegocio(negocio);
   const opcoes = STATUS_DA_ETAPA[negocio.etapa];
   const classe = `rounded-full px-2 py-0.5 text-xs font-semibold ${COR[TOM_STATUS[status]]}`;
@@ -38,11 +50,15 @@ export function SeletorStatus({ negocio, nomeCliente, autor }: Props) {
   if (opcoes.length === 0 || negocio.situacao === 'perdido') return <span className={classe}>{ROTULO_STATUS[status]}</span>;
 
   function escolher(novo: StatusEtapa) {
-    const semData = (compromissoDaEtapa(negocio)?.inicio ?? '') === '';
-    if (tipo && PENDENTES.has(novo) && semData) { setAgendando(true); return; }
+    const texto = impedimentoDoStatus(negocio, novo, horarioDaLoja());
+    if (texto) { setJanela({ qual: 'impedido', texto, novo }); return; }
+    if (pedeAgenda(negocio, novo)) { setJanela({ qual: 'agendar' }); return; }
     if (ehCompromisso(novo) && tipo) mudarStatusCompromisso(negocio.id, novo, autor);
     else if (ehManual(novo)) mudarStatusManual(negocio.id, novo, autor);
   }
+  const saida = (novo: StatusEtapa) => novo === 'pronto'
+    ? { rotulo: 'Importar o PROMOB', fazer: () => void navegar(`/comercial/negocios/${negocio.id}/proposta`) }
+    : tipo ? { rotulo: 'Remarcar', fazer: () => setJanela({ qual: 'agendar' }) } : undefined;
 
   return (
     <>
@@ -56,7 +72,8 @@ export function SeletorStatus({ negocio, nomeCliente, autor }: Props) {
       >
         {opcoes.map((o) => <option key={o} value={o}>{ROTULO_STATUS[o]}</option>)}
       </select>
-      {agendando && tipo ? <DialogoAgendar negocio={negocio} tipo={tipo} nomeCliente={nomeCliente} autor={autor} aoFechar={() => setAgendando(false)} /> : null}
+      {janela?.qual === 'agendar' && tipo ? <DialogoAgendar negocio={negocio} tipo={tipo} nomeCliente={nomeCliente} autor={autor} aoFechar={() => setJanela(null)} /> : null}
+      {janela?.qual === 'impedido' ? <DialogoImpedido texto={janela.texto} saida={saida(janela.novo)} aoFechar={() => setJanela(null)} /> : null}
     </>
   );
 }

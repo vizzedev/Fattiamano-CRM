@@ -10,6 +10,8 @@ import { alterarNegocio, auditar, hoje, lerEstado, nomeDoNegocio, novaAtividade,
 
 export const DIAS_PRAZO_PROJETO = 15;
 export const DIAS_NUTRICAO = 30;
+/** Prazo da projetista para a nova versão depois que o cliente pede ajustes. */
+export const DIAS_PRAZO_AJUSTES = 7;
 
 const MS_DIA = 86_400_000;
 export const emDias = (dias: number, base = hoje()): string => new Date(Date.parse(base) + dias * MS_DIA).toISOString().slice(0, 10);
@@ -27,6 +29,11 @@ function abrirCompromisso(n: Negocio, tipo: TipoCompromisso): readonly Compromis
   return [...n.compromissos, novo];
 }
 
+function prazoDaEtapa(etapa: Etapa, atual: string | undefined): string | undefined {
+  if (etapa === 'projeto') return emDias(DIAS_PRAZO_PROJETO);
+  return etapa === 'ajustes' ? emDias(DIAS_PRAZO_AJUSTES) : atual;
+}
+
 /** Leva o negócio para outra etapa, com o status inicial dela. */
 export function entrarNaEtapa(n: Negocio, etapa: Etapa, autor: string): Negocio {
   if (n.etapa === etapa) return n;
@@ -34,7 +41,7 @@ export function entrarNaEtapa(n: Negocio, etapa: Etapa, autor: string): Negocio 
   const base: Negocio = {
     ...n, etapa, etapaDesde: hoje(), status: STATUS_INICIAL[etapa], situacao: 'aberto',
     compromissos: tipo ? abrirCompromisso(n, tipo) : n.compromissos,
-    prazoProjeto: etapa === 'projeto' ? emDias(DIAS_PRAZO_PROJETO) : n.prazoProjeto,
+    prazoProjeto: prazoDaEtapa(etapa, n.prazoProjeto),
     retomarEm: etapa === 'nutricao' ? emDias(DIAS_NUTRICAO) : n.retomarEm,
   };
   return comAtividade(base, `Movido para ${ROTULO_ETAPA[etapa]}.`, autor);
@@ -42,6 +49,12 @@ export function entrarNaEtapa(n: Negocio, etapa: Etapa, autor: string): Negocio 
 
 export function irPara(id: string, etapa: Etapa, autor: string): void {
   alterarNegocio(id, (n) => entrarNaEtapa(n, etapa, autor));
+}
+
+/** Cliente pediu ajustes depois da apresentação: registra o que mudar e manda para a projetista. */
+export function pedirAjustes(id: string, quais: string, autor: string): void {
+  alterarNegocio(id, (n) => comAtividade(entrarNaEtapa(n, 'ajustes', autor), `Ajustes pedidos pelo cliente: ${quais}`, autor, 'reuniao'));
+  auditar(autor, 'Ajustes pedidos', `${nomeDoNegocio(id)}.`);
 }
 
 export function mudarStatusManual(id: string, status: StatusManual, autor: string, nota = ''): void {
@@ -91,6 +104,25 @@ function depoisDeRealizar(n: Negocio, tipo: TipoCompromisso, autor: string): Neg
   return entrarNaEtapa(n, 'projeto', autor);
 }
 
+const ETAPAS_ANTES_DA_VISITA: ReadonlySet<Etapa> = new Set<Etapa>(['lead', 'visita']);
+
+/** A visita à loja é do cliente: feita num negócio, vale para o outro tipo (planejados e soltos) que ainda não visitou. */
+function visitaValeParaOsOutros(id: string, autor: string): void {
+  const { negocios } = lerEstado();
+  const feito = negocios.find((x) => x.id === id);
+  const visita = feito ? compromissoAtual(feito, 'visita') : undefined;
+  if (!feito || !visita) return;
+  const irmaos = negocios.filter((x) => x.clienteId === feito.clienteId && x.id !== id && x.situacao === 'aberto' && ETAPAS_ANTES_DA_VISITA.has(x.etapa));
+  const texto = `Visita à loja feita junto com o negócio de ${feito.tipo === 'planejados' ? 'planejados' : 'móveis soltos'}.`;
+  for (const irmao of irmaos) {
+    alterarNegocio(irmao.id, (m) => {
+      const naVisita = entrarNaEtapa(m, 'visita', autor);
+      const compromissos = trocarCompromisso(naVisita, 'visita', (c) => ({ ...c, inicio: visita.inicio, local: visita.local, responsavel: visita.responsavel, status: 'realizado' }));
+      return comAtividade({ ...naVisita, compromissos }, texto, autor, 'visita');
+    });
+  }
+}
+
 /** Muda o status do compromisso da etapa atual. */
 export function mudarStatusCompromisso(id: string, status: StatusCompromisso, autor: string): void {
   alterarNegocio(id, (n) => {
@@ -101,6 +133,8 @@ export function mudarStatusCompromisso(id: string, status: StatusCompromisso, au
     const registrado = comAtividade(comNovo, `${ROTULO_COMPROMISSO[tipo]}: ${ROTULO_STATUS[status].toLowerCase()}.`, autor, tipoAtv);
     return status === 'realizado' ? depoisDeRealizar(registrado, tipo, autor) : registrado;
   });
+  const n = lerEstado().negocios.find((x) => x.id === id);
+  if (status === 'realizado' && n?.etapa === 'visita') visitaValeParaOsOutros(id, autor);
 }
 
 export type Classificacao = 'avancar' | 'nutricao' | 'sem_potencial';

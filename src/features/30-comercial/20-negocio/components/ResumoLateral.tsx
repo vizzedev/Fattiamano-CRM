@@ -27,21 +27,29 @@ function EtiquetaAprovacao({ ap }: { readonly ap: PedidoAprovacao | undefined })
   return <p className="mt-2"><Etiqueta tom={tom}>Desconto {ap.situacao}</Etiqueta></p>;
 }
 
+function ListaPessoas({ negocio, cliente }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined }) {
+  const planejados = negocio.tipo === 'planejados';
+  const trouxe = negocio.captacaoTipo === 'vendedora' ? `${negocio.captacao} (vendas)` : `${negocio.captacao}, ${ROTULO_CAPTACAO[negocio.captacaoTipo].toLowerCase()}`;
+  return (
+    <>
+      <Linha rotulo="Cliente" valor={cliente?.nome ?? '—'} />
+      <Linha rotulo="Vendedor(a)" valor={negocio.vendedora || '—'} />
+      {planejados ? <Linha rotulo="Projetista" valor={negocio.projetista || '—'} /> : null}
+      <Linha rotulo="Quem trouxe" valor={trouxe} />
+      <Linha rotulo="Arquiteto" valor={negocio.arquiteto ? `${negocio.arquiteto} · RT ${negocio.rtPct}%` : '—'} />
+      <Linha rotulo="Próximo contato" valor={data(negocio.proximoContato)} />
+      {planejados ? <Linha rotulo="Projeto" valor={negocio.versaoProjeto > 0 ? `R${negocio.versaoProjeto}` : 'Sem projeto'} /> : null}
+    </>
+  );
+}
+
 function PainelPessoas({ negocio, cliente, autor }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined; readonly autor: string }) {
   const [editando, setEditando] = useState(false);
   const acao = editando ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
   return (
     <Painel titulo="Pessoas" acao={acao}>
       {editando ? <EditarCaptacao negocio={negocio} autor={autor} aoTerminar={() => setEditando(false)} /> : (
-        <>
-          <Linha rotulo="Cliente" valor={cliente?.nome ?? '—'} />
-          <Linha rotulo="Vendedora" valor={negocio.vendedora} />
-          <Linha rotulo="Projetista" valor={negocio.projetista || '—'} />
-          <Linha rotulo="Quem trouxe" valor={`${negocio.captacao} (${ROTULO_CAPTACAO[negocio.captacaoTipo].toLowerCase()})`} />
-          <Linha rotulo="Arquiteto" valor={negocio.arquiteto ? `${negocio.arquiteto} · RT ${negocio.rtPct}%` : '—'} />
-          <Linha rotulo="Próximo contato" valor={data(negocio.proximoContato)} />
-          <Linha rotulo="Projeto" valor={negocio.versaoProjeto > 0 ? `R${negocio.versaoProjeto}` : 'Sem projeto'} />
-        </>
+        <ListaPessoas negocio={negocio} cliente={cliente} />
       )}
     </Painel>
   );
@@ -57,6 +65,7 @@ export function ResumoLateral({ negocio, cliente, autor }: { readonly negocio: N
             <Linha rotulo="Tabela" valor={brl(p.tabela)} />
             <Linha rotulo={`Desconto ${negocio.descontoPct.toLocaleString('pt-BR')}%`} valor={`− ${brl(p.desconto)}`} />
             <Linha rotulo="Negociado" valor={brl(p.negociado)} forte />
+            {p.juros > 0 ? <Linha rotulo={negocio.pagamento.modalidade === 'cartao' ? 'Total com a taxa do cartão' : 'Total com juros'} valor={brl(p.totalCliente)} /> : null}
             <EtiquetaAprovacao ap={negocio.aprovacao} />
           </>
         ) : <p className="text-sm text-texto-suave">Ainda sem proposta. Importe a pasta do PROMOB na mesa de negociação.</p>}

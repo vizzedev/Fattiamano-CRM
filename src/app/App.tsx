@@ -22,7 +22,7 @@ const MAES: readonly MaeMenu[] = [
     filhas: [{ area: 'financeiro', rota: '/financeiro', rotulo: 'Funil financeiro', subtitulo: 'Próximo ciclo', icone: Filter }],
   },
   {
-    id: 'configuracoes', rotulo: 'Configurações', subtitulo: 'Parâmetros, regras e acessos', icone: Settings,
+    id: 'configuracoes', rotulo: 'Configurações', subtitulo: 'Parâmetros e acessos', icone: Settings,
     filhas: [...FILHAS_CONFIG_COMERCIAL, { area: 'administracao', rota: '/administracao', rotulo: 'Usuários e acessos', subtitulo: 'Logins e perfis', icone: ShieldCheck }],
   },
 ];

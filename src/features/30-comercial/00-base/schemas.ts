@@ -108,7 +108,7 @@ export interface Profissional {
 export type TipoCaptacao = 'vendedora' | 'arquiteto' | 'indicador';
 
 export const ROTULO_CAPTACAO: Readonly<Record<TipoCaptacao, string>> = {
-  vendedora: 'Vendedora',
+  vendedora: 'Vendedor(a)',
   arquiteto: 'Arquiteto(a)',
   indicador: 'Indicação',
 };

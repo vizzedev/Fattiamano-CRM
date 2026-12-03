@@ -27,7 +27,7 @@ function depoisDeRealizado(tipo: TipoCompromisso): Acao | null {
 /** Compromisso com data: confirmar antes do dia; marcar como feito no dia ou depois. */
 function acaoDePendente(tipo: TipoCompromisso, c: Compromisso | undefined, hojeIso: string): Acao {
   const jaChegou = (c?.inicio ?? '').slice(0, 10) <= hojeIso.slice(0, 10);
-  if (c?.status !== 'confirmado' && !jaChegou) return { id: 'confirmar', rotulo: 'Confirmar presença' };
+  if (!jaChegou) return c?.status === 'confirmado' ? { id: 'reagendar', rotulo: `Remarcar ${VERBO[tipo]}`, tipo } : { id: 'confirmar', rotulo: 'Confirmar presença' };
   return { id: 'realizar', rotulo: tipo === 'visita' ? 'Marcar como realizada' : 'Marcar como realizado' };
 }
 

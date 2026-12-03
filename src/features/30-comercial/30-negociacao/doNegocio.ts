@@ -6,7 +6,8 @@
 import type { Negocio } from '../00-base/schemas';
 import { MAX_PARCELAS_CARTAO } from './cartao';
 import { dreDoNegocio, type Dre } from './dre';
-import { calcularProposta, type EntradaProposta, type Parametros, type Proposta } from './logic';
+import { faixaDoTotal, comissaoDoTotal } from '../70-gestao/comissoes';
+import { arred, calcularProposta, type EntradaProposta, type Parametros, type Proposta } from './logic';
 
 export function entradaDoNegocio(n: Negocio): EntradaProposta {
   return {
@@ -30,7 +31,24 @@ export function propostaDoNegocio(n: Negocio, p: Parametros): Proposta | null {
   return n.ambientes.some((a) => a.ativo) ? calcularProposta(entradaDoNegocio(n), parametrosDoNegocio(n, p)) : null;
 }
 
-/** DRE do negócio (sempre com proposta: sem ambientes, os valores ficam zerados). */
-export function dreDe(n: Negocio, p: Parametros): Dre {
-  return dreDoNegocio(entradaDoNegocio(n), parametrosDoNegocio(n, p));
+/** Comissão da vendedora pela faixa do mês: soma este negócio aos contratos que ela já fechou no mês. */
+export interface ComissaoNoMes {
+  readonly pctEfetivo: number;
+  readonly faixa: string;
+}
+
+export function comissaoDaVendedoraNoMes(n: Negocio, negocios: readonly Negocio[], p: Parametros, mesAtual: string): ComissaoNoMes {
+  const mes = n.contrato?.emitidoEm.slice(0, 7) ?? mesAtual;
+  const valor = (x: Negocio): number => propostaDoNegocio(x, p)?.negociado ?? 0;
+  const outros = negocios.filter((x) => x.id !== n.id && x.vendedora === n.vendedora && x.situacao !== 'perdido' && x.contrato?.emitidoEm.startsWith(mes));
+  const total = outros.reduce((s, x) => s + valor(x), 0) + valor(n);
+  if (total <= 0) return { pctEfetivo: 0, faixa: faixaDoTotal(0).rotulo };
+  return { pctEfetivo: arred((comissaoDoTotal(total) / total) * 100), faixa: faixaDoTotal(total).rotulo };
+}
+
+/** DRE do negócio (sempre com proposta: sem ambientes, os valores ficam zerados). Com a faixa do mês, a comissão da vendedora segue a tela Comissões. */
+export function dreDe(n: Negocio, p: Parametros, noMes?: ComissaoNoMes): Dre {
+  const base = parametrosDoNegocio(n, p);
+  if (!noMes) return dreDoNegocio(entradaDoNegocio(n), base);
+  return dreDoNegocio(entradaDoNegocio(n), { ...base, comissaoVendedoraPct: noMes.pctEfetivo }, `faixa do mês: ${noMes.faixa}`);
 }

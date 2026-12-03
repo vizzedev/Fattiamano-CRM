@@ -13,6 +13,25 @@ export function registrar(id: string, texto: string, autor: string, tipo: Ativid
   alterarNegocio(id, (n) => ({ ...n, ultimoContato: tipo === 'sistema' ? n.ultimoContato : hoje(), atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] }));
 }
 
+export interface RegistroManual {
+  readonly texto: string;
+  readonly tipo: Atividade['tipo'];
+  /** Dia em que o contato aconteceu (AAAA-MM-DD); pode ser anterior a hoje. */
+  readonly dia: string;
+  /** Próximo contato combinado; vazio mantém o atual. */
+  readonly proximoContato: string;
+}
+
+/** Registro feito à mão no histórico, com o dia do contato e o próximo contato. */
+export function registrarContato(id: string, r: RegistroManual, autor: string): void {
+  const quando = r.dia === hoje() ? new Date().toISOString() : `${r.dia}T15:00:00.000Z`;
+  alterarNegocio(id, (n) => {
+    const atividades = [{ ...novaAtividade(r.texto, autor, r.tipo), data: quando }, ...n.atividades].sort((x, y) => y.data.localeCompare(x.data));
+    const ultimoContato = r.dia > n.ultimoContato ? r.dia : n.ultimoContato;
+    return { ...n, atividades, ultimoContato, proximoContato: r.proximoContato || n.proximoContato };
+  });
+}
+
 export function marcarPerdido(id: string, motivo: string, autor: string): void {
   alterarNegocio(id, (n) => ({ ...n, situacao: 'perdido', motivoPerda: motivo, atividades: [novaAtividade(`Marcado como perdido: ${motivo}.`, autor), ...n.atividades] }));
 }
@@ -97,8 +116,20 @@ export function decidirAprovacao(id: string, aprovar: boolean, autor: string, mo
   auditar(autor, aprovar ? 'Desconto aprovado' : 'Desconto recusado', `${nomeDoNegocio(id)}${motivo ? `: ${motivo}` : ''}.`);
 }
 
-export function definirCaptacao(id: string, autor: string, mudanca: Pick<Negocio, 'captacaoTipo' | 'captacao' | 'arquiteto'>): void {
-  alterarNegocio(id, (n) => ({ ...n, ...mudanca, atividades: [novaAtividade(`Captação: ${mudanca.captacao}.`, autor), ...n.atividades] }));
+export type Pessoas = Pick<Negocio, 'captacaoTipo' | 'captacao' | 'arquiteto' | 'vendedora' | 'projetista' | 'rtPct' | 'proximoContato'>;
+
+const ROTULO_PESSOA: Readonly<Record<keyof Pessoas, string>> = {
+  captacaoTipo: 'quem trouxe', captacao: 'quem trouxe', arquiteto: 'arquiteto', vendedora: 'vendedor(a)', projetista: 'projetista', rtPct: 'RT', proximoContato: 'próximo contato',
+};
+
+/** Troca as pessoas do negócio (quem trouxe, arquiteto, vendedor(a), projetista), a RT e o próximo contato. */
+export function definirPessoas(id: string, autor: string, mudanca: Pessoas): void {
+  const antes = lerEstado().negocios.find((n) => n.id === id);
+  if (!antes) return;
+  const mudou = [...new Set(Object.entries(ROTULO_PESSOA).filter(([k]) => k in mudanca && JSON.stringify(Reflect.get(antes, k)) !== JSON.stringify(Reflect.get(mudanca, k))).map(([, r]) => r))];
+  if (mudou.length === 0) return;
+  alterarNegocio(id, (n) => ({ ...n, ...mudanca, atividades: [novaAtividade(`Pessoas atualizadas: ${mudou.join(', ')}.`, autor), ...n.atividades] }));
+  auditar(autor, 'Pessoas do negócio', `${nomeDoNegocio(id)}: ${mudou.join(', ')}.`);
 }
 
 /** Emite o contrato com o próximo número; devolve o número. */

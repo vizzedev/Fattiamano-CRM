@@ -5,13 +5,13 @@
  */
 import { useState } from 'react';
 import { Painel } from '@/components/ui';
-import { brl } from '@/lib/formato';
+import { brl, agoraNaLoja } from '@/lib/formato';
 import { ROTULO_ETAPA, type Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { resumoDaCarteira, valorPorEtapa, valorPorPessoa, type LinhaEtapa, type LinhaPessoa } from '../paineis';
 
-const TH = 'py-1.5 pr-3 text-left font-medium text-texto-suave';
+const TH = 'py-1.5 pr-3 text-left font-medium whitespace-nowrap text-texto-suave';
 const TD = 'py-1.5 pr-3 tabular-nums';
 
 function Numero({ rotulo, valor, nota = '' }: { readonly rotulo: string; readonly valor: string; readonly nota?: string }) {
@@ -29,8 +29,8 @@ function Barras({ linhas }: { readonly linhas: readonly LinhaEtapa[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {linhas.map((l) => (
-        <li key={l.etapa} className="grid grid-cols-[7rem_1fr_7rem] items-center gap-2 text-sm">
-          <span>{ROTULO_ETAPA[l.etapa]} <span className="text-texto-suave">({l.qtd})</span></span>
+        <li key={l.etapa} className="grid grid-cols-[minmax(0,9.5rem)_minmax(2.5rem,1fr)_auto] items-center gap-2 text-sm">
+          <span className="whitespace-nowrap">{ROTULO_ETAPA[l.etapa]} <span className="text-texto-suave">({l.qtd})</span></span>
           <span className="h-3 rounded-full bg-borda/40"><span className="block h-3 rounded-full bg-primaria" style={{ width: `${(l.valor / maior) * 100}%` }} /></span>
           <span className="text-right tabular-nums">{brl(l.valor)}</span>
         </li>
@@ -52,7 +52,7 @@ function TabelaPessoas({ linhas }: { readonly linhas: readonly LinhaPessoa[] }) 
 
 export function TelaPaineis() {
   const { negocios, config } = useComercial();
-  const [mes, setMes] = useState(new Date().toISOString().slice(0, 7));
+  const [mes, setMes] = useState(agoraNaLoja().slice(0, 7));
   const valorDe = (n: Negocio): number => propostaDoNegocio(n, config.parametros)?.negociado ?? 0;
   const r = resumoDaCarteira(negocios, valorDe, mes);
   return (

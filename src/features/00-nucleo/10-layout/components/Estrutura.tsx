@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { LogoMenu } from '@/components/ui';
 import { ROTULO_PAPEL, areasDoPapel, sair, type Perfil } from '@/features/10-acesso';
 import { maesPara, tituloDaPagina, type MaeMenu } from '../menu';
+import { OpcoesTelaNoMenu } from '../../30-preferencias/components/ControlesTela';
 import { MenuMaes } from './MenuMaes';
 
 const CHAVE_RECOLHIDO = 'ftt-menu-recolhido';
@@ -21,36 +22,67 @@ function gravarRecolhido(v: boolean): void {
   try { localStorage.setItem(CHAVE_RECOLHIDO, v ? 'sim' : 'nao'); } catch { /* sem armazenamento: só não lembra */ }
 }
 
+/** Sair pede confirmação: um clique sem querer não derruba o trabalho aberto. */
+function BotaoSair() {
+  const [perguntar, setPerguntar] = useState(false);
+  return (
+    <div className="relative" onKeyDown={(e) => { if (e.key === 'Escape') setPerguntar(false); }}>
+      <button type="button" onClick={() => setPerguntar(!perguntar)} aria-expanded={perguntar} aria-label="Sair do sistema" title="Sair" className="flex h-9 w-9 items-center justify-center rounded-full text-texto-suave hover:bg-primaria-suave hover:text-primaria"><LogOut size={16} aria-hidden /></button>
+      {perguntar ? (
+        <>
+          <button type="button" aria-hidden tabIndex={-1} onClick={() => setPerguntar(false)} className="fixed inset-0 z-40 cursor-default" />
+          <div role="dialog" aria-label="Confirmar saída" className="absolute top-full right-0 z-50 mt-2 w-60 clay rounded-2xl p-3 text-sm">
+            <p className="font-medium">Sair do sistema?</p>
+            <p className="mt-0.5 text-xs text-texto-suave">O que não foi salvo nesta tela se perde.</p>
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" autoFocus onClick={() => setPerguntar(false)} className="rounded-full px-3 py-1.5 font-medium hover:bg-borda/60">Ficar</button>
+              <button type="button" onClick={() => void sair()} className="clay-primario rounded-full px-3 py-1.5 font-semibold text-white">Sair</button>
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 function Topo({ perfil, titulo, area }: { readonly perfil: Perfil; readonly titulo: string; readonly area: string }) {
   return (
-    <header className="flex items-center justify-between gap-4 px-4 pt-5 pb-2 md:px-8">
+    <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 md:px-8 md:pt-5 md:pb-2">
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold tracking-wider text-primaria uppercase">Fattiamano Mobília CRM{area ? ` › ${area}` : ''}</p>
-        <p className="truncate text-2xl font-bold tracking-tight">{titulo}</p>
+        {area ? <p className="truncate text-[11px] font-semibold tracking-wider text-primaria uppercase">{area}</p> : null}
+        <p className="text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl">{titulo}</p>
       </div>
-      <div className="clay flex items-center gap-3 rounded-full py-1.5 pr-3 pl-1.5">
-        <span aria-hidden className="clay-primario flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white">{perfil.nome.slice(0, 1)}</span>
-        <span className="text-left leading-tight">
-          <span className="block text-[11px] tracking-wide text-texto-suave uppercase">{ROTULO_PAPEL[perfil.papel]}</span>
-          <span className="block text-sm font-medium">{perfil.nome}</span>
+      <div className="clay flex shrink-0 items-center gap-2 rounded-full py-1.5 pr-1.5 pl-1.5 sm:gap-3 sm:pr-3">
+        <span aria-hidden className="clay-primario flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white">{perfil.nome.slice(0, 1)}</span>
+        <span className="hidden text-left leading-tight sm:block">
+          <span className="block text-[11px] tracking-wide whitespace-nowrap text-texto-suave uppercase">{ROTULO_PAPEL[perfil.papel]}</span>
+          <span className="block max-w-[14rem] truncate text-sm font-medium" title={perfil.nome}>{perfil.nome}</span>
         </span>
-        <button type="button" onClick={() => void sair()} aria-label="Sair do sistema" title="Sair" className="rounded-full p-1.5 text-texto-suave hover:bg-primaria-suave hover:text-primaria"><LogOut size={16} aria-hidden /></button>
+        <span className="sr-only sm:hidden">{perfil.nome}, {ROTULO_PAPEL[perfil.papel]}</span>
+        <BotaoSair />
       </div>
     </header>
   );
 }
 
-/** Tela de computador (md do Tailwind). Abaixo disso o menu vira uma barra no topo que abre e fecha. */
-const TELA_LARGA = '(min-width: 48rem)';
+/** Tela de computador (md do Tailwind, 48rem). Abaixo disso o menu vira uma barra no topo que abre e fecha. */
+const LARGURA_MD = 768;
+
+/** Largura útil do app em px de CSS, já com o zoom da escala (150% numa tela de 1440 px = 960). */
+function larguraUtil(): number {
+  const escala = Number(getComputedStyle(document.documentElement).getPropertyValue('--escala')) || 1;
+  return window.innerWidth / escala;
+}
 
 function assinarTela(avisar: () => void): () => void {
-  const consulta = window.matchMedia(TELA_LARGA);
-  consulta.addEventListener('change', avisar);
-  return () => consulta.removeEventListener('change', avisar);
+  const escala = new MutationObserver(avisar);
+  escala.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+  window.addEventListener('resize', avisar);
+  return () => { escala.disconnect(); window.removeEventListener('resize', avisar); };
 }
 
 function useTelaLarga(): boolean {
-  return useSyncExternalStore(assinarTela, () => window.matchMedia(TELA_LARGA).matches, () => true);
+  return useSyncExternalStore(assinarTela, () => larguraUtil() >= LARGURA_MD, () => true);
 }
 
 export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly maes: readonly MaeMenu[] }) {
@@ -88,11 +120,12 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
           className={`${menuAberto ? 'block' : 'hidden'} min-h-0 overflow-y-auto border-t border-white/10 md:block md:overflow-visible md:border-0`}
         >
           <MenuMaes maes={visiveis} caminho={pathname} recolhido={recolhido} />
+          <OpcoesTelaNoMenu />
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <Topo perfil={perfil} titulo={titulo} area={area} />
-        <main className="flex-1 px-4 py-4 md:px-8">
+        <main className="min-w-0 flex-1 px-4 py-4 md:px-8">
           <Outlet />
         </main>
       </div>

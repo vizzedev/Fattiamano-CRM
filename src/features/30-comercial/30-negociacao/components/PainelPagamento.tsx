@@ -18,7 +18,7 @@ const SELECT = 'h-10 w-full min-w-0 clay-campo rounded-xl px-2 text-sm';
 const VEZES = ['1× à vista', '2× (ato + 30 dias)', '3× (ato + 30 + 60)', '4× (ato + 30, 60, 90)'];
 
 function Rotulo({ texto, children }: { readonly texto: string; readonly children: ReactNode }) {
-  return <label className="flex min-w-0 flex-col justify-end gap-1 text-xs text-texto-suave"><span className="truncate" title={texto}>{texto}</span>{children}</label>;
+  return <label className="flex min-w-0 flex-col justify-end gap-1 text-xs text-texto-suave"><span className="leading-tight text-balance">{texto}</span>{children}</label>;
 }
 
 function SelectConta({ valor, contas, aoMudar, rotulo }: { readonly valor: string; readonly contas: readonly ContaBancaria[]; readonly aoMudar: (id: string) => void; readonly rotulo: string }) {
