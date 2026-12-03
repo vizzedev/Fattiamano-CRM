@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Briefcase, Filter, Home, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { Briefcase, Filter, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
 import { Estrutura, PaginaEmConstrucao, PaginaInicio, type MaeMenu } from '@/features/00-nucleo';
 import { TelaLogin, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
@@ -12,7 +12,6 @@ import { FILHAS_COMERCIAL, FILHAS_CONFIG_COMERCIAL, RotasComercial } from '@/fea
 
 /** Mães do menu: as três fases do negócio (até o fechamento, pós-venda, financeiro) e as configurações. */
 const MAES: readonly MaeMenu[] = [
-  { id: 'inicio', rotulo: 'Início', subtitulo: 'Resumo do dia', icone: Home, filhas: [{ area: null, rota: '/', rotulo: 'Início', subtitulo: 'Resumo do dia', icone: Home }] },
   { id: 'comercial', rotulo: 'Comercial', subtitulo: 'Até o fechamento', icone: Briefcase, filhas: FILHAS_COMERCIAL },
   {
     id: 'pos-venda', rotulo: 'Pós-venda', subtitulo: 'Obra, fábrica e montagem', icone: Truck,
