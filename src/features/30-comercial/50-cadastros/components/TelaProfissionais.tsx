@@ -46,9 +46,9 @@ export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
           <FormProfissional key={edicao.modo === 'novo' ? 'novo' : edicao.p.id} inicial={edicao.modo === 'editar' ? edicao.p : undefined} tipoInicial={tipo} autor={perfil.nome} aoTerminar={() => setEdicao(null)} />
         </Painel>
       ) : null}
-      <div className="flex gap-1 overflow-x-auto rounded-lg border border-borda bg-superficie p-1" role="tablist">
+      <div className="clay-afundado flex max-w-full gap-1 self-start overflow-x-auto rounded-full p-1.5" role="tablist">
         {TIPOS.map((t) => (
-          <button key={t} role="tab" aria-selected={tipo === t} onClick={() => setTipo(t)} className={`rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap ${tipo === t ? 'bg-primaria text-white' : 'text-texto-suave hover:text-texto'}`}>
+          <button key={t} role="tab" aria-selected={tipo === t} onClick={() => setTipo(t)} className={`rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap ${tipo === t ? 'clay-primario text-white' : 'text-texto-suave hover:text-texto'}`}>
             {ROTULO_PROFISSIONAL[t]} ({profissionais.filter((p) => p.tipo === t).length})
           </button>
         ))}

@@ -12,13 +12,30 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-00-10-200A | Núcleo › Configuração › Leitura da configuração pública | src/lib/config.ts | nao-verificado |
 | FTT-00-00-10-300A | Núcleo › Configuração › Cliente Supabase | src/lib/supabase.ts | nao-verificado |
 | FTT-00-10-00-000A | Núcleo › Design system › Interface pública | src/components/ui/index.ts | nao-verificado |
-| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano) | src/styles/tokens.css | nao-verificado |
-| FTT-00-10-10-400A | Núcleo › Design system › Botão | src/components/ui/Botao.tsx | nao-verificado |
+| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano, tema escuro, escala e utilitários clay) | src/styles/tokens.css | nao-verificado |
+| FTT-00-10-10-400A | Núcleo › Design system › Botão (pílula em clay) | src/components/ui/Botao.tsx | nao-verificado |
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
-| FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
+| FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
-| FTT-00-20-20-400A | Núcleo › Layout › Página inicial | src/features/00-nucleo/10-layout/components/PaginaInicio.tsx | nao-verificado |
+| FTT-00-20-20-400A | Núcleo › Início › Página inicial: relógio e calendário com avisos ao lado; dicas e atualizações em faixas inteiras | src/features/00-nucleo/20-inicio/components/PaginaInicio.tsx | nao-verificado |
+| FTT-00-40-00-200A | Núcleo › Início › Feriados nacionais, de Mato Grosso do Sul e de Campo Grande | src/features/00-nucleo/20-inicio/feriados.ts | nao-verificado |
+| FTT-00-40-00-700A | Núcleo › Início › Testes dos feriados e do calendário | src/features/00-nucleo/20-inicio/feriados.test.ts | nao-verificado |
+| FTT-00-40-10-200A | Núcleo › Início › Grade do calendário do mês e data de hoje em Campo Grande | src/features/00-nucleo/20-inicio/calendario.ts | nao-verificado |
+| FTT-00-40-10-400A | Núcleo › Início › Relógio de Campo Grande com a data e o próximo feriado | src/features/00-nucleo/20-inicio/components/Relogio.tsx | nao-verificado |
+| FTT-00-40-11-400A | Núcleo › Início › Calendário do mês com feriados nacionais, de MS e de Campo Grande | src/features/00-nucleo/20-inicio/components/Calendario.tsx | nao-verificado |
+| FTT-00-40-20-200A | Núcleo › Início › Dicas de uso que se alternam na tela inicial | src/features/00-nucleo/20-inicio/insights.ts | nao-verificado |
+| FTT-00-40-20-400A | Núcleo › Início › Dicas de uso que se alternam (pausa com o mouse em cima) | src/features/00-nucleo/20-inicio/components/Insights.tsx | nao-verificado |
+| FTT-00-40-30-300A | Núcleo › Início › Mural de avisos: leitura, publicação e arquivamento no Supabase | src/features/00-nucleo/20-inicio/avisos.ts | nao-verificado |
+| FTT-00-40-30-400A | Núcleo › Início › Mural de avisos gerais (leitura para todos, publicação pela gestão) | src/features/00-nucleo/20-inicio/components/MuralAvisos.tsx | nao-verificado |
+| FTT-00-40-30-600A | Núcleo › Início › Mural de avisos (tabela e permissões) | supabase/migrations/20261203000004_avisos.sql | nao-verificado |
+| FTT-00-40-30-720A | Núcleo › Início › Testes de permissão do mural de avisos | supabase/testes/40_avisos.sql | nao-verificado |
+| FTT-00-40-40-200A | Núcleo › Início › Notificações de atualização do app (o que mudou em cada versão) | src/features/00-nucleo/20-inicio/novidades.ts | nao-verificado |
+| FTT-00-40-40-400A | Núcleo › Início › Notificações com as atualizações do app | src/features/00-nucleo/20-inicio/components/Novidades.tsx | nao-verificado |
+| FTT-00-50-00-200A | Núcleo › Preferências › Tema (claro ou escuro) e escala da tela, lembrados no navegador | src/features/00-nucleo/30-preferencias/preferencias.ts | nao-verificado |
+| FTT-00-50-00-700A | Núcleo › Preferências › Testes da leitura do tema e da escala | src/features/00-nucleo/30-preferencias/preferencias.test.ts | nao-verificado |
+| FTT-00-50-10-400A | Núcleo › Preferências › Botão flutuante de tema e escala (abre após 1,5 s com o mouse em cima) | src/features/00-nucleo/30-preferencias/components/ControlesTela.tsx | nao-verificado |
+| FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (sanfona: filhas surgem empurrando as outras áreas) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |
 | FTT-10-00-00-000A | Identidade e acesso › Interface pública | src/features/10-acesso/index.ts | nao-verificado |
@@ -34,13 +51,13 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
-| FTT-30-00-20-400A | Comercial › Base › Abas do comercial e aviso de protótipo | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
+| FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
 | FTT-30-00-10-300A | Comercial › Base › Estado do protótipo (em memória) | src/features/30-comercial/00-base/store.ts | nao-verificado |
 | FTT-30-10-10-400A | Comercial › Funil › Cartão do negócio | src/features/30-comercial/10-funil/components/CartaoNegocio.tsx | nao-verificado |
-| FTT-30-10-20-400A | Comercial › Funil › Filtros (tipo e vendedora) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
+| FTT-30-10-20-400A | Comercial › Funil › Barra do funil (carteira, bloqueios, Kanban ou Tabela, funil, pessoas) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
 | FTT-30-10-00-400A | Comercial › Funil › Quadro do funil | src/features/30-comercial/10-funil/components/TelaFunil.tsx | nao-verificado |
 | FTT-30-20-10-400A | Comercial › Negócio › Barra de etapas | src/features/30-comercial/20-negocio/components/BarraEtapas.tsx | nao-verificado |
 | FTT-30-20-20-400A | Comercial › Negócio › Histórico e registro de contato | src/features/30-comercial/20-negocio/components/Historico.tsx | nao-verificado |
@@ -106,6 +123,36 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-70-50-400A | Comercial › Gestão › Perfil responsável por cada etapa do funil | src/features/30-comercial/70-gestao/components/ResponsaveisEtapas.tsx | nao-verificado |
 | FTT-00-00-40-700A | Núcleo › Utilidades › Testes do valor por extenso | src/lib/extenso.test.ts | nao-verificado |
 | FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
+| FTT-30-00-10-340A | Comercial › Base › Bloquear e desbloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/00-base/acoes-bloqueio.ts | nao-verificado |
+| FTT-30-00-10-730A | Comercial › Base › Testes das automações da agenda, da nutrição, do PROMOB e da aprovação | src/features/30-comercial/00-base/automacoes.test.ts | nao-verificado |
+| FTT-30-00-70-200A | Comercial › Banco › Linhas das tabelas do Supabase e conversão para o domínio | src/features/30-comercial/00-base/banco/linhas.ts | nao-verificado |
+| FTT-30-00-70-210A | Comercial › Banco › Plano de gravação: o que mudou na tela vira operações no banco | src/features/30-comercial/00-base/banco/plano.ts | nao-verificado |
+| FTT-30-00-70-300A | Comercial › Banco › Leitura do comercial no Supabase e execução das operações gravadas | src/features/30-comercial/00-base/banco/api.ts | nao-verificado |
+| FTT-30-00-70-310A | Comercial › Banco › Sincronia: carrega do Supabase e grava cada mudança da tela | src/features/30-comercial/00-base/banco/sincronia.ts | nao-verificado |
+| FTT-30-00-70-710A | Comercial › Banco › Testes do plano de gravação e da conversão de linhas | src/features/30-comercial/00-base/banco/plano.test.ts | nao-verificado |
+| FTT-30-10-95-400A | Comercial › Funil › Bloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/10-funil/components/DialogoBloqueio.tsx | nao-verificado |
+| FTT-30-30-80-200A | Comercial › Negociação › Tabela de taxas do cartão por faixa de volume mensal | src/features/30-comercial/30-negociacao/cartao.ts | nao-verificado |
+| FTT-30-30-80-700A | Comercial › Negociação › Testes da tabela do cartão | src/features/30-comercial/30-negociacao/cartao.test.ts | nao-verificado |
+| FTT-30-70-60-400A | Comercial › Gestão › Tabela de taxas do cartão (faixa em uso destacada) | src/features/30-comercial/70-gestao/components/TabelaCartao.tsx | nao-verificado |
+| FTT-30-70-70-200A | Comercial › Gestão › Comissão da vendedora por faixa de venda no mês e RT dos arquitetos | src/features/30-comercial/70-gestao/comissoes.ts | nao-verificado |
+| FTT-30-70-70-400A | Comercial › Gestão › Comissões das vendedoras e RT dos arquitetos no mês | src/features/30-comercial/70-gestao/components/TelaComissoes.tsx | nao-verificado |
+| FTT-30-70-70-700A | Comercial › Gestão › Testes das comissões por faixa e do RT | src/features/30-comercial/70-gestao/comissoes.test.ts | nao-verificado |
+| FTT-30-70-80-200A | Comercial › Gestão › Rotina: prazo de cada negócio e filas (vencidas, hoje, próximos 3 dias, travados) | src/features/30-comercial/70-gestao/rotina.ts | nao-verificado |
+| FTT-30-70-80-400A | Comercial › Gestão › Rotina & Tarefas (fila do dia, travados e pauta da reunião comercial) | src/features/30-comercial/70-gestao/components/TelaRotina.tsx | nao-verificado |
+| FTT-30-70-80-700A | Comercial › Gestão › Testes da rotina (prazos e filas) | src/features/30-comercial/70-gestao/rotina.test.ts | nao-verificado |
+| FTT-30-70-90-200A | Comercial › Gestão › Painéis de gestão (carteira, contratos, bloqueios, valor por etapa e por pessoa) | src/features/30-comercial/70-gestao/paineis.ts | nao-verificado |
+| FTT-30-70-90-400A | Comercial › Gestão › Painéis de gestão (carteira, contratos, bloqueios, valor por etapa e por pessoa) | src/features/30-comercial/70-gestao/components/TelaPaineis.tsx | nao-verificado |
+| FTT-30-70-90-700A | Comercial › Gestão › Testes dos painéis de gestão | src/features/30-comercial/70-gestao/paineis.test.ts | nao-verificado |
+| FTT-30-70-95-200A | Comercial › Gestão › Catálogo das regras e automações que o sistema aplica, e matriz de permissões | src/features/30-comercial/70-gestao/regras.ts | nao-verificado |
+| FTT-30-70-95-400A | Comercial › Gestão › Regras & Automações (catálogo das regras e matriz de permissões) | src/features/30-comercial/70-gestao/components/TelaRegras.tsx | nao-verificado |
+| FTT-30-70-95-700A | Comercial › Gestão › Testes do catálogo de regras e da matriz de permissões | src/features/30-comercial/70-gestao/regras.test.ts | nao-verificado |
+| FTT-00-20-10-200A | Núcleo › Layout › Menu em mães e filhas (área, seções da área e abas) | src/features/00-nucleo/10-layout/menu.ts | nao-verificado |
+| FTT-00-20-10-700A | Núcleo › Layout › Testes do menu em mães e filhas | src/features/00-nucleo/10-layout/menu.test.ts | nao-verificado |
+| FTT-30-00-50-200A | Comercial › Filhas da área comercial (até o fechamento) e da configuração do comercial | src/features/30-comercial/menu.ts | nao-verificado |
+| FTT-30-00-60-200A | Comercial › Base › Funis do pipeline, SLA e automação de cada etapa, recuar e avançar | src/features/30-comercial/00-base/funis.ts | nao-verificado |
+| FTT-30-00-60-700A | Comercial › Base › Testes dos funis, recuar e avançar | src/features/30-comercial/00-base/funis.test.ts | nao-verificado |
+| FTT-30-10-85-400A | Comercial › Funil › Visão em tabela do pipeline | src/features/30-comercial/10-funil/components/TabelaFunil.tsx | nao-verificado |
+| FTT-30-60-40-400A | Comercial › Contrato › Lista central de orçamentos e contratos | src/features/30-comercial/60-contrato/components/TelaOrcamentos.tsx | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)
 

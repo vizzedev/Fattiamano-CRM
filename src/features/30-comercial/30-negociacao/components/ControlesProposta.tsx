@@ -34,7 +34,7 @@ function CampoRt({ negocio, perfil }: { readonly negocio: Negocio; readonly perf
       <span className="flex items-center gap-1">
         <input type="number" min={0} max={MAX_RT} step={0.5} value={negocio.rtPct} aria-label="RT do arquiteto em %"
           onChange={(e) => ajustarProposta(negocio.id, perfil.nome, { rtPct: Math.min(MAX_RT, Math.max(0, Number(e.currentTarget.value))) })}
-          className="h-9 w-20 rounded-lg border border-borda bg-superficie px-2 text-right tabular-nums" />%
+          className="h-9 w-20 clay-campo rounded-xl px-2 text-right tabular-nums" />%
       </span>
     </label>
   );

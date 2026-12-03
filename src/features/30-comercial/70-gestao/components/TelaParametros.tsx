@@ -13,6 +13,7 @@ import { useComercial } from '../../00-base/store';
 import { CAMPOS_PARAMETROS, CAMPOS_PRAZOS, GradeNumeros } from './CamposParametros';
 import { ContasBancarias } from './ContasBancarias';
 import { ResponsaveisEtapas } from './ResponsaveisEtapas';
+import { TabelaCartao } from './TabelaCartao';
 
 const CAMPOS_EMPRESA: readonly (readonly [keyof Empresa, string])[] = [
   ['razaoSocial', 'Razão social'], ['cnpj', 'CNPJ'], ['endereco', 'Endereço da sede (contrato)'], ['enderecoLoja', 'Endereço da loja (orçamento)'],
@@ -46,10 +47,11 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
         <GradeNumeros campos={CAMPOS_PARAMETROS} valores={rascunho.parametros} padrao={CONFIGURACAO_EXEMPLO.parametros} aoMudar={(k, v) => mudar({ ...rascunho, parametros: { ...rascunho.parametros, [k]: v } })} />
         <p className="mt-3 text-xs text-texto-suave">Alçadas de desconto: vendedora até 5%, gerente até 15%, acima disso diretoria.</p>
       </Painel>
+      <TabelaCartao volumeMensal={rascunho.parametros.volumeCartaoMensal} />
       <Painel titulo="Prazos do contrato e do orçamento">
         <GradeNumeros campos={CAMPOS_PRAZOS} valores={rascunho.prazos} padrao={CONFIGURACAO_EXEMPLO.prazos} aoMudar={(k, v) => mudar({ ...rascunho, prazos: { ...rascunho.prazos, [k]: v } })} />
         <label className="mt-3 flex max-w-xs flex-col gap-1 text-xs text-texto-suave">Próximo número de contrato
-          <input type="number" min={1} value={rascunho.proximoContrato} onChange={(e) => mudar({ ...rascunho, proximoContrato: Math.max(1, Math.round(Number(e.currentTarget.value))) })} className="h-10 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto" />
+          <input type="number" min={1} value={rascunho.proximoContrato} onChange={(e) => mudar({ ...rascunho, proximoContrato: Math.max(1, Math.round(Number(e.currentTarget.value))) })} className="h-10 clay-campo rounded-xl px-2 text-sm text-texto" />
         </label>
       </Painel>
       <ResponsaveisEtapas valores={rascunho.responsaveis} aoMudar={(r) => mudar({ ...rascunho, responsaveis: r })} />

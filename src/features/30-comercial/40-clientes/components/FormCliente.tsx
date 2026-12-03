@@ -56,7 +56,7 @@ export function FormCliente({ cliente, autor, aoTerminar }: { readonly cliente: 
       {mesmo ? null : <Campo rotulo="Endereço da obra (entrega e montagem)" name="enderecoObra" defaultValue={cliente.enderecoObra} />}
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Como chegou
-        <select name="origem" defaultValue={cliente.origem} className="h-11 rounded-lg border border-borda bg-superficie px-3 font-normal">
+        <select name="origem" defaultValue={cliente.origem} className="h-11 clay-campo rounded-xl px-3 font-normal">
           {ORIGENS.map((o) => <option key={o} value={o}>{ROTULO_ORIGEM[o]}</option>)}
         </select>
       </label>

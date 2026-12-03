@@ -11,7 +11,7 @@ export interface ConfigPublica {
 
 /** Produção: /config.js gerado pelo servidor. Desenvolvimento: variáveis VITE_. */
 export function lerConfig(): ConfigPublica {
-  const daJanela = window.__FTT_CONFIG__;
+  const daJanela = typeof window === 'undefined' ? undefined : window.__FTT_CONFIG__;
   if (daJanela && daJanela.supabaseUrl !== '') return daJanela;
   return {
     supabaseUrl: String(import.meta.env['VITE_SUPABASE_URL'] ?? ''),

@@ -45,12 +45,12 @@ export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section className="mx-auto flex max-w-md flex-col gap-4">
       <h1 className="text-2xl font-semibold">Novo lead</h1>
-      <form onSubmit={enviar} className="flex flex-col gap-4 rounded-xl border border-borda bg-superficie p-4">
+      <form onSubmit={enviar} className="flex flex-col gap-4 clay rounded-3xl p-4">
         <Campo rotulo="Nome do cliente" name="nome" autoComplete="off" required />
         <Campo rotulo="Telefone (WhatsApp)" name="telefone" inputMode="tel" required />
         <label className="flex flex-col gap-1 text-sm font-medium">
           Como chegou
-          <select name="origem" defaultValue="instagram" className="h-11 rounded-lg border border-borda bg-superficie px-3 font-normal">
+          <select name="origem" defaultValue="instagram" className="h-11 clay-campo rounded-xl px-3 font-normal">
             {ORIGENS.map((o) => <option key={o} value={o}>{ROTULO_ORIGEM[o]}</option>)}
           </select>
         </label>

@@ -1,52 +1,64 @@
 /**
  * DMC:    FTT-30-10-20-400A
- * Título: Comercial › Funil › Filtros (tipo e vendedora)
+ * Título: Comercial › Funil › Barra do funil (carteira, bloqueios, Kanban ou Tabela, funil, pessoas)
  * BREX:   FTT-00-00-00-022A
  */
-import type { TipoNegocio } from '../../00-base/schemas';
+import { Link } from 'react-router-dom';
+import { Lock, Plus } from 'lucide-react';
+import { Botao } from '@/components/ui';
+import { brl } from '@/lib/formato';
+import { FUNIS, ROTULO_FUNIL, type Funil } from '../../00-base/funis';
+
+export type Visao = 'kanban' | 'tabela';
 
 interface Props {
-  readonly tipo: TipoNegocio;
-  readonly setTipo: (t: TipoNegocio) => void;
-  readonly vendedora: string;
-  readonly setVendedora: (v: string) => void;
-  readonly vendedoras: readonly string[];
+  readonly visao: Visao;
+  readonly setVisao: (v: Visao) => void;
+  readonly funil: Funil;
+  readonly setFunil: (f: Funil) => void;
+  readonly carteira: number;
+  readonly bloqueados: number;
+}
+
+const SELECT = 'clay h-10 rounded-full px-4 text-sm font-medium text-texto';
+
+export function BarraFunil({ visao, setVisao, funil, setFunil, carteira, bloqueados }: Props) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-3">
+      <p className="mr-auto leading-tight"><span className="block text-[11px] tracking-wide text-texto-suave uppercase">Em carteira</span><strong className="tabular-nums">{brl(carteira)}</strong></p>
+      {bloqueados > 0 ? <span className="flex h-10 items-center gap-1.5 rounded-full bg-alerta/15 px-3 text-sm font-semibold text-alerta" title="Cards bloqueados"><Lock size={14} aria-hidden /> {bloqueados} bloqueado{bloqueados > 1 ? 's' : ''}</span> : null}
+      <select aria-label="Visão" value={visao} onChange={(e) => setVisao(e.currentTarget.value === 'tabela' ? 'tabela' : 'kanban')} className={SELECT}>
+        <option value="kanban">Kanban</option>
+        <option value="tabela">Tabela</option>
+      </select>
+      <select aria-label="Funil" value={funil} onChange={(e) => { const f = FUNIS.find((x) => x === e.currentTarget.value); if (f) setFunil(f); }} className={SELECT}>
+        {FUNIS.map((f) => <option key={f} value={f}>{ROTULO_FUNIL[f]}</option>)}
+      </select>
+      <Link to="/comercial/novo-lead"><Botao><Plus size={16} aria-hidden /> Novo lead</Botao></Link>
+    </div>
+  );
+}
+
+interface PropsPessoas {
+  readonly pessoa: string;
+  readonly setPessoa: (v: string) => void;
+  readonly pessoas: readonly string[];
   readonly travado: boolean;
 }
 
-const TIPOS: readonly { valor: TipoNegocio; rotulo: string }[] = [
-  { valor: 'planejados', rotulo: 'Planejados' },
-  { valor: 'soltos', rotulo: 'Móveis soltos' },
-];
+const CHIP = 'rounded-full px-3.5 py-1 text-sm transition-all duration-200';
 
-export function FiltrosFunil({ tipo, setTipo, vendedora, setVendedora, vendedoras, travado }: Props) {
+export function FiltroPessoas({ pessoa, setPessoa, pessoas, travado }: PropsPessoas) {
+  const lista = travado ? [pessoa] : ['', ...pessoas];
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div role="tablist" aria-label="Tipo de negócio" className="inline-flex rounded-lg border border-borda bg-superficie p-1">
-        {TIPOS.map((t) => (
-          <button
-            key={t.valor}
-            role="tab"
-            aria-selected={tipo === t.valor}
-            onClick={() => setTipo(t.valor)}
-            className={`rounded-md px-3 py-1.5 text-sm ${tipo === t.valor ? 'bg-primaria text-white' : 'text-texto-suave hover:text-texto'}`}
-          >
-            {t.rotulo}
-          </button>
-        ))}
-      </div>
-      <label className="flex items-center gap-2 text-sm text-texto-suave">
-        Pessoa
-        <select
-          value={vendedora}
-          disabled={travado}
-          onChange={(e) => setVendedora(e.target.value)}
-          className="h-9 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto"
-        >
-          <option value="">Todos</option>
-          {vendedoras.map((v) => <option key={v} value={v}>{v}</option>)}
-        </select>
-      </label>
+    <div className="flex flex-wrap items-center gap-2 px-1">
+      <span className="text-sm text-texto-suave">Pessoas no funil:</span>
+      {lista.map((p) => (
+        <button key={p || 'todos'} type="button" disabled={travado} aria-pressed={pessoa === p} onClick={() => setPessoa(p)}
+          className={`${CHIP} ${pessoa === p ? 'bg-[var(--clay-menta-forte)] font-medium text-texto shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-4px_rgb(56_61_75/0.3)]' : 'bg-[var(--clay-menta)] text-texto-suave hover:text-texto'}`}>
+          {p || 'Todos'}
+        </button>
+      ))}
     </div>
   );
 }

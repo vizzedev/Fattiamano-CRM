@@ -17,7 +17,7 @@ export function TelaAuditoria() {
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-4">
       <h1 className="text-2xl font-semibold">Histórico de alterações</h1>
-      <input value={filtro} onChange={(e) => setFiltro(e.currentTarget.value)} placeholder="Filtrar por pessoa, ação ou detalhe" aria-label="Filtrar histórico" className="h-10 rounded-lg border border-borda bg-superficie px-3 text-sm" />
+      <input value={filtro} onChange={(e) => setFiltro(e.currentTarget.value)} placeholder="Filtrar por pessoa, ação ou detalhe" aria-label="Filtrar histórico" className="h-10 clay-campo rounded-xl px-3 text-sm" />
       <Painel>
         {lista.length === 0 ? <p className="text-sm text-texto-suave">Nada registrado ainda. Descontos, aprovações, contratos, importações e cadastros aparecem aqui.</p> : null}
         <div className="overflow-x-auto">

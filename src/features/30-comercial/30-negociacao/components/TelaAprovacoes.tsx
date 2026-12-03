@@ -18,7 +18,7 @@ function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; r
   const p = propostaDoNegocio(negocio);
   const pode = papelAprovaDesconto(perfil.papel, negocio.descontoPct);
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-borda p-4 md:flex-row md:items-center">
+    <li className="flex flex-col gap-3 rounded-2xl border border-borda/70 p-4 md:flex-row md:items-center">
       <div className="flex-1">
         <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="font-medium hover:underline">{nomeCliente}</Link>
         <p className="text-sm text-texto-suave">{negocio.titulo} · pedido por {negocio.aprovacao?.pedidoPor}</p>
@@ -28,7 +28,7 @@ function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; r
       </div>
       {pode ? (
         <div className="flex flex-wrap items-center gap-2">
-          <input value={motivo} onChange={(e) => setMotivo(e.currentTarget.value)} placeholder="Motivo (para recusar)" className="h-9 rounded-lg border border-borda px-2 text-sm" />
+          <input value={motivo} onChange={(e) => setMotivo(e.currentTarget.value)} placeholder="Motivo (para recusar)" className="h-9 rounded-2xl border border-borda/70 px-2 text-sm" />
           <Botao variante="secundario" disabled={motivo.trim() === ''} onClick={() => decidirAprovacao(negocio.id, false, perfil.nome, motivo.trim())}>Recusar</Botao>
           <Botao onClick={() => decidirAprovacao(negocio.id, true, perfil.nome)}>Aprovar</Botao>
         </div>

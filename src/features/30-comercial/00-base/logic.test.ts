@@ -35,6 +35,11 @@ describe('alertaDoNegocio', () => {
     const n: Negocio = { ...base, etapa: 'negociacao', aprovacao: { descontoPct: 10, situacao: 'pendente', pedidoPor: 'X' } };
     expect(alertaDoNegocio(n, '2026-12-20T00:00:00Z')).toEqual({ tipo: 'aprovacao' });
   });
+  it('card bloqueado não conta como parado até a previsão', () => {
+    const n: Negocio = { ...base, bloqueio: { motivo: 'Aguardando cliente', previsao: '2026-12-10', proximaAcao: '', desde: '2026-12-01' } };
+    expect(alertaDoNegocio(n, '2026-12-08T12:00:00Z')).toBeNull();
+    expect(alertaDoNegocio(n, '2026-12-11T12:00:00Z')).toEqual({ tipo: 'bloqueio_vencido' });
+  });
   it('negócio perdido não gera alerta', () => {
     expect(alertaDoNegocio({ ...base, situacao: 'perdido' }, '2026-12-20T00:00:00Z')).toBeNull();
   });
@@ -47,6 +52,10 @@ describe('podeMoverPara', () => {
   it('não vai para contrato com desconto pendente', () => {
     const n: Negocio = { ...base, aprovacao: { descontoPct: 10, situacao: 'pendente', pedidoPor: 'X' } };
     expect(podeMoverPara(n, 'contrato').ok).toBe(false);
+  });
+  it('não vai para contrato sem contrato emitido (igual ao banco)', () => {
+    expect(podeMoverPara({ ...base, contrato: undefined }, 'contrato').ok).toBe(false);
+    expect(podeMoverPara({ ...base, contrato: { numero: '00001/2026', emitidoEm: '2026-12-01', emitidoPor: 'X' } }, 'contrato').ok).toBe(true);
   });
   it('soltos não têm briefing', () => {
     expect(podeMoverPara({ ...base, tipo: 'soltos' }, 'briefing').ok).toBe(false);

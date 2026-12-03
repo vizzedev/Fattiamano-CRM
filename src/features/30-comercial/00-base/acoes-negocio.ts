@@ -35,10 +35,10 @@ export interface DadosNovoLead {
 }
 
 export function criarLead(d: DadosNovoLead): string {
-  const clienteId = novoId('c');
+  const clienteId = novoId();
   const cliente: Cliente = { id: clienteId, tipoPessoa: 'pf', nome: d.nome, telefone: d.telefone, email: '', documento: '', endereco: '', enderecoObra: '', origem: d.origem };
   const negocios: Negocio[] = d.tipos.map((tipo) => ({
-    id: novoId('n'), clienteId, titulo: d.nome, tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto', vendedora: d.vendedora, projetista: '',
+    id: novoId(), clienteId, titulo: d.nome, tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto', vendedora: d.vendedora, projetista: '',
     captacaoTipo: d.captacaoTipo, captacao: d.captacao, arquiteto: d.arquiteto, rtPct: d.rtPct, proximoContato: hoje(), ultimoContato: hoje(),
     versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: lerEstado().config.contaFabricaId },
     atividades: [novaAtividade('Lead cadastrado.', d.vendedora)],

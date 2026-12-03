@@ -15,7 +15,7 @@ export function BarraEtapas({ negocio, aoEscolher }: { readonly negocio: Negocio
   return (
     <ol className="flex gap-1 overflow-x-auto pb-1" aria-label="Etapas do negócio">
       {etapas.map((e, i) => {
-        const estilo = i === atual ? 'bg-primaria text-white' : i < atual ? 'bg-chumbo/80 text-white' : 'bg-borda/60 text-texto-suave hover:bg-borda';
+        const estilo = i === atual ? 'clay-primario text-white' : i < atual ? 'bg-chumbo/80 text-white' : 'bg-borda/60 text-texto-suave hover:bg-borda';
         return (
           <li key={e} className="min-w-fit flex-1">
             <button

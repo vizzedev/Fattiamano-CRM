@@ -31,10 +31,10 @@ export function Historico({ negocio, autor }: { readonly negocio: Negocio; reado
     <Painel titulo="Histórico" acao={<Botao variante="secundario" className="h-8" onClick={() => setAberto(!aberto)}>+ Registrar</Botao>}>
       {aberto ? (
         <form onSubmit={enviar} className="mb-4 flex flex-col gap-2 rounded-lg bg-fundo p-3">
-          <select name="tipo" className="h-9 w-40 rounded-lg border border-borda bg-superficie px-2 text-sm">
+          <select name="tipo" className="h-9 w-40 clay-campo rounded-xl px-2 text-sm">
             {TIPOS_MANUAIS.map((t) => <option key={t} value={t}>{ROTULO[t]}</option>)}
           </select>
-          <textarea name="texto" rows={2} required placeholder="O que foi conversado e o próximo passo" className="rounded-lg border border-borda bg-superficie p-2 text-sm" />
+          <textarea name="texto" rows={2} required placeholder="O que foi conversado e o próximo passo" className="clay-campo rounded-xl p-2 text-sm" />
           <Botao type="submit" className="self-start">Salvar</Botao>
         </form>
       ) : null}

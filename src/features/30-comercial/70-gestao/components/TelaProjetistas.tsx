@@ -33,7 +33,7 @@ export function TelaProjetistas() {
               <ul className="flex flex-col gap-2">
                 {tarefas.map((n) => (
                   <li key={n.id}>
-                    <Link to={`/comercial/negocios/${n.id}`} className="block rounded-lg border border-borda p-2.5 hover:border-primaria">
+                    <Link to={`/comercial/negocios/${n.id}`} className="block rounded-2xl border border-borda/70 p-2.5 hover:border-primaria">
                       <p className="flex items-center justify-between gap-2 text-sm font-medium">{clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo}<Etiqueta tom="petroleo">{TAREFA[n.etapa]}</Etiqueta></p>
                       <p className="text-xs text-texto-suave">{ROTULO_ETAPA[n.etapa]}{n.etapa === 'projeto' && n.prazoProjeto ? ` · entrega ${dataRelativa(n.prazoProjeto)}` : ''}</p>
                     </Link>

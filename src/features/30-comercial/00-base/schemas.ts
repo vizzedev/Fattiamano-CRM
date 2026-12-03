@@ -200,6 +200,21 @@ export interface PedidoAprovacao {
   readonly motivo?: string | undefined;
 }
 
+/** Motivos de bloqueio do card (vindos do app da equipe). */
+export const MOTIVOS_BLOQUEIO = [
+  'Aguardando cliente', 'Aguardando aprovação do projeto', 'Aguardando medida ou informação', 'Aguardando pagamento',
+  'Aguardando fábrica', 'Aguardando disponibilidade da obra', 'Aguardando material', 'Aguardando correção técnica', 'Outro',
+] as const;
+export type MotivoBloqueio = (typeof MOTIVOS_BLOQUEIO)[number];
+
+/** Card parado de propósito: o que falta, até quando e o que fazer depois. */
+export interface Bloqueio {
+  readonly motivo: MotivoBloqueio;
+  readonly previsao: string; // ISO (data) prevista para destravar
+  readonly proximaAcao: string;
+  readonly desde: string; // ISO (data)
+}
+
 export interface Negocio {
   readonly id: string;
   readonly clienteId: string;
@@ -229,4 +244,5 @@ export interface Negocio {
   readonly atividades: readonly Atividade[];
   readonly motivoPerda?: string | undefined;
   readonly retomarEm?: string | undefined;
+  readonly bloqueio?: Bloqueio | undefined;
 }

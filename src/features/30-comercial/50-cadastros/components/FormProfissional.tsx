@@ -49,7 +49,7 @@ export function FormProfissional({ inicial, tipoInicial, autor, aoTerminar }: Pr
     <form onSubmit={enviar} className="grid gap-3 sm:grid-cols-2" noValidate>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Função
-        <select value={tipo} onChange={(e) => setTipo(TIPOS.find((t) => t === e.currentTarget.value) ?? tipo)} className="h-11 rounded-lg border border-borda bg-superficie px-3 font-normal">
+        <select value={tipo} onChange={(e) => setTipo(TIPOS.find((t) => t === e.currentTarget.value) ?? tipo)} className="h-11 clay-campo rounded-xl px-3 font-normal">
           {TIPOS.map((t) => <option key={t} value={t}>{ROTULO_PROFISSIONAL[t]}</option>)}
         </select>
       </label>

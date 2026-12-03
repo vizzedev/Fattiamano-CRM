@@ -72,7 +72,7 @@ export function DialogoClassificar({ negocio, autor, aoFechar }: Props) {
     <Dialogo titulo="Como foi a visita?" aoFechar={aoFechar}>
       <div className="flex flex-col gap-2">
         {OPCOES.map((o) => (
-          <button key={o.valor} type="button" onClick={() => { classificarVisita(negocio.id, o.valor, autor); aoFechar(); }} className="rounded-lg border border-borda p-3 text-left hover:border-primaria hover:bg-primaria-suave">
+          <button key={o.valor} type="button" onClick={() => { classificarVisita(negocio.id, o.valor, autor); aoFechar(); }} className="rounded-2xl border border-borda/70 p-3 text-left hover:border-primaria hover:bg-primaria-suave">
             <span className="block text-sm font-semibold">{o.rotulo}</span>
             <span className="block text-xs text-texto-suave">{o.explica}</span>
           </button>
@@ -87,11 +87,11 @@ export function DialogoDepoisApresentacao({ negocio, autor, aoFechar }: Props) {
   return (
     <Dialogo titulo="Depois da apresentação" aoFechar={aoFechar}>
       <div className="flex flex-col gap-2">
-        <button type="button" onClick={() => escolher('negociacao')} className="rounded-lg border border-borda p-3 text-left hover:border-primaria hover:bg-primaria-suave">
+        <button type="button" onClick={() => escolher('negociacao')} className="rounded-2xl border border-borda/70 p-3 text-left hover:border-primaria hover:bg-primaria-suave">
           <span className="block text-sm font-semibold">Seguir para a negociação</span>
           <span className="block text-xs text-texto-suave">Abre a mesa com desconto, entrada e parcelas.</span>
         </button>
-        <button type="button" onClick={() => escolher('ajustes')} className="rounded-lg border border-borda p-3 text-left hover:border-primaria hover:bg-primaria-suave">
+        <button type="button" onClick={() => escolher('ajustes')} className="rounded-2xl border border-borda/70 p-3 text-left hover:border-primaria hover:bg-primaria-suave">
           <span className="block text-sm font-semibold">Cliente pediu ajustes</span>
           <span className="block text-xs text-texto-suave">Volta para a projetista fazer uma nova versão.</span>
         </button>

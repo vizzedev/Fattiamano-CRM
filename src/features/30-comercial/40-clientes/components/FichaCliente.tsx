@@ -18,7 +18,7 @@ import { FormCliente } from './FormCliente';
 function CartaoNegocioCliente({ n }: { readonly n: Negocio }) {
   const p = propostaDoNegocio(n);
   return (
-    <Link to={`/comercial/negocios/${n.id}`} className="block rounded-xl border border-borda bg-superficie p-4 hover:border-primaria">
+    <Link to={`/comercial/negocios/${n.id}`} className="block clay rounded-3xl p-4 hover:border-primaria">
       <p className="flex items-center justify-between gap-2">
         <Etiqueta tom={n.tipo === 'planejados' ? 'primaria' : 'petroleo'}>{n.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</Etiqueta>
         <span className="text-xs text-texto-suave">{n.contrato ? `Contrato ${n.contrato.numero}` : 'contrato próprio'}</span>

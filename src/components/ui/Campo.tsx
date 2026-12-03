@@ -22,7 +22,7 @@ export function Campo({ rotulo, erro, className = '', ...resto }: Props) {
         id={id}
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? idErro : undefined}
-        className={`h-11 rounded-lg border bg-superficie px-3 text-sm text-texto placeholder:text-texto-suave/70 focus:border-petroleo focus:outline-none ${erro ? 'border-erro' : 'border-borda'} ${className}`}
+        className={`clay-campo h-11 rounded-2xl px-4 text-sm text-texto placeholder:text-texto-suave/70 focus:border-petroleo focus:outline-none ${erro ? 'border-erro' : ''} ${className}`}
         {...resto}
       />
       {erro ? (
