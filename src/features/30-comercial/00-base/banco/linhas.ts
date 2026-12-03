@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { PARAMETROS_PADRAO, type Parametros } from '../../30-negociacao/logic';
 import type { PlanoPagamento } from '../../30-negociacao/pagamento';
 import { briefingDaLinha, modeloDaLinha, pedidoDaLinha } from '../../80-fila/fila';
+import { coresDaLinha, versoesDaLinha } from '../../90-promob/versoes';
 import { RESPONSAVEIS_PADRAO } from '../exemplos';
 import {
   ETAPAS_PLANEJADOS, MOTIVOS_BLOQUEIO, PAPEIS_DE_ETAPA, STATUS_COMPROMISSO, STATUS_MANUAL, TIPOS_COMPROMISSO,
@@ -51,11 +52,14 @@ export const linhaNegocio = z.object({
   bloqueio_motivo: z.enum(MOTIVOS_BLOQUEIO).nullable(), bloqueio_previsao: z.string().nullable(), bloqueio_proxima_acao: z.string(),
   /** Colunas da fila e do briefing (migração 20261203000006); faltam enquanto ela não for aplicada. */
   pedido: z.unknown().optional(), briefing: z.unknown().optional(),
+  /** Versões apresentadas (migração 20261203000007). */
+  versoes: z.unknown().optional(),
 });
 export const linhaConfiguracao = z.object({
   empresa: z.record(z.string(), z.unknown()), parametros: z.record(z.string(), z.unknown()), prazos: z.record(z.string(), z.unknown()),
   conta_fabrica_id: z.string().nullable(), proximo_contrato: z.number(), responsaveis: z.record(z.string(), z.unknown()),
   modelo_briefing: z.unknown().optional(),
+  cores: z.unknown().optional(),
 });
 
 export type LinhaNegocio = z.infer<typeof linhaNegocio>;
@@ -161,6 +165,7 @@ export function configuracaoDaLinha(l: LinhaConfiguracao, contas: readonly Conta
     proximoContrato: l.proximo_contrato,
     responsaveis: responsaveis.success ? { ...RESPONSAVEIS_PADRAO, ...responsaveis.data } : RESPONSAVEIS_PADRAO,
     modeloBriefing: modeloDaLinha(l.modelo_briefing),
+    cores: coresDaLinha(l.cores),
   };
 }
 
@@ -211,7 +216,7 @@ export function negocioDaLinha(l: LinhaNegocio, filhos: FilhosDoNegocio, equipe:
     versaoProjeto: l.versao_projeto, ambientes: filhos.ambientes, descontoPct: l.desconto_pct, pagamento: pagamentoDaLinha(l.pagamento, padrao),
     contrato: l.contrato_numero ? { numero: l.contrato_numero, emitidoEm: l.contrato_emitido_em ?? '', emitidoPor: l.contrato_emitido_por } : undefined,
     aprovacao: aprovacaoDaLinha(l), atividades: filhos.atividades, motivoPerda: l.motivo_perda ?? undefined, retomarEm: l.retomar_em ?? undefined,
-    bloqueio: bloqueioDaLinha(l), pedido: pedidoDaLinha(l.pedido), briefing: briefingDaLinha(l.briefing),
+    bloqueio: bloqueioDaLinha(l), pedido: pedidoDaLinha(l.pedido), briefing: briefingDaLinha(l.briefing), versoes: versoesDaLinha(l.versoes),
   };
 }
 

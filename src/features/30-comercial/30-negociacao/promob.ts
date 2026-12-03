@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import type { Ambiente } from '../00-base/schemas';
-import { CORES_DE_PARTIDA } from '../90-promob/cores';
+import { CORES_DE_PARTIDA, type CorDePlanejados } from '../90-promob/cores';
 import { decodificar, lerTxtDoPromob } from '../90-promob/leitura';
 import { sugerirTextos } from '../90-promob/sugestoes';
 
@@ -50,24 +50,24 @@ export interface ArquivoAmbiente {
 }
 
 /** Textos da subpasta "descrição"; sem eles, a sugestão tirada das peças. */
-function textosDoAmbiente(arq: ArquivoAmbiente): Pick<Ambiente, 'cor' | 'puxador' | 'ferragem' | 'observacao'> {
+function textosDoAmbiente(arq: ArquivoAmbiente, catalogo: readonly CorDePlanejados[]): Pick<Ambiente, 'cor' | 'puxador' | 'ferragem' | 'observacao'> {
   const d = arq.descricao.split(/\r?\n/).map((s) => s.trim());
   const escritos = { cor: d[0] ?? '', puxador: d[1] ?? '', ferragem: d[2] ?? '', observacao: d.slice(3).join(' ').trim() };
   if (Object.values(escritos).some((t) => t !== '')) return escritos;
-  const s = sugerirTextos(lerTxtDoPromob(arq.dados, arq.nomeArquivo).pecas, CORES_DE_PARTIDA);
+  const s = sugerirTextos(lerTxtDoPromob(arq.dados, arq.nomeArquivo).pecas, catalogo);
   return { cor: s.cor, puxador: s.puxador, ferragem: s.ferragem, observacao: s.observacao };
 }
 
-export function montarAmbiente(arq: ArquivoAmbiente, indice: number): Ambiente {
+export function montarAmbiente(arq: ArquivoAmbiente, indice: number, catalogo: readonly CorDePlanejados[] = CORES_DE_PARTIDA): Ambiente {
   const nome = arq.nomeArquivo.replace(/\.txt$/i, '');
   const ordem = Number(/^(\d+)/.exec(nome)?.[1] ?? indice + 1);
-  return { id: `amb-${indice + 1}`, ordem, nome, custoFabrica: custoDoArquivoDados(arq.dados), ...textosDoAmbiente(arq), ativo: true };
+  return { id: `amb-${indice + 1}`, ordem, nome, custoFabrica: custoDoArquivoDados(arq.dados), ...textosDoAmbiente(arq, catalogo), ativo: true };
 }
 
-export function montarAmbientes(arquivos: readonly ArquivoAmbiente[]): Ambiente[] {
+export function montarAmbientes(arquivos: readonly ArquivoAmbiente[], catalogo: readonly CorDePlanejados[] = CORES_DE_PARTIDA): Ambiente[] {
   if (arquivos.length === 0) throw new RangeError('Nenhum arquivo .txt na subpasta "dados".');
   if (arquivos.length > MAX_AMBIENTES) throw new RangeError(`Mais de ${MAX_AMBIENTES} ambientes na pasta.`);
-  return arquivos.map(montarAmbiente).sort((a, b) => a.ordem - b.ordem);
+  return arquivos.map((a, i) => montarAmbiente(a, i, catalogo)).sort((a, b) => a.ordem - b.ordem);
 }
 
 const lerDescricao = async (f: File | undefined): Promise<string> => (f ? textoDoArquivo(f) : '');
@@ -78,7 +78,7 @@ export async function textoDoArquivo(f: File): Promise<string> {
 }
 
 /** Separa os arquivos escolhidos (input com pasta) nas subpastas dados, descrição e detalhes. */
-export async function lerPastaPromob(arquivos: readonly File[]): Promise<{ detalhes: Detalhes | null; ambientes: Ambiente[] }> {
+export async function lerPastaPromob(arquivos: readonly File[], catalogo: readonly CorDePlanejados[]): Promise<{ detalhes: Detalhes | null; ambientes: Ambiente[] }> {
   const dados: File[] = [];
   const descricoes = new Map<string, File>();
   let detalhes: Detalhes | null = null;
@@ -96,5 +96,5 @@ export async function lerPastaPromob(arquivos: readonly File[]): Promise<{ detal
       descricao: await lerDescricao(descricoes.get(f.name.toLowerCase())),
     })),
   );
-  return { detalhes, ambientes: montarAmbientes(lidos) };
+  return { detalhes, ambientes: montarAmbientes(lidos, catalogo) };
 }

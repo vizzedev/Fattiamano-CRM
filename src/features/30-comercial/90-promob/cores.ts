@@ -55,3 +55,15 @@ export function problemasDoCatalogo(catalogo: readonly CorDePlanejados[]): strin
   }
   return problemas;
 }
+
+const semAcento = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Cores do catálogo citadas no texto de cor do ambiente, na ordem em que aparecem (para as amostras do orçamento). */
+export function amostrasNoTexto(texto: string, catalogo: readonly CorDePlanejados[]): CorDePlanejados[] {
+  const alvo = ` ${semAcento(texto).replace(/[^a-z0-9]+/g, ' ')} `;
+  return catalogo
+    .map((c) => ({ c, em: alvo.indexOf(` ${semAcento(c.nome).replace(/[^a-z0-9]+/g, ' ').trim()} `) }))
+    .filter((x) => x.em >= 0 && x.c.nome.trim() !== '')
+    .sort((a, b) => a.em - b.em)
+    .map((x) => x.c);
+}

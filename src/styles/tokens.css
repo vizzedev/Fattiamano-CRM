@@ -203,6 +203,12 @@ body {
     box-shadow: none !important;
     padding: 0 !important;
   }
+  /* Cabeçalho escuro, faixas e amostras de cor saem no PDF mesmo sem "gráficos de fundo". */
+  .area-impressao,
+  .area-impressao * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .quebra-pagina {
     break-before: page;
   }

@@ -39,8 +39,25 @@ describe('plano de gravação', () => {
     const d: Negocio = { ...n0, etapa: 'contrato', contrato: { numero: '00024/2026', emitidoEm: '', emitidoPor: 'T' } };
     expect(resumo(plano(d))).toEqual(['funcao:emitir_contrato']);
   });
+});
+
+describe('plano de gravação: PROMOB e versões', () => {
   it('nova versão do PROMOB chama importar_ambientes', () => {
     expect(resumo(plano({ ...n0, versaoProjeto: n0.versaoProjeto + 1 }))).toEqual(['funcao:importar_ambientes']);
+  });
+  it('reimportar na mesma versão (custo ou ambiente novo) também chama importar_ambientes', () => {
+    const amb = { id: 'z1', ordem: 9, nome: 'Varanda', custoFabrica: 10, cor: '', puxador: '', ferragem: '', observacao: '', ativo: true };
+    expect(resumo(plano({ ...n0, ambientes: [...n0.ambientes, amb] }))).toEqual(['funcao:importar_ambientes']);
+  });
+  it('revisar o texto do ambiente grava o ambiente direto', () => {
+    const [a0, ...resto] = n0.ambientes;
+    if (!a0) throw new Error('sem ambiente');
+    const ops = plano({ ...n0, ambientes: [{ ...a0, cor: 'MDP Freijó.' }, ...resto] });
+    expect(ops).toEqual([{ tipo: 'alterar', tabela: 'ambientes', id: a0.id, campos: { ativo: a0.ativo, nome: a0.nome, cor: 'MDP Freijó.', puxador: a0.puxador, ferragem: a0.ferragem, observacao: a0.observacao } }]);
+  });
+  it('apresentar a versão chama apresentar_versao com o valor', () => {
+    const v = { versao: n0.versaoProjeto, situacao: 'apresentada' as const, em: '', por: 'T', total: 1234.5, descontoPct: 0, ambientes: [] };
+    expect(plano({ ...n0, versoes: [v], atividades: [ativ('Orçamento apresentado.')] })).toEqual([{ tipo: 'funcao', nome: 'apresentar_versao', args: { p_negocio: n0.id, p_total: 1234.5 } }]);
   });
   it('agendamento grava o compromisso; o histórico dele o banco escreve', () => {
     const comp = { id: 'c1', tipo: 'visita' as const, status: 'agendado' as const, inicio: '2026-12-10T15:00', duracaoMin: 60, local: 'Loja', responsavel: 'Cristina', observacao: '' };
