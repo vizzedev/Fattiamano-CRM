@@ -209,3 +209,44 @@ body {
     transform: translateY(0);
   }
 }
+
+/* Logo animado da tela de login: o "F/" aparece, a barra desliza para a direita
+ * revelando o restante do nome e some ao chegar ao fim (FTT-00-10-40-400A). */
+@property --logo-t {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.logo-animado {
+  animation: logo-revelar 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+}
+
+.logo-animado-barra {
+  animation: logo-barra-sair 0.35s ease-out 1.95s both;
+}
+
+@keyframes logo-revelar {
+  from {
+    --logo-t: 0%;
+  }
+  to {
+    --logo-t: 94%;
+  }
+}
+
+@keyframes logo-barra-sair {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-animado {
+    animation: none;
+    --logo-t: 94%;
+  }
+  .logo-animado-barra {
+    display: none;
+  }
+}

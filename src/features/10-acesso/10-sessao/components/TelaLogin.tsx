@@ -5,7 +5,7 @@
  */
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Botao, Campo } from '@/components/ui';
+import { Botao, Campo, LogoAnimado } from '@/components/ui';
 import { supabaseSemConfig } from '@/lib/supabase';
 import { entrar } from '../api';
 import { loginSchema } from '../schemas';
@@ -39,7 +39,7 @@ export function TelaLogin() {
   return (
     <main className="grid altura-tela lg:grid-cols-[1.1fr_1fr]">
       <section className="relative hidden flex-col justify-between bg-chumbo p-12 text-white lg:flex">
-        <img src="/marca/logo-branco.png" alt="Fattiamano" className="w-56" />
+        <LogoAnimado variante="branco" className="w-56" />
         <div className="max-w-md">
           <p className="text-3xl font-light leading-snug">Do primeiro contato à última assistência, cada cliente em um só lugar.</p>
           <p className="mt-4 text-sm text-white/60">Comercial · Projeto · Pós-venda · Financeiro</p>
@@ -49,7 +49,7 @@ export function TelaLogin() {
 
       <section className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm">
-          <img src="/marca/logo-terracota.png" alt="Fattiamano" className="mb-10 w-44 lg:hidden" />
+          <LogoAnimado variante="terracota" className="mb-10 w-44 lg:hidden" />
           <h1 className="text-2xl font-semibold">Entrar</h1>
           <p className="mt-1 text-sm text-texto-suave">Use o e-mail e a senha cadastrados pela diretoria.</p>
 
