@@ -12,7 +12,7 @@ export interface ValorCaptacao {
 }
 
 const TIPOS: readonly TipoCaptacao[] = ['vendedora', 'arquiteto', 'indicador'];
-const SELECT = 'h-11 w-full rounded-lg border border-borda bg-superficie px-3 text-sm';
+const SELECT = 'h-11 w-full clay-campo rounded-xl px-3 text-sm';
 
 interface Props {
   readonly valor: ValorCaptacao;

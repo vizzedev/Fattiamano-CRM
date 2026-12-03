@@ -49,7 +49,7 @@ export function MenuCartao({ negocio, nomeCliente, autor }: Props) {
         <MoreHorizontal size={16} aria-hidden />
       </button>
       {aberto ? (
-        <div role="menu" className="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-borda bg-superficie p-1 shadow-lg">
+        <div role="menu" className="absolute right-0 z-20 mt-1 w-56 clay rounded-2xl p-1.5">
           <Link className={ITEM} to={`/comercial/negocios/${negocio.id}`}>Abrir negócio e histórico</Link>
           <ItensCompromisso negocio={negocio} nomeCliente={nomeCliente} aoRemarcar={() => { setRemarcando(true); fechar(); }} />
           {negocio.etapa === 'negociacao' ? <button type="button" className={ITEM} onClick={() => { irPara(negocio.id, 'ajustes', autor); fechar(); }}>Cliente pediu ajustes</button> : null}

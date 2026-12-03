@@ -20,6 +20,14 @@ import { TabelaFunil } from './TabelaFunil';
 
 const CHAVE_VISAO = 'ftt-visao-funil';
 
+type Pastel = 'lilas' | 'ceu' | 'pessego' | 'menta' | 'coral' | 'areia';
+
+/** Cor de cada coluna, no estilo clay: fundo pastel claro e cabeçalho em pílula do mesmo tom. */
+const PASTEL_ETAPA: Readonly<Record<Etapa, Pastel>> = {
+  lead: 'lilas', visita: 'ceu', briefing: 'pessego', projeto: 'menta', apresentacao: 'lilas',
+  ajustes: 'pessego', negociacao: 'coral', contrato: 'menta', nutricao: 'areia',
+};
+
 function lerVisao(): Visao {
   try { return localStorage.getItem(CHAVE_VISAO) === 'tabela' ? 'tabela' : 'kanban'; } catch { return 'kanban'; }
 }
@@ -59,7 +67,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       <ParaHoje negocios={visiveis} clientes={clientes} responsaveis={config.responsaveis} />
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
       {visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} /> : (
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8">
+        <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
           {etapasDoFunil(funil).map((etapa, i) => (
             <Coluna key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={visiveis.filter((n) => n.etapa === etapa)} clientes={clientes} soltar={mover} autor={perfil.nome} />
           ))}
@@ -81,18 +89,20 @@ interface PropsColuna {
 
 function Coluna({ numero, etapa, papel, negocios, clientes, soltar, autor }: PropsColuna) {
   const automacao = AUTOMACAO_ETAPA[etapa];
+  const pastel = PASTEL_ETAPA[etapa];
   return (
     <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), etapa)}
-      className={`flex w-64 shrink-0 flex-col gap-2 rounded-xl p-2 ${etapa === 'nutricao' ? 'bg-borda/20 opacity-90' : 'bg-borda/35'}`}
+      style={{ backgroundColor: `var(--clay-${pastel})` }}
+      className="flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
     >
-      <h2 className="flex items-center justify-between gap-2 px-1 pt-1 text-xs font-semibold">
-        <span className="flex items-center gap-1.5"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-superficie text-[10px] text-texto-suave">{numero}</span>{ROTULO_ETAPA[etapa]}</span>
-        <span className="rounded-full bg-superficie px-2 text-texto-suave">{negocios.length}</span>
+      <h2 style={{ backgroundColor: `var(--clay-${pastel}-forte)` }} className="flex items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3 text-sm font-semibold shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]">
+        <span className="flex items-center gap-1.5"><span className="text-[11px] opacity-60">{numero}</span>{ROTULO_ETAPA[etapa]}</span>
+        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/55 px-1.5 text-xs">{negocios.length}</span>
       </h2>
-      <p className="-mt-1 px-1 text-[11px] text-texto-suave">SLA: <strong className="text-texto">{SLA_ETAPA[etapa]}</strong> · {ROTULO_PAPEL_ETAPA[papel]}</p>
-      {automacao ? <p className="mx-1 flex items-start gap-1 rounded-md bg-primaria-suave px-2 py-1 text-[11px] text-primaria-escura"><Zap size={11} aria-hidden className="mt-0.5 shrink-0" />{automacao}</p> : null}
+      <p className="px-2 text-[11px] text-texto-suave">SLA: <strong className="text-texto">{SLA_ETAPA[etapa]}</strong> · {ROTULO_PAPEL_ETAPA[papel]}</p>
+      {automacao ? <p className="mx-1 flex items-start gap-1 rounded-2xl bg-white/60 px-2.5 py-1.5 text-[11px] text-primaria-escura"><Zap size={11} aria-hidden className="mt-0.5 shrink-0" />{automacao}</p> : null}
       {negocios.length === 0 ? <p className="px-1 py-4 text-center text-xs text-texto-suave">Arraste um negócio para cá.</p> : null}
       {negocios.map((n) => <CartaoNegocio key={n.id} negocio={n} cliente={clientes.find((c) => c.id === n.clienteId)} autor={autor} />)}
     </div>

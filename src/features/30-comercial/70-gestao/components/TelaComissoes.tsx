@@ -45,7 +45,7 @@ export function TelaComissoes() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Comissões e RT</h1>
         <label className="flex items-center gap-2 text-sm text-texto-suave">Mês
-          <input type="month" value={mes} onChange={(e) => setMes(e.currentTarget.value)} className="h-10 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto" />
+          <input type="month" value={mes} onChange={(e) => setMes(e.currentTarget.value)} className="h-10 clay-campo rounded-xl px-2 text-sm text-texto" />
         </label>
       </header>
       <Painel titulo="Vendedoras">

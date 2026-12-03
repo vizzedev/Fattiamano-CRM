@@ -36,7 +36,7 @@ function Acoes({ negocio, liberado }: { readonly negocio: Negocio; readonly libe
     <div className="flex flex-wrap items-center gap-2">
       <Link to={`/comercial/negocios/${negocio.id}/orcamento`} className={`${classe} border border-borda bg-superficie hover:bg-fundo`}><FileText size={16} aria-hidden /> Orçamento em PDF</Link>
       {liberado ? (
-        <Link to={`/comercial/negocios/${negocio.id}/contrato`} className={`${classe} bg-primaria text-white hover:bg-primaria-escura`}><FileSignature size={16} aria-hidden /> {negocio.contrato ? `Contrato ${negocio.contrato.numero}` : 'Ir para o contrato'}</Link>
+        <Link to={`/comercial/negocios/${negocio.id}/contrato`} className={`${classe} clay-primario text-white hover:brightness-105`}><FileSignature size={16} aria-hidden /> {negocio.contrato ? `Contrato ${negocio.contrato.numero}` : 'Ir para o contrato'}</Link>
       ) : <span className="text-xs text-texto-suave">O contrato libera depois que o desconto for aprovado.</span>}
     </div>
   );

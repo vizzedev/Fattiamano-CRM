@@ -12,14 +12,14 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-00-10-200A | Núcleo › Configuração › Leitura da configuração pública | src/lib/config.ts | nao-verificado |
 | FTT-00-00-10-300A | Núcleo › Configuração › Cliente Supabase | src/lib/supabase.ts | nao-verificado |
 | FTT-00-10-00-000A | Núcleo › Design system › Interface pública | src/components/ui/index.ts | nao-verificado |
-| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano) | src/styles/tokens.css | nao-verificado |
-| FTT-00-10-10-400A | Núcleo › Design system › Botão | src/components/ui/Botao.tsx | nao-verificado |
+| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano e utilitários clay) | src/styles/tokens.css | nao-verificado |
+| FTT-00-10-10-400A | Núcleo › Design system › Botão (pílula em clay) | src/components/ui/Botao.tsx | nao-verificado |
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
 | FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
 | FTT-00-20-20-400A | Núcleo › Layout › Página inicial | src/features/00-nucleo/10-layout/components/PaginaInicio.tsx | nao-verificado |
-| FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (filhas abrem ao passar o mouse ou ao tocar) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
+| FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (sanfona: filhas surgem empurrando as outras áreas) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |
 | FTT-10-00-00-000A | Identidade e acesso › Interface pública | src/features/10-acesso/index.ts | nao-verificado |
@@ -41,7 +41,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
 | FTT-30-00-10-300A | Comercial › Base › Estado do protótipo (em memória) | src/features/30-comercial/00-base/store.ts | nao-verificado |
 | FTT-30-10-10-400A | Comercial › Funil › Cartão do negócio | src/features/30-comercial/10-funil/components/CartaoNegocio.tsx | nao-verificado |
-| FTT-30-10-20-400A | Comercial › Funil › Barra do pipeline (carteira, bloqueios, Kanban ou Tabela, funil, pessoas) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
+| FTT-30-10-20-400A | Comercial › Funil › Barra do funil (carteira, bloqueios, Kanban ou Tabela, funil, pessoas) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
 | FTT-30-10-00-400A | Comercial › Funil › Quadro do funil | src/features/30-comercial/10-funil/components/TelaFunil.tsx | nao-verificado |
 | FTT-30-20-10-400A | Comercial › Negócio › Barra de etapas | src/features/30-comercial/20-negocio/components/BarraEtapas.tsx | nao-verificado |
 | FTT-30-20-20-400A | Comercial › Negócio › Histórico e registro de contato | src/features/30-comercial/20-negocio/components/Historico.tsx | nao-verificado |

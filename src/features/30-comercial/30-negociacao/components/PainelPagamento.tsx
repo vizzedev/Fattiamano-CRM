@@ -12,7 +12,7 @@ import { faixaDoVolume, MAX_PARCELAS_CARTAO, ROTULO_FAIXA_CARTAO, TABELA_CARTAO 
 import { MAX_PARCELAS, type Parametros, type Proposta } from '../logic';
 import { MAX_VEZES_ENTRADA } from '../pagamento';
 
-const SELECT = 'h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm';
+const SELECT = 'h-10 w-full clay-campo rounded-xl px-2 text-sm';
 const VEZES = ['À vista na assinatura', 'Assinatura + 30 dias', 'Assinatura + 30 + 60 dias', 'Assinatura + 30, 60 e 90 dias'];
 
 function Rotulo({ texto, children }: { readonly texto: string; readonly children: ReactNode }) {

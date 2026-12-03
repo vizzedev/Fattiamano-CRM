@@ -42,7 +42,7 @@ function Feito({ negocio, tipo, nomeCliente, aoFechar }: Omit<Props, 'autor'>) {
     <div className="flex flex-col gap-3 text-sm">
       <p>{ROTULO_COMPROMISSO[tipo]} agendado. O card já está na etapa certa.</p>
       <div className="flex flex-wrap justify-end gap-2">
-        {link ? <a href={link} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-borda px-4 font-medium hover:bg-primaria-suave"><CalendarPlus size={16} aria-hidden /> Adicionar ao Google Agenda</a> : null}
+        {link ? <a href={link} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-2xl border border-borda/70 px-4 font-medium hover:bg-primaria-suave"><CalendarPlus size={16} aria-hidden /> Adicionar ao Google Agenda</a> : null}
         <Botao onClick={aoFechar}>Pronto</Botao>
       </div>
     </div>
@@ -93,7 +93,7 @@ function Seletor({ rotulo, nome, opcoes, inicial }: { readonly rotulo: string; r
   return (
     <label className="flex flex-col gap-1.5 text-sm font-medium">
       {rotulo}
-      <select name={nome} defaultValue={inicial} className="h-11 rounded-lg border border-borda bg-superficie px-3 text-sm font-normal">
+      <select name={nome} defaultValue={inicial} className="h-11 clay-campo rounded-xl px-3 text-sm font-normal">
         {lista.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
     </label>

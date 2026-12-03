@@ -23,7 +23,7 @@ function Grupo({ grupo }: { readonly grupo: GrupoRegra }) {
     <Painel titulo={`${grupo} (${regras.length})`}>
       <ul className="flex flex-col gap-2">
         {regras.map((r) => (
-          <li key={r.quando} className="rounded-lg border border-borda p-3 text-sm">
+          <li key={r.quando} className="rounded-2xl border border-borda/70 p-3 text-sm">
             <p className="flex items-start gap-2 font-semibold"><Zap size={14} className="mt-0.5 shrink-0 text-primaria" aria-hidden />Quando: {r.quando}</p>
             <p className="ml-6">Então: {r.entao}</p>
             {r.garantidoNoBanco ? <p className="mt-1 ml-6 flex items-center gap-1 text-xs text-petroleo"><Database size={12} aria-hidden /> O banco também garante</p> : null}

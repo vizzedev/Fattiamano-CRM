@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-30-10-20-400A
- * Título: Comercial › Funil › Barra do pipeline (carteira, bloqueios, Kanban ou Tabela, funil, pessoas)
+ * Título: Comercial › Funil › Barra do funil (carteira, bloqueios, Kanban ou Tabela, funil, pessoas)
  * BREX:   FTT-00-00-00-022A
  */
 import { Link } from 'react-router-dom';
@@ -20,13 +20,13 @@ interface Props {
   readonly bloqueados: number;
 }
 
-const SELECT = 'h-10 rounded-lg border border-borda bg-superficie px-3 text-sm font-medium text-texto';
+const SELECT = 'clay h-10 rounded-full px-4 text-sm font-medium text-texto';
 
 export function BarraFunil({ visao, setVisao, funil, setFunil, carteira, bloqueados }: Props) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-3">
       <p className="mr-auto leading-tight"><span className="block text-[11px] tracking-wide text-texto-suave uppercase">Em carteira</span><strong className="tabular-nums">{brl(carteira)}</strong></p>
-      {bloqueados > 0 ? <span className="flex h-10 items-center gap-1.5 rounded-lg border border-alerta/40 bg-alerta/10 px-3 text-sm font-semibold text-alerta" title="Cards bloqueados"><Lock size={14} aria-hidden /> {bloqueados} bloqueado{bloqueados > 1 ? 's' : ''}</span> : null}
+      {bloqueados > 0 ? <span className="flex h-10 items-center gap-1.5 rounded-full bg-alerta/15 px-3 text-sm font-semibold text-alerta" title="Cards bloqueados"><Lock size={14} aria-hidden /> {bloqueados} bloqueado{bloqueados > 1 ? 's' : ''}</span> : null}
       <select aria-label="Visão" value={visao} onChange={(e) => setVisao(e.currentTarget.value === 'tabela' ? 'tabela' : 'kanban')} className={SELECT}>
         <option value="kanban">Kanban</option>
         <option value="tabela">Tabela</option>
@@ -46,16 +46,16 @@ interface PropsPessoas {
   readonly travado: boolean;
 }
 
-const CHIP = 'rounded-full border px-3 py-1 text-sm';
+const CHIP = 'rounded-full px-3.5 py-1 text-sm transition-all duration-200';
 
 export function FiltroPessoas({ pessoa, setPessoa, pessoas, travado }: PropsPessoas) {
   const lista = travado ? [pessoa] : ['', ...pessoas];
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-borda bg-superficie px-3 py-2">
+    <div className="flex flex-wrap items-center gap-2 px-1">
       <span className="text-sm text-texto-suave">Pessoas no funil:</span>
       {lista.map((p) => (
         <button key={p || 'todos'} type="button" disabled={travado} aria-pressed={pessoa === p} onClick={() => setPessoa(p)}
-          className={`${CHIP} ${pessoa === p ? 'border-primaria bg-primaria-suave font-medium text-primaria-escura' : 'border-borda text-texto-suave hover:text-texto'}`}>
+          className={`${CHIP} ${pessoa === p ? 'bg-[var(--clay-menta-forte)] font-medium text-texto shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-4px_rgb(56_61_75/0.3)]' : 'bg-[var(--clay-menta)] text-texto-suave hover:text-texto'}`}>
           {p || 'Todos'}
         </button>
       ))}

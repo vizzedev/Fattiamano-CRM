@@ -17,7 +17,7 @@ const SO_EXEMPLO = lerConfig().ambiente === 'prototipo';
 
 function AvisoDados() {
   const s = useSincronia();
-  if (s.carregando) return <p role="status" className="rounded-lg border border-borda bg-superficie px-3 py-2 text-sm text-texto-suave">Carregando os dados do comercial…</p>;
+  if (s.carregando) return <p role="status" className="clay-campo rounded-xl px-3 py-2 text-sm text-texto-suave">Carregando os dados do comercial…</p>;
   if (s.erro) {
     return (
       <p role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-erro/40 bg-erro/10 px-3 py-2 text-sm text-erro">
@@ -45,9 +45,9 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
     <div className="flex flex-col gap-4">
       <AvisoDados />
       {abas.length > 1 ? (
-        <nav aria-label="Abas da seção" className="flex gap-1 overflow-x-auto rounded-xl bg-borda/35 p-1">
+        <nav aria-label="Abas da seção" className="clay-afundado flex max-w-full gap-1 self-start overflow-x-auto rounded-full p-1.5">
           {abas.map((a) => (
-            <NavLink key={a.rota} to={a.rota} end className={({ isActive }) => `rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${isActive ? 'bg-primaria text-white' : 'text-texto-suave hover:text-texto'}`}>
+            <NavLink key={a.rota} to={a.rota} end className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all duration-200 ${isActive ? 'clay-primario text-white' : 'text-texto-suave hover:bg-white/80 hover:text-texto'}`}>
               {a.rotulo}{a.rota === '/comercial/aprovacoes' && pendentes > 0 ? ` (${pendentes})` : ''}
             </NavLink>
           ))}

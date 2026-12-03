@@ -19,7 +19,7 @@ export function Dialogo({ titulo, aoFechar, children }: { readonly titulo: strin
       aria-label={titulo}
       onClose={aoFechar}
       onClick={(e) => { if (e.target === ref.current) aoFechar(); }}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-borda bg-superficie p-0 text-texto shadow-xl backdrop:bg-chumbo/40"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] clay rounded-3xl p-0 text-texto shadow-xl backdrop:bg-chumbo/40"
     >
       <div className="flex flex-col gap-4 p-5">
         <header className="flex items-start justify-between gap-3">

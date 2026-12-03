@@ -1,11 +1,11 @@
 /**
  * DMC:    FTT-00-20-30-400A
- * Título: Núcleo › Layout › Menu lateral em mães e filhas (filhas abrem ao passar o mouse ou ao tocar)
+ * Título: Núcleo › Layout › Menu lateral em mães e filhas (sanfona: filhas surgem empurrando as outras áreas)
  * BREX:   FTT-00-00-00-022A
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { pertence, type MaeMenu, type SecaoMenu } from '../menu';
 
 interface PropsMae {
@@ -16,7 +16,9 @@ interface PropsMae {
   readonly abrir: (id: string | null) => void;
 }
 
-const ESTILO_ITEM = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left whitespace-nowrap transition-colors';
+const ESPERA_ABRIR_MS = 110;
+const ESPERA_FECHAR_MS = 220;
+const ESTILO_ITEM = 'flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left whitespace-nowrap transition-all duration-200';
 
 function Rotulo({ m, ativa, recolhido }: { readonly m: MaeMenu; readonly ativa: boolean; readonly recolhido: boolean }) {
   if (recolhido) return <span className="sr-only">{m.rotulo}</span>;
@@ -28,24 +30,46 @@ function Rotulo({ m, ativa, recolhido }: { readonly m: MaeMenu; readonly ativa: 
   );
 }
 
-function Filha({ f, caminho, fechar }: { readonly f: SecaoMenu; readonly caminho: string; readonly fechar: () => void }) {
+function Filha({ f, caminho, ordem, aberta, recolhido }: { readonly f: SecaoMenu; readonly caminho: string; readonly ordem: number; readonly aberta: boolean; readonly recolhido: boolean }) {
   const ativa = pertence(f, caminho);
   const Icone = f.icone;
   return (
-    <NavLink to={f.rota} onClick={fechar} aria-current={ativa ? 'page' : undefined} className={`flex items-start gap-2.5 rounded-lg px-2.5 py-2 ${ativa ? 'bg-primaria/10 text-primaria' : 'hover:bg-borda/50'}`}>
+    <NavLink
+      to={f.rota}
+      tabIndex={aberta ? 0 : -1}
+      title={recolhido ? f.rotulo : undefined}
+      aria-current={ativa ? 'page' : undefined}
+      style={{ transitionDelay: aberta ? `${60 + ordem * 35}ms` : '0ms' }}
+      className={`flex items-start gap-2.5 rounded-2xl px-3 py-2 transition-all duration-300 ease-out ${aberta ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'} ${ativa ? 'clay-afundado text-primaria' : 'hover:bg-white/70'}`}
+    >
       <Icone size={16} aria-hidden className="mt-0.5 shrink-0" />
-      <span className="flex min-w-0 flex-col">
-        <span className="text-sm font-medium">{f.rotulo}</span>
-        <span className="text-[11px] text-texto-suave">{f.subtitulo}</span>
-      </span>
+      {recolhido ? <span className="sr-only">{f.rotulo}</span> : (
+        <span className="flex min-w-0 flex-col">
+          <span className="text-sm font-medium">{f.rotulo}</span>
+          <span className="truncate text-[11px] text-texto-suave">{f.subtitulo}</span>
+        </span>
+      )}
     </NavLink>
+  );
+}
+
+/** As filhas, numa gaveta que cresce de altura (empurra as mães de baixo) enquanto cada filha surge. */
+function Gaveta({ m, caminho, aberta, recolhido }: Omit<PropsMae, 'abrir'>) {
+  return (
+    <div id={`filhas-${m.id}`} className={`grid transition-[grid-template-rows] duration-300 ease-out ${aberta ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+      <div className="overflow-hidden">
+        <div className={`mt-1.5 mb-1 flex flex-col gap-0.5 ${recolhido ? '' : 'ml-4 border-l-2 border-primaria/20 pl-2'}`}>
+          {m.filhas.map((f, i) => <Filha key={f.rota} f={f} caminho={caminho} ordem={i} aberta={aberta} recolhido={recolhido} />)}
+        </div>
+      </div>
+    </div>
   );
 }
 
 function Mae({ m, caminho, recolhido, aberta, abrir }: PropsMae) {
   const ativa = m.filhas.some((f) => pertence(f, caminho));
   const Icone = m.icone;
-  const cor = ativa ? 'bg-primaria text-white shadow-sm' : 'text-texto hover:bg-borda/50';
+  const cor = ativa ? 'clay-primario text-white' : 'text-texto hover:clay';
   const unica = m.filhas.length === 1 ? m.filhas[0] : undefined;
   if (unica) {
     return (
@@ -55,29 +79,29 @@ function Mae({ m, caminho, recolhido, aberta, abrir }: PropsMae) {
     );
   }
   return (
-    <div className="relative" onMouseEnter={() => abrir(m.id)} onMouseLeave={() => abrir(null)} onKeyDown={(e) => { if (e.key === 'Escape') abrir(null); }}>
-      <button type="button" aria-expanded={aberta} aria-haspopup="true" title={recolhido ? m.rotulo : undefined} onClick={() => abrir(aberta ? null : m.id)} className={`${ESTILO_ITEM} ${cor}`}>
+    <div onMouseEnter={() => abrir(m.id)} onMouseLeave={() => abrir(null)} onKeyDown={(e) => { if (e.key === 'Escape') abrir(null); }}>
+      <button type="button" aria-expanded={aberta} aria-controls={`filhas-${m.id}`} title={recolhido ? m.rotulo : undefined} onClick={() => abrir(aberta ? null : m.id)} className={`${ESTILO_ITEM} ${cor}`}>
         <Icone size={20} aria-hidden className="shrink-0" /><Rotulo m={m} ativa={ativa} recolhido={recolhido} />
-        {recolhido ? null : <ChevronRight size={14} aria-hidden className="hidden shrink-0 opacity-60 md:block" />}
+        {recolhido ? null : <ChevronDown size={14} aria-hidden className={`shrink-0 opacity-60 transition-transform duration-300 ${aberta ? 'rotate-180' : ''}`} />}
       </button>
-      {aberta ? (
-        <div className="absolute top-full left-0 z-30 pt-1 md:top-0 md:left-full md:pt-0 md:pl-2">
-          <div role="menu" aria-label={m.rotulo} className="flex w-64 flex-col gap-0.5 rounded-xl border border-borda bg-superficie p-2 shadow-lg">
-            <p className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold tracking-wider text-texto-suave uppercase">{m.rotulo}</p>
-            {m.filhas.map((f) => <Filha key={f.rota} f={f} caminho={caminho} fechar={() => abrir(null)} />)}
-          </div>
-        </div>
-      ) : null}
+      <Gaveta m={m} caminho={caminho} aberta={aberta} recolhido={recolhido} />
     </div>
   );
 }
 
 export function MenuMaes({ maes, caminho, recolhido }: { readonly maes: readonly MaeMenu[]; readonly caminho: string; readonly recolhido: boolean }) {
   const [aberta, setAberta] = useState<string | null>(null);
+  const espera = useRef<number | undefined>(undefined);
+  // Pequena espera ao abrir e ao fechar: passar o mouse de raspão por uma mãe não sacode o menu.
+  const abrir = (id: string | null) => {
+    window.clearTimeout(espera.current);
+    espera.current = window.setTimeout(() => setAberta(id), id ? ESPERA_ABRIR_MS : ESPERA_FECHAR_MS);
+  };
+  useEffect(() => () => window.clearTimeout(espera.current), []);
   return (
-    <nav aria-label="Menu principal" className="flex flex-wrap gap-1 px-3 pb-3 md:flex-col md:flex-nowrap">
-      {!recolhido ? <p className="hidden px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-texto-suave uppercase md:block">Áreas</p> : null}
-      {maes.map((m) => <Mae key={m.id} m={m} caminho={caminho} recolhido={recolhido} aberta={aberta === m.id} abrir={setAberta} />)}
+    <nav aria-label="Menu principal" className="flex flex-col gap-1.5 px-3 pb-4">
+      {!recolhido ? <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-texto-suave uppercase">Áreas</p> : null}
+      {maes.map((m) => <Mae key={m.id} m={m} caminho={caminho} recolhido={recolhido} aberta={aberta === m.id} abrir={abrir} />)}
     </nav>
   );
 }

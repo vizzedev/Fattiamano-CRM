@@ -29,7 +29,7 @@ export function DialogoBloqueio({ negocio, autor, aoFechar }: { readonly negocio
       <form onSubmit={salvar} className="flex flex-col gap-3">
         <p className="text-sm text-texto-suave">O card fica marcado como bloqueado e não conta como parado até a previsão.</p>
         <label className="flex flex-col gap-1 text-sm">Motivo
-          <select name="motivo" required className="h-10 rounded-lg border border-borda bg-superficie px-2 text-sm">
+          <select name="motivo" required className="h-10 clay-campo rounded-xl px-2 text-sm">
             {MOTIVOS_BLOQUEIO.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>

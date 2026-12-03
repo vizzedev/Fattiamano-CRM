@@ -30,7 +30,7 @@ function BotaoImportar({ negocio, autor }: { readonly negocio: Negocio; readonly
   }
   return (
     <div className="flex flex-col items-end gap-1">
-      <label className="flex h-8 cursor-pointer whitespace-nowrap items-center gap-1.5 rounded-lg border border-borda px-3 text-sm font-medium hover:bg-fundo">
+      <label className="flex h-8 cursor-pointer whitespace-nowrap items-center gap-1.5 rounded-2xl border border-borda/70 px-3 text-sm font-medium hover:bg-fundo">
         <FolderUp size={15} aria-hidden /> Importar PROMOB
         <input type="file" multiple className="sr-only" {...PASTA} onChange={(e) => void escolher(e)} />
       </label>

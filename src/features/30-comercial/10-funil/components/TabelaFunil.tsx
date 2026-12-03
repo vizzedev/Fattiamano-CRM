@@ -54,7 +54,7 @@ function Linha({ n, cliente, mover }: { readonly n: Negocio; readonly cliente: C
       <td className={TD}><span className="rounded-full border border-primaria/40 px-2 py-0.5 text-[11px] font-semibold text-primaria uppercase">{n.tipo === 'planejados' ? 'Planejados' : 'Soltos'}</span></td>
       <td className={TD}>
         <p className="text-[11px] font-semibold text-texto-suave">{etapas.indexOf(n.etapa) + 1}/{etapas.length} · {SLA_ETAPA[n.etapa]}</p>
-        <select aria-label={`Etapa de ${n.titulo}`} value={n.etapa} onChange={(e) => { const v = etapas.find((x) => x === e.currentTarget.value); if (v) mover(n.id, v); }} className="mt-1 h-9 rounded-lg border border-borda bg-superficie px-2 text-sm">
+        <select aria-label={`Etapa de ${n.titulo}`} value={n.etapa} onChange={(e) => { const v = etapas.find((x) => x === e.currentTarget.value); if (v) mover(n.id, v); }} className="mt-1 h-9 clay-campo rounded-xl px-2 text-sm">
           {etapas.map((e, i) => <option key={e} value={e}>{i + 1}. {ROTULO_ETAPA[e]}</option>)}
         </select>
         <p className="mt-1 text-xs text-texto-suave">{ROTULO_STATUS[statusDoNegocio(n)]}</p>
@@ -77,7 +77,7 @@ export function TabelaFunil({ negocios, clientes, mover }: Props) {
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold tracking-wide uppercase">Visão em tabela do pipeline</h2>
       <p className="text-sm text-texto-suave">Exibindo {negocios.length} negócio(s).</p>
-      <div className="overflow-x-auto rounded-xl border border-borda bg-superficie">
+      <div className="overflow-x-auto clay rounded-3xl">
         <table className="w-full min-w-[64rem] text-sm">
           <thead className="bg-borda/25"><tr><th className={TH}>Código e negócio</th><th className={TH}>Cliente e contato</th><th className={TH}>Tipo</th><th className={TH}>Etapa e status</th><th className={TH}>Valor</th><th className={TH}>Próxima ação</th><th className={TH}>Situação</th><th className={TH}>Ações</th></tr></thead>
           <tbody>{negocios.map((n) => <Linha key={n.id} n={n} cliente={clientes.find((c) => c.id === n.clienteId)} mover={mover} />)}</tbody>

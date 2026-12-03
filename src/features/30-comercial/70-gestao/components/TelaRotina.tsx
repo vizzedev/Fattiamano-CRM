@@ -22,14 +22,14 @@ const FILTROS: readonly (readonly [Filtro, string])[] = [['todas', 'Fila do dia'
 const COR_FILA: Readonly<Record<Fila, string>> = { vencidas: 'text-erro', hoje: 'text-alerta', proximos: 'text-petroleo', depois: 'text-texto-suave' };
 
 function Indicador({ rotulo, valor, cor = '' }: { readonly rotulo: string; readonly valor: number; readonly cor?: string }) {
-  return <div className="rounded-xl border border-borda bg-superficie p-3"><p className="text-[11px] font-semibold tracking-wide text-texto-suave uppercase">{rotulo}</p><p className={`text-2xl font-semibold ${cor}`}>{valor}</p></div>;
+  return <div className="clay rounded-3xl p-3"><p className="text-[11px] font-semibold tracking-wide text-texto-suave uppercase">{rotulo}</p><p className={`text-2xl font-semibold ${cor}`}>{valor}</p></div>;
 }
 
 function Item({ i, nome, quem }: { readonly i: ItemRotina; readonly nome: string; readonly quem: string }) {
   const acao = acaoPrincipal(i.negocio, new Date().toISOString());
   return (
     <li>
-      <Link to={`/comercial/negocios/${i.negocio.id}`} className="block rounded-lg border border-borda p-3 hover:border-primaria">
+      <Link to={`/comercial/negocios/${i.negocio.id}`} className="block rounded-2xl border border-borda/70 p-3 hover:border-primaria">
         <p className="flex justify-between gap-2 text-sm font-semibold">{nome}<span className="font-mono text-[11px] font-normal text-texto-suave">{codigoDoNegocio(i.negocio)}</span></p>
         <p className="text-sm">{acao?.rotulo ?? 'Definir a próxima ação'}</p>
         <p className="mt-1 flex justify-between gap-2 text-xs text-texto-suave"><span>Responsável: <strong className="text-texto">{quem || 'a definir'}</strong> · {ROTULO_ETAPA[i.negocio.etapa]}</span><span className={`font-semibold ${COR_FILA[i.fila]}`}>{data(i.prazo)}</span></p>
@@ -65,7 +65,7 @@ export function TelaRotina({ perfil }: { readonly perfil: Perfil }) {
         <p className="text-sm text-texto-suave">Nenhum negócio aberto fica sem próxima ação, data e responsável.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {FILTROS.map(([f, rotulo]) => (
-            <button key={f} type="button" aria-pressed={filtro === f} onClick={() => setFiltro(f)} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${filtro === f ? 'bg-primaria text-white' : 'bg-borda/40 text-texto hover:bg-borda/70'}`}>
+            <button key={f} type="button" aria-pressed={filtro === f} onClick={() => setFiltro(f)} className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${filtro === f ? 'clay-primario text-white' : 'clay text-texto hover:text-primaria'}`}>
               {rotulo}{f === 'todas' ? '' : ` (${r.contagem[f]})`}
             </button>
           ))}

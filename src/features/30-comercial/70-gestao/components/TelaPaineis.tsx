@@ -16,7 +16,7 @@ const TD = 'py-1.5 pr-3 tabular-nums';
 
 function Numero({ rotulo, valor, nota = '' }: { readonly rotulo: string; readonly valor: string; readonly nota?: string }) {
   return (
-    <div className="rounded-xl border border-borda bg-superficie p-3">
+    <div className="clay rounded-3xl p-3">
       <p className="text-[11px] font-semibold tracking-wide text-texto-suave uppercase">{rotulo}</p>
       <p className="text-xl font-semibold tabular-nums">{valor}</p>
       {nota ? <p className="text-xs text-texto-suave">{nota}</p> : null}
@@ -60,7 +60,7 @@ export function TelaPaineis() {
       <Painel>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><h1 className="text-sm font-semibold tracking-wide uppercase">Painéis de gestão</h1><p className="text-sm text-texto-suave">Carteira aberta hoje e contratos emitidos no mês escolhido.</p></div>
-          <label className="text-sm">Mês <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="ml-1 rounded-lg border border-borda bg-superficie px-2 py-1" /></label>
+          <label className="text-sm">Mês <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="ml-1 clay-campo rounded-xl px-2 py-1" /></label>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Numero rotulo="Em carteira" valor={brl(r.carteira)} nota={`${r.abertos} negócios abertos`} />

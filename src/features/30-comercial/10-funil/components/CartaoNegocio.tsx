@@ -38,14 +38,14 @@ function Detalhe({ negocio }: { readonly negocio: Negocio }) {
 
 function FaixaBloqueio({ b }: { readonly b: Bloqueio }) {
   return (
-    <div className="mt-1.5 rounded-md bg-chumbo/8 px-2 py-1 text-xs">
+    <div className="mt-1.5 rounded-xl bg-chumbo/8 px-2.5 py-1.5 text-xs">
       <p className="flex items-center gap-1 font-semibold"><Lock size={12} aria-hidden /> {b.motivo}</p>
       <p className="text-texto-suave">Previsão {dataRelativa(b.previsao)}{b.proximaAcao ? ` · ${b.proximaAcao}` : ''}</p>
     </div>
   );
 }
 
-const SETA = 'flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] text-texto-suave hover:bg-borda/60 hover:text-texto';
+const SETA = 'flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] text-texto-suave hover:bg-borda/60 hover:text-texto';
 
 /** Recuar e Avançar uma etapa, como no app da equipe (só quando a mudança é permitida). */
 function Setas({ negocio, autor }: { readonly negocio: Negocio; readonly autor: string }) {
@@ -53,7 +53,7 @@ function Setas({ negocio, autor }: { readonly negocio: Negocio; readonly autor: 
   const depois = etapaVizinha(negocio, 'avancar');
   if (!antes && !depois) return null;
   return (
-    <div className="mt-2 flex items-center justify-between border-t border-borda pt-1.5">
+    <div className="mt-2 flex items-center justify-between border-t border-borda/70 pt-1.5">
       {antes ? <button type="button" className={SETA} title={`Voltar para ${ROTULO_ETAPA[antes]}`} onClick={() => irPara(negocio.id, antes, autor)}><ChevronLeft size={12} aria-hidden /> Recuar</button> : <span />}
       {depois ? <button type="button" className={SETA} title={`Avançar para ${ROTULO_ETAPA[depois]}`} onClick={() => irPara(negocio.id, depois, autor)}>Avançar <ChevronRight size={12} aria-hidden /></button> : null}
     </div>
@@ -61,8 +61,8 @@ function Setas({ negocio, autor }: { readonly negocio: Negocio; readonly autor: 
 }
 
 function borda(bloqueado: boolean, alerta: boolean): string {
-  if (alerta) return 'border-erro/60 ring-1 ring-erro/30';
-  return bloqueado ? 'border-dashed border-chumbo/50' : 'border-borda';
+  if (alerta) return 'ring-2 ring-erro/40';
+  return bloqueado ? 'outline-2 outline-dashed outline-chumbo/40' : '';
 }
 
 export function CartaoNegocio({ negocio, cliente, autor }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined; readonly autor: string }) {
@@ -76,7 +76,7 @@ export function CartaoNegocio({ negocio, cliente, autor }: { readonly negocio: N
     <article
       draggable
       onDragStart={(e) => e.dataTransfer.setData('text/plain', negocio.id)}
-      className={`rounded-lg border bg-superficie p-3 shadow-[0_1px_0_rgba(0,0,0,0.03)] ${borda(negocio.bloqueio !== undefined, alerta !== null)}`}
+      className={`clay cursor-grab rounded-[1.25rem] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 active:cursor-grabbing ${borda(negocio.bloqueio !== undefined, alerta !== null)}`}
     >
       <div className="flex items-center justify-between gap-2">
         <SeletorStatus negocio={negocio} nomeCliente={nome} autor={autor} />

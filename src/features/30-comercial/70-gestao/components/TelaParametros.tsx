@@ -51,7 +51,7 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
       <Painel titulo="Prazos do contrato e do orçamento">
         <GradeNumeros campos={CAMPOS_PRAZOS} valores={rascunho.prazos} padrao={CONFIGURACAO_EXEMPLO.prazos} aoMudar={(k, v) => mudar({ ...rascunho, prazos: { ...rascunho.prazos, [k]: v } })} />
         <label className="mt-3 flex max-w-xs flex-col gap-1 text-xs text-texto-suave">Próximo número de contrato
-          <input type="number" min={1} value={rascunho.proximoContrato} onChange={(e) => mudar({ ...rascunho, proximoContrato: Math.max(1, Math.round(Number(e.currentTarget.value))) })} className="h-10 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto" />
+          <input type="number" min={1} value={rascunho.proximoContrato} onChange={(e) => mudar({ ...rascunho, proximoContrato: Math.max(1, Math.round(Number(e.currentTarget.value))) })} className="h-10 clay-campo rounded-xl px-2 text-sm text-texto" />
         </label>
       </Painel>
       <ResponsaveisEtapas valores={rascunho.responsaveis} aoMudar={(r) => mudar({ ...rascunho, responsaveis: r })} />

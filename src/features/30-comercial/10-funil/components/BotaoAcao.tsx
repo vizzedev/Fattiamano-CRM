@@ -55,7 +55,7 @@ export function BotaoAcao({ negocio, acao, nomeCliente, autor }: Props) {
 
   return (
     <>
-      <button type="button" onClick={clicar} className="mt-2 w-full rounded-md bg-primaria px-3 py-2 text-sm font-semibold text-white hover:bg-primaria-escura">
+      <button type="button" onClick={clicar} className="clay-primario mt-2.5 w-full rounded-full px-3 py-2 text-sm font-semibold text-white hover:brightness-105 active:translate-y-px">
         {acao.rotulo}
       </button>
       {janela ? <JanelaAcao janela={janela} negocio={negocio} nomeCliente={nomeCliente} autor={autor} aoFechar={() => setJanela(null)} /> : null}

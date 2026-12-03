@@ -31,7 +31,7 @@ const MAES: readonly MaeMenu[] = [
 function Protegida({ perfil, area, children }: { readonly perfil: Perfil; readonly area: Area; readonly children: React.ReactNode }) {
   if (!podeAcessarArea(perfil.papel, area)) {
     return (
-      <section className="mx-auto max-w-3xl rounded-xl border border-borda bg-superficie p-6">
+      <section className="mx-auto max-w-3xl clay rounded-3xl p-6">
         <h1 className="text-lg font-semibold">Sem permissão</h1>
         <p className="mt-1 text-sm text-texto-suave">Seu perfil não acessa esta área. Se precisar, fale com a diretoria.</p>
       </section>
@@ -54,7 +54,7 @@ export function App() {
   if (sessao.isError) {
     return (
       <main className="flex min-h-dvh items-center justify-center px-4">
-        <div className="max-w-sm rounded-xl border border-borda bg-superficie p-6">
+        <div className="max-w-sm clay rounded-3xl p-6">
           <h1 className="text-lg font-semibold">Não foi possível abrir o sistema</h1>
           <p className="mt-2 text-sm text-texto-suave">{sessao.error.message}</p>
           <Botao className="mt-4" variante="secundario" onClick={() => void sair()}>

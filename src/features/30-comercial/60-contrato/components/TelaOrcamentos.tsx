@@ -37,7 +37,7 @@ export function TelaOrcamentos({ perfil }: { readonly perfil: Perfil }) {
         <p className="text-sm text-texto-suave">{lista.length} proposta(s) · {brl(total)}. Para importar um PROMOB novo, abra a mesa do negócio.</p>
         {GESTAO.has(perfil.papel) ? <Link to="/comercial/comissoes" className={ACAO}><DollarSign size={14} aria-hidden /> Comissões</Link> : null}
       </header>
-      <div className="overflow-x-auto rounded-xl border border-borda bg-superficie">
+      <div className="overflow-x-auto clay rounded-3xl">
         <table className="w-full min-w-[56rem] text-sm">
           <thead className="bg-borda/25"><tr><th className={TH}>Proposta</th><th className={TH}>Cliente</th><th className={TH}>Vendedor(a)</th><th className={TH}>Status</th><th className={`${TH} text-right`}>Valor</th><th className={`${TH} text-right`}>Ações</th></tr></thead>
           <tbody>

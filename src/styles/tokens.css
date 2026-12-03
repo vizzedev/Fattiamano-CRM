@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-00-10-00-400A
- * Título: Núcleo › Design system › Tokens (manual de marca Fattiamano)
+ * Título: Núcleo › Design system › Tokens (manual de marca Fattiamano e utilitários clay)
  * BREX:   FTT-00-00-00-022A
  */
 @import 'tailwindcss';
@@ -11,7 +11,7 @@
   --cor-primaria-suave: #f6e9e1;
   --cor-chumbo: #383d4b; /* Substitui o preto */
   --cor-petroleo: #2a919e;
-  --cor-fundo: #fffef8; /* Creme */
+  --cor-fundo: #faf6ef; /* Creme um pouco mais quente, para o volume dos cartões aparecer */
   --cor-superficie: #ffffff;
   --cor-texto: #383d4b;
   --cor-texto-suave: #6b6f7a;
@@ -25,6 +25,21 @@
   --cor-amb-sala: #53722f;
   --cor-amb-banheiro: #757575;
   --cor-amb-externa: #c97200;
+  /* Claymorphism: pastéis para colunas e áreas (fundo claro e cabeçalho em pílula) */
+  --clay-lilas: #efeafd;
+  --clay-lilas-forte: #cfc4f6;
+  --clay-ceu: #e3f0fb;
+  --clay-ceu-forte: #b9d9f4;
+  --clay-pessego: #fdeee1;
+  --clay-pessego-forte: #f8cba6;
+  --clay-menta: #e2f5ec;
+  --clay-menta-forte: #ade3c8;
+  --clay-coral: #fbe5dc;
+  --clay-coral-forte: #f2ae92;
+  --clay-areia: #f2eee7;
+  --clay-areia-forte: #ddd5c8;
+  --clay-menu: #dff0f1; /* Petróleo em pastel: a barra lateral */
+  --clay-sombra: 56 61 75; /* Chumbo, em RGB, para as sombras */
 }
 
 @theme inline {
@@ -42,6 +57,41 @@
   --color-alerta: var(--cor-alerta);
   --color-erro: var(--cor-erro);
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Claymorphism: volume macio com sombra externa difusa e brilho interno.
+ * clay = cartão ou item em relevo; clay-primario = pílula terracota (ação principal, item ativo);
+ * clay-afundado = item pressionado ou selecionado; clay-campo = campo de formulário rebaixado. */
+@utility clay {
+  background-color: var(--cor-superficie);
+  box-shadow:
+    0 10px 24px -8px rgb(var(--clay-sombra) / 0.16),
+    0 2px 4px rgb(var(--clay-sombra) / 0.04),
+    inset 0 2px 3px rgb(255 255 255 / 0.9),
+    inset 0 -3px 6px rgb(var(--clay-sombra) / 0.05);
+}
+
+@utility clay-primario {
+  background-image: linear-gradient(180deg, #d06c39 0%, var(--cor-primaria) 100%);
+  box-shadow:
+    0 8px 18px -6px rgb(187 89 41 / 0.55),
+    inset 0 2px 3px rgb(255 255 255 / 0.35),
+    inset 0 -3px 6px rgb(110 40 10 / 0.25);
+}
+
+@utility clay-afundado {
+  background-color: rgb(255 255 255 / 0.55);
+  box-shadow:
+    inset 0 2px 5px rgb(var(--clay-sombra) / 0.12),
+    inset 0 -2px 4px rgb(255 255 255 / 0.9);
+}
+
+@utility clay-campo {
+  border: 1px solid transparent;
+  background-color: #fdfbf8;
+  box-shadow:
+    inset 0 2px 4px rgb(var(--clay-sombra) / 0.09),
+    inset 0 -1px 2px rgb(255 255 255 / 0.9);
 }
 
 html,

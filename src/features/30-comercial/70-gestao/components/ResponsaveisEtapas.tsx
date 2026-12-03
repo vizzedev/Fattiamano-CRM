@@ -23,7 +23,7 @@ export function ResponsaveisEtapas({ valores, aoMudar }: Props) {
             <select
               value={valores[etapa]}
               onChange={(e) => { const p = escolher(e.currentTarget.value); if (p) aoMudar({ ...valores, [etapa]: p }); }}
-              className="h-10 rounded-lg border border-borda bg-superficie px-2 text-sm text-texto"
+              className="h-10 clay-campo rounded-xl px-2 text-sm text-texto"
             >
               {PAPEIS_DE_ETAPA.map((p) => <option key={p} value={p}>{ROTULO_PAPEL_ETAPA[p]}</option>)}
             </select>
