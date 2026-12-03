@@ -595,3 +595,114 @@ fieldset:disabled :is(button, input, select, textarea, label:has(> input[type='f
   cursor: not-allowed;
   box-shadow: none;
 }
+
+/* ── Movimento (FTT-00-00-60-400A) ───────────────────────────────────────────
+ * Páginas entram "subindo" com momento: arrancam rápido e desaceleram longo (curva expo).
+ * Dentro delas, os blocos sobem um depois do outro (hierarquia), e listas marcadas com
+ * .cascata sobem item a item. fill-mode backwards: depois de entrar não sobra transform,
+ * então diálogos fixos, menus e elementos grudados (sticky) continuam no lugar certo.
+ * Na camada base: utilitários do Tailwind (animate-spin, animate-pulse) continuam valendo. */
+:root {
+  --mov-momento: cubic-bezier(0.16, 1, 0.3, 1);
+  --mov-pagina: 0.68s;
+  --mov-bloco: 0.6s;
+}
+
+@keyframes mov-pagina {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.985);
+  }
+}
+
+@keyframes mov-subir {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+@layer base {
+  .entrada-pagina {
+    animation: mov-pagina var(--mov-pagina) var(--mov-momento) backwards;
+  }
+  :where(.entrada-pagina > * > *, .entrada-pagina > :not(:only-child)) {
+    animation: mov-subir var(--mov-bloco) var(--mov-momento) backwards;
+    animation-delay: calc(70ms + var(--mov-ordem, 0) * 60ms);
+  }
+  :where(.cascata > *) {
+    animation: mov-subir 0.5s var(--mov-momento) backwards;
+    animation-delay: calc(160ms + var(--mov-ordem, 0) * 35ms);
+  }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(2) { --mov-ordem: 1; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(3) { --mov-ordem: 2; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(4) { --mov-ordem: 3; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(5) { --mov-ordem: 4; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(6) { --mov-ordem: 5; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(7) { --mov-ordem: 6; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(8) { --mov-ordem: 7; }
+  :where(.entrada-pagina > * > *, .cascata > *):nth-child(n + 9) { --mov-ordem: 8; }
+
+  /* Esqueleto enquanto a página baixa: blocos com brilho correndo. */
+  .esqueleto > *,
+  .esqueleto > * > * {
+    background: linear-gradient(100deg, var(--cor-borda) 30%, color-mix(in srgb, var(--cor-borda) 40%, var(--cor-superficie)) 50%, var(--cor-borda) 70%);
+    background-size: 300% 100%;
+    animation: mov-brilho 1.4s ease-in-out infinite;
+  }
+  .esqueleto > .grid {
+    background: none;
+    animation: none;
+  }
+}
+
+@keyframes mov-brilho {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Rolagem: suave nos saltos (âncoras, "voltar ao topo"); a roda do mouse fica com a rolagem
+ * suave em src/lib/rolagemSuave.ts. Faixas horizontais (colunas do funil, abas) deslizam
+ * sem "puxar" a página junto. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+}
+
+.deslizar-x {
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrada-pagina,
+  .entrada-pagina > * > *,
+  .entrada-pagina > :not(:only-child),
+  .cascata > *,
+  .esqueleto > *,
+  .esqueleto > * > * {
+    animation: none !important;
+  }
+  .deslizar-x {
+    scroll-behavior: auto;
+  }
+}

@@ -62,7 +62,7 @@ export function TelaPaineis() {
           <div><h1 className="text-sm font-semibold tracking-wide uppercase">Painéis de gestão</h1><p className="text-sm text-texto-suave">Carteira aberta hoje e contratos emitidos no mês escolhido.</p></div>
           <label className="text-sm">Mês <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="ml-1 clay-campo rounded-xl px-2 py-1" /></label>
         </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="cascata mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Numero rotulo="Em carteira" valor={brl(r.carteira)} nota={`${r.abertos} negócios abertos`} />
           <Numero rotulo="Contratos no mês" valor={String(r.contratosMes)} nota={brl(r.valorContratosMes)} />
           <Numero rotulo="Ticket médio" valor={brl(r.ticketMedio)} nota="contratos do mês" />
@@ -70,7 +70,7 @@ export function TelaPaineis() {
           <Numero rotulo="Bloqueados" valor={String(r.bloqueados)} nota="cards travados de propósito" />
         </div>
       </Painel>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="cascata grid gap-4 lg:grid-cols-2">
         <Painel titulo="Valor em aberto por etapa"><Barras linhas={valorPorEtapa(negocios, valorDe)} /></Painel>
         <Painel titulo="Por vendedor(a)"><TabelaPessoas linhas={valorPorPessoa(negocios, valorDe, mes)} /></Painel>
       </div>

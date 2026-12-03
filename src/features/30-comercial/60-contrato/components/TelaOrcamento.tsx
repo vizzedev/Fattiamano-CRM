@@ -10,7 +10,7 @@ import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
 import type { Ambiente, Cliente, Configuracao, Negocio } from '../../00-base/schemas';
 import { descontoLiberado } from '../../00-base/logic';
-import { hoje, useComercial } from '../../00-base/store';
+import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { emDias } from '../../00-base/acoes-agenda';
 import { parametrosDoNegocio, propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import type { Proposta } from '../../30-negociacao/logic';
@@ -109,7 +109,7 @@ export function TelaOrcamento({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { negocios, clientes, config } = useComercial();
   const negocio = negocios.find((n) => n.id === id);
-  const cliente = clientes.find((c) => c.id === negocio?.clienteId);
+  const cliente = clienteDe(clientes, negocio?.clienteId);
   const p = negocio ? propostaDoNegocio(negocio, config.parametros) : null;
   if (!negocio || !cliente || !p) return <p className="text-texto-suave">Orçamento indisponível: o negócio precisa de ambientes.</p>;
   if (!negocio.contrato && !descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct))) {

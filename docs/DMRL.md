@@ -150,6 +150,12 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-70-50-400A | Comercial › Gestão › Perfil responsável por cada etapa do funil | src/features/30-comercial/70-gestao/components/ResponsaveisEtapas.tsx | nao-verificado |
 | FTT-00-00-40-700A | Núcleo › Utilidades › Testes do valor por extenso | src/lib/extenso.test.ts | nao-verificado |
 | FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
+| FTT-00-00-50-300A | Núcleo › Dados › Camada interna de leitura paginada do Supabase (colunas explícitas, páginas e medição) | src/lib/dados.ts | nao-verificado |
+| FTT-00-00-50-700A | Núcleo › Dados › Testes da camada de leitura paginada | src/lib/dados.test.ts | nao-verificado |
+| FTT-00-00-50-310A | Núcleo › Dados › Paginação na tela (lista já carregada e lista lida do banco página a página) | src/lib/usePaginacao.ts | nao-verificado |
+| FTT-00-00-60-400A | Núcleo › Carregamento › Páginas sob demanda (divisão de código, pré-carga ociosa e entrada animada) | src/lib/sobDemanda.tsx | nao-verificado |
+| FTT-00-00-60-410A | Núcleo › Carregamento › Rolagem suave com inércia (roda do mouse) e volta ao topo ao trocar de página | src/lib/rolagemSuave.ts | nao-verificado |
+| FTT-00-10-60-400A | Núcleo › Design system › Mostrar mais (fim de lista paginada que carrega sozinho ao aparecer) | src/components/ui/MostrarMais.tsx | nao-verificado |
 | FTT-30-00-10-340A | Comercial › Base › Bloquear e desbloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/00-base/acoes-bloqueio.ts | nao-verificado |
 | FTT-30-00-10-730A | Comercial › Base › Testes das automações da agenda, da nutrição, do PROMOB e da aprovação | src/features/30-comercial/00-base/automacoes.test.ts | nao-verificado |
 | FTT-30-00-70-200A | Comercial › Banco › Linhas das tabelas do Supabase e conversão para o domínio | src/features/30-comercial/00-base/banco/linhas.ts | nao-verificado |

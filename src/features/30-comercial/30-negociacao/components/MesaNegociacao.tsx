@@ -9,7 +9,7 @@ import { papelAprovaDesconto, pode, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
 import { descontoLiberado } from '../../00-base/logic';
 import type { Negocio } from '../../00-base/schemas';
-import { hoje, useComercial } from '../../00-base/store';
+import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { comissaoDaVendedoraNoMes, dreDe, parametrosDoNegocio } from '../doNegocio';
 import { cronograma, entradaDepoisDoPedido } from '../pagamento';
@@ -47,7 +47,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes, config } = useComercial();
   const negocio = negocios.find((n) => n.id === id);
   if (!negocio) return <p className="text-texto-suave">Negócio não encontrado.</p>;
-  const cliente = clientes.find((c) => c.id === negocio.clienteId);
+  const cliente = clienteDe(clientes, negocio.clienteId);
   const dre = dreDe(negocio, config.parametros, comissaoDaVendedoraNoMes(negocio, negocios, config.parametros, hoje().slice(0, 7)));
   const parametros = parametrosDoNegocio(negocio, config.parametros);
   const p = dre.proposta;

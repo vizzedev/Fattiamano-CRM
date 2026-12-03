@@ -2,33 +2,38 @@
  * DMC:    FTT-30-00-30-400A
  * Título: Comercial › Rotas da área comercial
  * BREX:   FTT-00-00-00-022A
+ *
+ * Cada tela é um arquivo à parte, baixado ao abrir (e pré-carregado no ocioso).
  */
 import { Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { pode, type Perfil } from '@/features/10-acesso';
-import { LayoutComercial } from './00-base/components/LayoutComercial';
-import { TelaAgenda } from './10-funil/components/TelaAgenda';
-import { TelaFunil } from './10-funil/components/TelaFunil';
-import { TelaNegocio } from './20-negocio/components/TelaNegocio';
-import { MesaNegociacao } from './30-negociacao/components/MesaNegociacao';
-import { TelaAprovacoes } from './30-negociacao/components/TelaAprovacoes';
-import { FichaCliente } from './40-clientes/components/FichaCliente';
-import { NovoLead } from './40-clientes/components/NovoLead';
-import { TelaClientes } from './40-clientes/components/TelaClientes';
-import { TelaProfissionais } from './50-cadastros/components/TelaProfissionais';
-import { TelaContrato } from './60-contrato/components/TelaContrato';
-import { TelaOrcamento } from './60-contrato/components/TelaOrcamento';
-import { TelaOrcamentos } from './60-contrato/components/TelaOrcamentos';
-import { TelaAuditoria } from './70-gestao/components/TelaAuditoria';
-import { TelaComissoes } from './70-gestao/components/TelaComissoes';
-import { TelaPaineis } from './70-gestao/components/TelaPaineis';
-import { TelaParametros } from './70-gestao/components/TelaParametros';
-import { TelaProjetistas } from './70-gestao/components/TelaProjetistas';
-import { TelaRegras } from './70-gestao/components/TelaRegras';
-import { TelaRotina } from './70-gestao/components/TelaRotina';
-import { EditorModelo } from './80-fila/components/EditorModelo';
-import { TelaBriefing } from './80-fila/components/TelaBriefing';
-import { TelaFila } from './80-fila/components/TelaFila';
+import { sobDemanda } from '@/lib/sobDemanda';
+
+/** Moldura do comercial (abas, banco e avisos): também à parte, para o login e o Início não baixarem o comercial. */
+const LayoutComercial = sobDemanda(() => import('./00-base/components/LayoutComercial').then((m) => m.LayoutComercial), { animar: false });
+const TelaAgenda = sobDemanda(() => import('./10-funil/components/TelaAgenda').then((m) => m.TelaAgenda));
+const TelaFunil = sobDemanda(() => import('./10-funil/components/TelaFunil').then((m) => m.TelaFunil));
+const TelaNegocio = sobDemanda(() => import('./20-negocio/components/TelaNegocio').then((m) => m.TelaNegocio));
+const MesaNegociacao = sobDemanda(() => import('./30-negociacao/components/MesaNegociacao').then((m) => m.MesaNegociacao));
+const TelaAprovacoes = sobDemanda(() => import('./30-negociacao/components/TelaAprovacoes').then((m) => m.TelaAprovacoes));
+const FichaCliente = sobDemanda(() => import('./40-clientes/components/FichaCliente').then((m) => m.FichaCliente));
+const NovoLead = sobDemanda(() => import('./40-clientes/components/NovoLead').then((m) => m.NovoLead));
+const TelaClientes = sobDemanda(() => import('./40-clientes/components/TelaClientes').then((m) => m.TelaClientes));
+const TelaProfissionais = sobDemanda(() => import('./50-cadastros/components/TelaProfissionais').then((m) => m.TelaProfissionais));
+const TelaContrato = sobDemanda(() => import('./60-contrato/components/TelaContrato').then((m) => m.TelaContrato));
+const TelaOrcamento = sobDemanda(() => import('./60-contrato/components/TelaOrcamento').then((m) => m.TelaOrcamento));
+const TelaOrcamentos = sobDemanda(() => import('./60-contrato/components/TelaOrcamentos').then((m) => m.TelaOrcamentos));
+const TelaAuditoria = sobDemanda(() => import('./70-gestao/components/TelaAuditoria').then((m) => m.TelaAuditoria));
+const TelaComissoes = sobDemanda(() => import('./70-gestao/components/TelaComissoes').then((m) => m.TelaComissoes));
+const TelaPaineis = sobDemanda(() => import('./70-gestao/components/TelaPaineis').then((m) => m.TelaPaineis));
+const TelaParametros = sobDemanda(() => import('./70-gestao/components/TelaParametros').then((m) => m.TelaParametros));
+const TelaProjetistas = sobDemanda(() => import('./70-gestao/components/TelaProjetistas').then((m) => m.TelaProjetistas));
+const TelaRegras = sobDemanda(() => import('./70-gestao/components/TelaRegras').then((m) => m.TelaRegras));
+const TelaRotina = sobDemanda(() => import('./70-gestao/components/TelaRotina').then((m) => m.TelaRotina));
+const EditorModelo = sobDemanda(() => import('./80-fila/components/EditorModelo').then((m) => m.EditorModelo));
+const TelaBriefing = sobDemanda(() => import('./80-fila/components/TelaBriefing').then((m) => m.TelaBriefing));
+const TelaFila = sobDemanda(() => import('./80-fila/components/TelaFila').then((m) => m.TelaFila));
 
 /** A rota só abre para quem pode ver o recurso (ou editar, quando a tela só serve para editar). */
 function Exige({ perfil, recurso, editar = false, children }: { readonly perfil: Perfil; readonly recurso: string; readonly editar?: boolean; readonly children: ReactNode }) {

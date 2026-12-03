@@ -48,6 +48,19 @@ export function observarMudancas(f: Observador | null): void {
   observador = f;
 }
 
+/** Índice de clientes por id, refeito só quando a lista muda: achar o cliente de cada cartão deixa de percorrer a lista inteira. */
+const indiceClientes = new WeakMap<readonly Cliente[], ReadonlyMap<string, Cliente>>();
+
+export function clienteDe(clientes: readonly Cliente[], id: string | undefined): Cliente | undefined {
+  if (id === undefined) return undefined;
+  let mapa = indiceClientes.get(clientes);
+  if (!mapa) {
+    mapa = new Map(clientes.map((c) => [c.id, c]));
+    indiceClientes.set(clientes, mapa);
+  }
+  return mapa.get(id);
+}
+
 export function useComercial(): EstadoComercial {
   return useSyncExternalStore((f) => { ouvintes.add(f); return () => ouvintes.delete(f); }, () => estado);
 }

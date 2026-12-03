@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { Painel } from '@/components/ui';
 import { brl, agoraNaLoja } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import type { Parametros } from '../../30-negociacao/logic';
 import { comissoesPorVendedora, FAIXAS_COMISSAO, rtDosArquitetos, type VendaDoMes } from '../comissoes';
@@ -36,7 +36,7 @@ function TabelaFaixas() {
 export function TelaComissoes() {
   const { negocios, clientes, config } = useComercial();
   const [mes, setMes] = useState(agoraNaLoja().slice(0, 7));
-  const nomeDe = (n: Negocio): string => clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
+  const nomeDe = (n: Negocio): string => clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
   const vendas = vendasDoMes(negocios, mes, nomeDe, config.parametros);
   const linhas = comissoesPorVendedora(vendas);
   const rts = rtDosArquitetos(vendas);

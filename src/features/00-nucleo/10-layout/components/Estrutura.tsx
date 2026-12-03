@@ -3,10 +3,12 @@
  * Título: Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo)
  * BREX:   FTT-00-00-00-022A
  */
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { LogoMenu } from '@/components/ui';
+import { desligarRolagemSuave, ligarRolagemSuave, voltarAoTopo } from '@/lib/rolagemSuave';
+import { AreaDePagina } from '@/lib/sobDemanda';
 import { ROTULO_PAPEL, areasDoPapel, sair, type Perfil } from '@/features/10-acesso';
 import { maesPara, tituloDaPagina, type MaeMenu } from '../menu';
 import { OpcoesTelaNoMenu } from '../../30-preferencias/components/ControlesTela';
@@ -97,6 +99,8 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
   const recolhido = escolhaRecolhido && telaLarga;
   const alternar = () => { gravarRecolhido(!escolhaRecolhido); setRecolhido(!escolhaRecolhido); setAnimar(true); };
   const rotuloRecolher = recolhido ? 'Expandir menu' : 'Recolher menu';
+  useEffect(() => { void ligarRolagemSuave(); return desligarRolagemSuave; }, []);
+  useEffect(() => { voltarAoTopo(); }, [pathname]);
   return (
     <div className="flex altura-tela flex-col gap-0 md:flex-row md:gap-2 md:p-3">
       <aside
@@ -126,7 +130,7 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topo perfil={perfil} titulo={titulo} area={area} />
         <main className="min-w-0 flex-1 px-4 py-4 md:px-8">
-          <Outlet />
+          <AreaDePagina><Outlet /></AreaDePagina>
         </main>
       </div>
     </div>

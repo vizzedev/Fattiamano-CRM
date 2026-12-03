@@ -10,7 +10,7 @@ import { alcadaNecessaria, papelAprovaDesconto, pode, type Perfil } from '@/feat
 import { brl } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
 import { decidirAprovacao } from '../../00-base/acoes-negocio';
-import { hoje, useComercial } from '../../00-base/store';
+import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { comissaoDaVendedoraNoMes, dreDe } from '../doNegocio';
 
 /** Quem decide: gerência e diretoria. Os demais só acompanham os próprios pedidos. */
@@ -57,7 +57,7 @@ export function TelaAprovacoes({ perfil }: { readonly perfil: Perfil }) {
       <Painel>
         {pendentes.length === 0 ? <p className="text-sm text-texto-suave">{decide(perfil) ? 'Nenhum pedido esperando aprovação.' : 'Nenhum pedido seu esperando aprovação.'}</p> : null}
         <ul className="flex flex-col gap-3">
-          {pendentes.map((n) => <Pedido key={n.id} negocio={n} perfil={perfil} nomeCliente={clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo} />)}
+          {pendentes.map((n) => <Pedido key={n.id} negocio={n} perfil={perfil} nomeCliente={clienteDe(clientes, n.clienteId)?.nome ?? n.titulo} />)}
         </ul>
       </Painel>
     </section>

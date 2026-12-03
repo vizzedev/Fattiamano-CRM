@@ -4,13 +4,16 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
-import { Botao, Painel } from '@/components/ui';
+import { Botao, MostrarMais, Painel } from '@/components/ui';
+import { usePaginacaoServidor } from '@/lib/usePaginacao';
 import { dataHora } from '@/lib/formato';
 import { textoDoCampo } from '@/lib/formulario';
 import type { Atividade, Negocio } from '../../00-base/schemas';
 import { registrarContato } from '../../00-base/acoes-negocio';
 import { emDias } from '../../00-base/acoes-agenda';
 import { hoje } from '../../00-base/store';
+import { lerAtividades } from '../../00-base/banco/api';
+import { useSincronia } from '../../00-base/banco/sincronia';
 
 const ROTULO: Readonly<Record<Atividade['tipo'], string>> = { contato: 'Contato', visita: 'Visita', reuniao: 'Reunião', projeto: 'Projeto', sistema: 'Sistema' };
 const TIPOS_MANUAIS = ['contato', 'visita', 'reuniao'] as const satisfies readonly Atividade['tipo'][];
@@ -58,20 +61,36 @@ function FormRegistro({ negocio, autor, aoTerminar }: { readonly negocio: Negoci
   );
 }
 
+/**
+ * Com o banco ligado, o histórico vem do banco por página (30 por vez), somado ao que acabou de
+ * ser registrado nesta tela e ainda está gravando. No protótipo, só o que está em memória.
+ */
+function useAtividades(negocio: Negocio) {
+  const { modo, versao } = useSincronia();
+  const doBanco = modo === 'banco';
+  const banco = usePaginacaoServidor<Atividade>(['atividades', negocio.id, versao], (p) => lerAtividades(negocio.id, p), doBanco);
+  if (!doBanco) return { lista: negocio.atividades.slice(0, 30), restantes: 0, mostrarMais: () => undefined, carregando: false };
+  const vistos = new Set(banco.visiveis.map((a) => a.id));
+  const lista = [...negocio.atividades.filter((a) => !vistos.has(a.id)), ...banco.visiveis].sort((x, y) => y.data.localeCompare(x.data));
+  return { lista, restantes: banco.restantes, mostrarMais: banco.mostrarMais, carregando: banco.carregando };
+}
+
 export function Historico({ negocio, autor }: { readonly negocio: Negocio; readonly autor: string }) {
   const [aberto, setAberto] = useState(false);
+  const { lista, restantes, mostrarMais, carregando } = useAtividades(negocio);
   return (
     <Painel titulo="Histórico" acao={aberto ? null : <Botao variante="secundario" className="h-8" onClick={() => setAberto(true)}>+ Registrar</Botao>}>
       {aberto ? <FormRegistro negocio={negocio} autor={autor} aoTerminar={() => setAberto(false)} /> : null}
-      {negocio.atividades.length === 0 ? <p className="text-sm text-texto-suave">Nenhum registro ainda. Registre o primeiro contato.</p> : null}
-      <ol className="flex flex-col gap-3 border-l-2 border-borda pl-4">
-        {negocio.atividades.slice(0, 30).map((a) => (
+      {lista.length === 0 && !carregando ? <p className="text-sm text-texto-suave">Nenhum registro ainda. Registre o primeiro contato.</p> : null}
+      <ol className="cascata flex flex-col gap-3 border-l-2 border-borda pl-4">
+        {lista.map((a) => (
           <li key={a.id} className="text-sm">
             <p className="text-xs text-texto-suave">{dataHora(a.data)} · {ROTULO[a.tipo]} · {a.autor}</p>
             <p>{a.texto}</p>
           </li>
         ))}
       </ol>
+      <MostrarMais restantes={restantes} mostrarMais={mostrarMais} carregando={carregando} automatico={false} className="mt-2" />
     </Painel>
   );
 }

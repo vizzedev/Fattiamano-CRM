@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { compromissoDaEtapa, responsavelDaEtapa } from '../../00-base/etapas';
 import { alertaDoNegocio, textoDoAlerta } from '../../00-base/logic';
 import { tarefasDoDia } from '../../00-base/proxima-acao';
+import { clienteDe } from '../../00-base/store';
 import type { Cliente, Negocio, ResponsaveisEtapa } from '../../00-base/schemas';
 import { agoraNaLoja } from '@/lib/formato';
 
@@ -29,7 +30,7 @@ export function ParaHoje({ negocios, clientes, responsaveis }: Props) {
   const tarefas = tarefasDoDia(negocios, agora, (n) => { const a = alertaDoNegocio(n, agora); return a ? textoDoAlerta(a) : null; });
   const nome = (id: string): string => {
     const n = negocios.find((x) => x.id === id);
-    return clientes.find((c) => c.id === n?.clienteId)?.nome ?? n?.titulo ?? '';
+    return clienteDe(clientes, n?.clienteId)?.nome ?? n?.titulo ?? '';
   };
   const responsavelDe = (id: string): string => quem(negocios.find((x) => x.id === id), responsaveis);
   return (

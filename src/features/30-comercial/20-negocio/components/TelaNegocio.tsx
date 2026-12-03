@@ -14,7 +14,7 @@ import { BotaoAcao } from '../../10-funil/components/BotaoAcao';
 import { ROTULO_ETAPA, type Etapa, type Negocio } from '../../00-base/schemas';
 import { irPara } from '../../00-base/acoes-agenda';
 import { marcarPerdido } from '../../00-base/acoes-negocio';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { PedidoNoNegocio } from '../../80-fila/components/PedidoNoNegocio';
 import { BarraEtapas } from './BarraEtapas';
@@ -75,7 +75,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
   const [destino, setDestino] = useState<Etapa | null>(null);
   const negocio = negocios.find((n) => n.id === id);
   if (!negocio) return <p className="text-texto-suave">Negócio não encontrado. <Link className="text-primaria underline" to="/comercial">Voltar ao funil</Link></p>;
-  const cliente = clientes.find((c) => c.id === negocio.clienteId);
+  const cliente = clienteDe(clientes, negocio.clienteId);
 
   function escolher(etapa: Etapa) {
     if (!negocio || etapa === negocio.etapa) { setDestino(null); return; }

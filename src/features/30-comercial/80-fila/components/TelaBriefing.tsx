@@ -10,7 +10,7 @@ import { Botao, Painel } from '@/components/ui';
 import { pode, type Perfil } from '@/features/10-acesso';
 import { dataHora } from '@/lib/formato';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
-import { novoId, useComercial } from '../../00-base/store';
+import { clienteDe, novoId, useComercial } from '../../00-base/store';
 import { salvarBriefing } from '../acoes';
 import {
   AMBIENTES_COMUNS, BRIEFING_VAZIO, calcularAmbiente, calcularGerais, MODELO_DE_PARTIDA, progressoDoBriefing,
@@ -93,7 +93,7 @@ export function TelaBriefing({ perfil }: { readonly perfil: Perfil }) {
   const mudarAmbiente = (i: number) => (a: AmbienteBriefing | null) => gravar({ ...b, ambientes: a ? b.ambientes.map((x, j) => (j === i ? a : x)) : b.ambientes.filter((_, j) => j !== i) });
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4">
-      <Link to={`/comercial/negocios/${negocio.id}`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {clientes.find((c) => c.id === negocio.clienteId)?.nome ?? negocio.titulo}</Link>
+      <Link to={`/comercial/negocios/${negocio.id}`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {clienteDe(clientes, negocio.clienteId)?.nome ?? negocio.titulo}</Link>
       <header className="flex flex-wrap items-center gap-3">
         <div className="h-2 min-w-32 flex-1 overflow-hidden rounded-full bg-borda" role="progressbar" aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.feitas} aria-label="Progresso do briefing">
           <div className="h-full rounded-full bg-primaria transition-all" style={{ width: `${p.total ? (100 * p.feitas) / p.total : 0}%` }} />

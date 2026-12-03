@@ -5,7 +5,10 @@
  */
 export { TelaLogin } from './10-sessao/components/TelaLogin';
 export { TelaTrocarSenha } from './10-sessao/components/TelaTrocarSenha';
-export { TelaUsuarios } from './30-usuarios/components/TelaUsuarios';
+import { sobDemanda } from '@/lib/sobDemanda';
+
+/** Usuários e acessos em arquivo à parte: só a diretoria abre. */
+export const TelaUsuarios = sobDemanda(() => import('./30-usuarios/components/TelaUsuarios').then((m) => m.TelaUsuarios));
 export { pode, nivelDe, RECURSOS, type QuemAcessa, type Recurso } from './20-permissoes/matriz';
 export { useSessao } from './10-sessao/useSessao';
 export { sair, ErroAcesso } from './10-sessao/api';

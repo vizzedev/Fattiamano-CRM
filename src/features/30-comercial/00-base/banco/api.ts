@@ -6,7 +6,9 @@
  * O RLS do banco decide o que cada perfil lê e grava; aqui só se pede e se converte.
  */
 import { z } from 'zod';
+import { agruparPor, lerPagina, lerTodas, medir, type Ordem, type Pagina } from '@/lib/dados';
 import { supabase } from '@/lib/supabase';
+import type { Atividade, RegistroAuditoria } from '../schemas';
 import { CONFIGURACAO_EXEMPLO, planoPadrao } from '../exemplos';
 import type { EstadoComercial } from '../store';
 import {
@@ -18,22 +20,11 @@ import type { Operacao } from './plano';
 
 export class ErroBanco extends Error {}
 
-const LIMITE_AUDITORIA = 500;
 /** Tabelas só de acréscimo: o banco não aceita alterar o que já foi registrado. */
 const SO_INSERE: ReadonlySet<string> = new Set(['atividades', 'auditoria']);
 
 /** Parâmetros como estão no banco, com chaves que o app não usa (alçadas); a gravação as preserva. */
 let parametrosDoBanco: Record<string, unknown> = {};
-
-async function ler<T extends z.ZodType>(tabela: string, schema: T, ordem?: { readonly coluna: string; readonly crescente: boolean }, limite?: number): Promise<z.infer<T>[]> {
-  let consulta = supabase.from(tabela).select('*');
-  if (ordem) consulta = consulta.order(ordem.coluna, { ascending: ordem.crescente });
-  if (limite) consulta = consulta.limit(limite);
-  const resposta = await consulta;
-  if (resposta.error) throw new ErroBanco(`Não foi possível ler ${tabela}: ${resposta.error.message}`);
-  const lista: unknown = resposta.data;
-  return z.array(schema).parse(lista);
-}
 
 async function lerConfiguracao(): Promise<z.infer<typeof linhaConfiguracao>> {
   const resposta = await supabase.from('configuracao').select('*').eq('id', 1).maybeSingle();
@@ -43,32 +34,102 @@ async function lerConfiguracao(): Promise<z.infer<typeof linhaConfiguracao>> {
   return linhaConfiguracao.parse(linha);
 }
 
-const doNegocio = <T extends { readonly negocio_id: string }>(lista: readonly T[], id: string): T[] => lista.filter((x) => x.negocio_id === id);
+const crescente = (coluna: string): Ordem => ({ coluna, crescente: true });
+const decrescente = (coluna: string): Ordem => ({ coluna, crescente: false });
 
-/** Lê tudo o que o usuário pode ver no comercial. */
-export async function carregarComercial(): Promise<EstadoComercial> {
-  const [config, contas, profs, clientes, negocios, ambientes, atividades, compromissos, auditoria] = await Promise.all([
-    lerConfiguracao(), ler('contas_bancarias', linhaConta), ler('profissionais', linhaProfissional, { coluna: 'nome', crescente: true }),
-    ler('clientes', linhaCliente, { coluna: 'created_at', crescente: false }), ler('negocios', linhaNegocio, { coluna: 'created_at', crescente: false }),
-    ler('ambientes', linhaAmbiente, { coluna: 'ordem', crescente: true }), ler('atividades', linhaAtividade, { coluna: 'data', crescente: false }),
-    ler('compromissos', linhaCompromisso, { coluna: 'created_at', crescente: true }), ler('auditoria', linhaAuditoria, { coluna: 'data', crescente: false }, LIMITE_AUDITORIA),
+/** O que o comercial lê de cada tabela (todas as linhas, em páginas, só as colunas usadas). */
+const LEITURAS = {
+  configuracao: lerConfiguracao,
+  contas_bancarias: () => lerTodas({ tabela: 'contas_bancarias', schema: linhaConta }),
+  profissionais: () => lerTodas({ tabela: 'profissionais', schema: linhaProfissional, ordem: crescente('nome') }),
+  clientes: () => lerTodas({ tabela: 'clientes', schema: linhaCliente, ordem: decrescente('created_at') }),
+  negocios: () => lerTodas({ tabela: 'negocios', schema: linhaNegocio, ordem: decrescente('created_at') }),
+  ambientes: () => lerTodas({ tabela: 'ambientes', schema: linhaAmbiente, ordem: crescente('ordem') }),
+  compromissos: () => lerTodas({ tabela: 'compromissos', schema: linhaCompromisso, ordem: crescente('created_at') }),
+} as const;
+
+export type TabelaComercial = keyof typeof LEITURAS;
+const TABELAS = Object.keys(LEITURAS).filter((t): t is TabelaComercial => t in LEITURAS);
+type Linhas = { -readonly [K in TabelaComercial]: Awaited<ReturnType<(typeof LEITURAS)[K]>> };
+
+/** Última leitura de cada tabela: depois de gravar, só as tabelas mexidas são relidas. */
+let cache: Linhas | null = null;
+
+export const ehTabelaComercial = (t: string): t is TabelaComercial => t in LEITURAS;
+
+async function lerTabelas(tabelas: readonly TabelaComercial[]): Promise<Linhas> {
+  const base = cache;
+  const ou = <T,>(t: TabelaComercial, atual: T | undefined, ler: () => Promise<T>): Promise<T> =>
+    (atual !== undefined && !tabelas.includes(t) ? Promise.resolve(atual) : ler());
+  const [configuracao, contas, profissionais, clientes, negocios, ambientes, compromissos] = await Promise.all([
+    ou('configuracao', base?.configuracao, LEITURAS.configuracao), ou('contas_bancarias', base?.contas_bancarias, LEITURAS.contas_bancarias),
+    ou('profissionais', base?.profissionais, LEITURAS.profissionais), ou('clientes', base?.clientes, LEITURAS.clientes),
+    ou('negocios', base?.negocios, LEITURAS.negocios), ou('ambientes', base?.ambientes, LEITURAS.ambientes),
+    ou('compromissos', base?.compromissos, LEITURAS.compromissos),
   ]);
-  parametrosDoBanco = config.parametros;
-  const profissionais = profs.map(profissionalDaLinha);
+  return { configuracao, contas_bancarias: contas, profissionais, clientes, negocios, ambientes, compromissos };
+}
+
+/**
+ * Lê o que o usuário pode ver no comercial. Sem lista, lê tudo; com lista, relê só essas tabelas e
+ * monta o resto com a última leitura. Históricos (auditoria e atividades dos negócios) não vêm aqui:
+ * são as maiores tabelas e cada tela os lê por página.
+ */
+export async function carregarComercial(tabelas?: ReadonlySet<TabelaComercial>): Promise<EstadoComercial> {
+  return medir(tabelas ? `recarregar ${[...tabelas].join(', ')}` : 'carregar comercial', async () => {
+    const lista = tabelas && cache ? TABELAS.filter((t) => tabelas.has(t)) : TABELAS;
+    const linhas = await lerTabelas(lista);
+    cache = linhas;
+    return montar(linhas);
+  });
+}
+
+function montar(l: Linhas): EstadoComercial {
+  parametrosDoBanco = l.configuracao.parametros;
+  const profissionais = l.profissionais.map(profissionalDaLinha);
   const equipe = equipeDe(profissionais);
-  const configuracao = configuracaoDaLinha(config, contas.filter((c) => c.ativo).map(contaDaLinha), CONFIGURACAO_EXEMPLO);
+  const configuracao = configuracaoDaLinha(l.configuracao, l.contas_bancarias.filter((c) => c.ativo).map(contaDaLinha), CONFIGURACAO_EXEMPLO);
   const padrao = { ...planoPadrao(), contaEntradaId: configuracao.contaFabricaId };
+  const ambientes = agruparPor(l.ambientes, (x) => x.negocio_id);
+  const compromissos = agruparPor(l.compromissos, (x) => x.negocio_id);
   return {
     config: configuracao,
     profissionais,
-    clientes: clientes.map(clienteDaLinha),
-    negocios: negocios.map((n) => negocioDaLinha(n, {
-      ambientes: doNegocio(ambientes, n.id).map(ambienteDaLinha),
-      atividades: doNegocio(atividades, n.id).map(atividadeDaLinha),
-      compromissos: doNegocio(compromissos, n.id).map(compromissoDaLinha),
+    clientes: l.clientes.map(clienteDaLinha),
+    negocios: l.negocios.map((n) => negocioDaLinha(n, {
+      ambientes: (ambientes.get(n.id) ?? []).map(ambienteDaLinha),
+      // O histórico de cada negócio é lido só quando ele é aberto (lerAtividades): é a maior tabela.
+      atividades: [],
+      compromissos: (compromissos.get(n.id) ?? []).map(compromissoDaLinha),
     }, equipe, padrao)),
-    auditoria: auditoria.map(auditoriaDaLinha),
+    auditoria: [],
   };
+}
+
+/** Esquece a última leitura (ao sair). */
+export function limparCache(): void {
+  cache = null;
+}
+
+const TAMANHO_HISTORICO = 50;
+const TAMANHO_ATIVIDADES = 30;
+
+/** Uma página do histórico de um negócio (mais recente primeiro). */
+export async function lerAtividades(negocioId: string, pagina: number): Promise<Pagina<Atividade>> {
+  const r = await lerPagina({
+    tabela: 'atividades', schema: linhaAtividade, ordem: decrescente('data'), pagina, tamanho: TAMANHO_ATIVIDADES,
+    igual: { coluna: 'negocio_id', valor: negocioId },
+  });
+  return { ...r, linhas: r.linhas.map(atividadeDaLinha) };
+}
+
+/** Uma página do histórico de alterações, com busca por pessoa, ação ou detalhe. */
+export async function lerHistorico(pagina: number, termo: string): Promise<Pagina<RegistroAuditoria>> {
+  const r = await lerPagina({
+    tabela: 'auditoria', schema: linhaAuditoria, ordem: decrescente('data'), pagina, tamanho: TAMANHO_HISTORICO,
+    busca: { colunas: ['usuario_nome', 'acao', 'detalhe'], termo },
+  });
+  return { ...r, linhas: r.linhas.map(auditoriaDaLinha) };
 }
 
 async function executar(op: Operacao): Promise<void> {

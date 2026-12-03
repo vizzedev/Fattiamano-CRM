@@ -12,7 +12,7 @@ import { agendar, emDias } from '../../00-base/acoes-agenda';
 import { compromissoAtual, responsavelDaEtapa, ROTULO_COMPROMISSO } from '../../00-base/etapas';
 import { linkGoogleAgenda } from '../../00-base/google-agenda';
 import type { Negocio, Profissional, ResponsaveisEtapa, TipoCompromisso } from '../../00-base/schemas';
-import { lerEstado, useComercial } from '../../00-base/store';
+import { clienteDe, lerEstado, useComercial } from '../../00-base/store';
 import { Dialogo } from './Dialogo';
 
 const LOCAIS = ['Showroom', 'Na obra', 'Online'] as const;
@@ -71,7 +71,7 @@ function conflito(negocioId: string, tipo: TipoCompromisso, inicio: string, resp
   const choques = negocios.flatMap((n) => n.compromissos
     .filter((c) => c.inicio !== '' && c.responsavel === responsavel && !ENCERRADOS.has(c.status) && !(n.id === negocioId && c.tipo === tipo))
     .filter((c) => { const outro = Date.parse(c.inicio); return ini < outro + c.duracaoMin * 60_000 && outro < ini + HORA_MS; })
-    .map((c) => ({ c, cliente: clientes.find((x) => x.id === n.clienteId)?.nome ?? n.titulo })));
+    .map((c) => ({ c, cliente: clienteDe(clientes, n.clienteId)?.nome ?? n.titulo })));
   const primeiro = choques[0];
   if (!primeiro) return '';
   return `${responsavel} já tem ${ROTULO_COMPROMISSO[primeiro.c.tipo].toLowerCase()} com ${primeiro.cliente} em ${data(primeiro.c.inicio)} às ${primeiro.c.inicio.slice(11, 16)}.`;

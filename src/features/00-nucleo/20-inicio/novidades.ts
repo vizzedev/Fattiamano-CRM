@@ -16,6 +16,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-leveza',
+    data: '2026-12-03',
+    titulo: 'App mais leve e com movimento',
+    itens: [
+      'A primeira tela abre com cerca de 80% menos dados: cada página é baixada só quando é aberta',
+      'Listas longas (clientes, histórico, orçamentos, colunas do funil) mostram o começo e carregam o resto ao rolar',
+      'O comercial passa a ler todos os registros do banco, em páginas (antes parava em 1000 por tabela)',
+      'As páginas entram subindo, com os blocos aparecendo em sequência, e a rolagem do mouse ficou suave',
+      'Quem prefere menos movimento no sistema operacional vê tudo sem animação',
+    ],
+  },
+  {
     id: '2026-12-03-fila',
     data: '2026-12-03',
     titulo: 'Fila de orçamentos e briefing',

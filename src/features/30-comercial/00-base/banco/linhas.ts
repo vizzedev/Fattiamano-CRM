@@ -172,10 +172,14 @@ export interface Equipe {
   readonly idDe: (tipo: TipoProfissional, nome: string) => string | null;
 }
 
+/** Busca por mapa (uma passada), não por lista: com milhares de negócios a montagem fica linear. */
 export function equipeDe(profissionais: readonly Profissional[]): Equipe {
+  const nomes = new Map(profissionais.map((p) => [p.id, p.nome]));
+  const ids = new Map<string, string>();
+  for (const p of profissionais) if (!ids.has(`${p.tipo}|${p.nome}`)) ids.set(`${p.tipo}|${p.nome}`, p.id);
   return {
-    nomeDe: (id) => profissionais.find((p) => p.id === id)?.nome ?? '',
-    idDe: (tipo, nome) => (nome === '' ? null : profissionais.find((p) => p.tipo === tipo && p.nome === nome)?.id ?? null),
+    nomeDe: (id) => (id === null ? '' : nomes.get(id) ?? ''),
+    idDe: (tipo, nome) => (nome === '' ? null : ids.get(`${tipo}|${nome}`) ?? null),
   };
 }
 

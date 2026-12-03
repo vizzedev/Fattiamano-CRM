@@ -10,7 +10,7 @@ import { Etiqueta, Painel } from '@/components/ui';
 import { pode, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
-import { hoje, useComercial } from '../../00-base/store';
+import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { definirProjetista } from '../acoes';
 import { BRIEFING_VAZIO, MODELO_DE_PARTIDA, progressoDoBriefing } from '../briefing';
@@ -88,7 +88,7 @@ function AtalhoBriefing({ n, perfil }: { readonly n: Negocio; readonly perfil: P
 function Linha({ n, ctx }: { readonly n: Negocio; readonly ctx: Contexto }) {
   const { clientes } = useComercial();
   const s = situacaoDoPedido(n);
-  const nome = clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
+  const nome = clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
   return (
     <li className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
       <div className="min-w-0 flex-1 basis-64">

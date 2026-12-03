@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { Etiqueta, Painel } from '@/components/ui';
 import { dataRelativa } from '@/lib/formato';
 import { ROTULO_ETAPA, type Etapa } from '../../00-base/schemas';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 
 /** Etapas em que o negócio está nas mãos da projetista. */
 const TAREFA: Partial<Readonly<Record<Etapa, string>>> = {
@@ -34,7 +34,7 @@ export function TelaProjetistas() {
                 {tarefas.map((n) => (
                   <li key={n.id}>
                     <Link to={`/comercial/negocios/${n.id}`} className="block rounded-2xl border border-borda/70 p-2.5 hover:border-primaria">
-                      <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm font-medium"><span className="min-w-0 break-words">{clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo}</span><Etiqueta tom="petroleo">{TAREFA[n.etapa]}</Etiqueta></p>
+                      <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm font-medium"><span className="min-w-0 break-words">{clienteDe(clientes, n.clienteId)?.nome ?? n.titulo}</span><Etiqueta tom="petroleo">{TAREFA[n.etapa]}</Etiqueta></p>
                       <p className="text-xs text-texto-suave">{ROTULO_ETAPA[n.etapa]}{n.etapa === 'projeto' && n.prazoProjeto ? ` · entrega ${dataRelativa(n.prazoProjeto)}` : ''}</p>
                     </Link>
                   </li>
