@@ -1,0 +1,55 @@
+/**
+ * DMC:    FTT-00-40-40-200A
+ * Título: Núcleo › Início › Notificações de atualização do app (o que mudou em cada versão)
+ * BREX:   FTT-00-00-00-022A
+ *
+ * Cada entrega nova ganha um item no topo. A tela marca como "nova" a atualização
+ * que o usuário ainda não viu neste navegador.
+ */
+
+export interface Novidade {
+  readonly id: string;
+  readonly data: string; // AAAA-MM-DD
+  readonly titulo: string;
+  readonly itens: readonly string[];
+}
+
+export const NOVIDADES: readonly Novidade[] = [
+  {
+    id: '2026-12-03-inicio',
+    data: '2026-12-03',
+    titulo: 'Tela inicial com gadgets',
+    itens: ['Relógio e calendário com feriados nacionais, de MS e de Campo Grande', 'Dicas de uso que se alternam', 'Mural de avisos da diretoria', 'Estas notificações de atualização'],
+  },
+  {
+    id: '2026-12-03-visual',
+    data: '2026-12-03',
+    titulo: 'Novo visual e menu em sanfona',
+    itens: ['Áreas agrupadas em Comercial, Pós-venda, Financeiro e Configurações', 'As opções de cada área surgem ao passar o mouse', 'Estilo com volume macio: cartões, botões e colunas do funil em tons pastel'],
+  },
+  {
+    id: '2026-12-02-banco',
+    data: '2026-12-02',
+    titulo: 'Comercial gravando no banco',
+    itens: ['Cada mudança no funil, na agenda e nos cadastros fica salva', 'Permissões por perfil valem também no banco'],
+  },
+  {
+    id: '2026-12-02-gestao',
+    data: '2026-12-02',
+    titulo: 'Rotina, painéis e regras do comercial',
+    itens: ['Rotina & Tarefas com a fila do dia', 'Painéis de gestão por etapa e por vendedor(a)', 'Regras & Automações em um só lugar com os Parâmetros'],
+  },
+  {
+    id: '2026-12-02-comercial',
+    data: '2026-12-02',
+    titulo: 'Comercial completo',
+    itens: ['Funil de 9 etapas com agendamentos por status', 'Mesa de negociação, aprovação de desconto, contrato e orçamento', 'Comissões e RT dos arquitetos'],
+  },
+];
+
+/** Quantas atualizações vieram depois da última que o usuário viu. */
+export function naoVistas(lista: readonly Novidade[], ultimaVista: string | null): number {
+  if (!ultimaVista) return lista.length;
+  const i = lista.findIndex((n) => n.id === ultimaVista);
+  return i === -1 ? lista.length : i;
+}

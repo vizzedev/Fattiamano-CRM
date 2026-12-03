@@ -18,7 +18,20 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
 | FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
-| FTT-00-20-20-400A | Núcleo › Layout › Página inicial | src/features/00-nucleo/10-layout/components/PaginaInicio.tsx | nao-verificado |
+| FTT-00-20-20-400A | Núcleo › Início › Página inicial com relógio, calendário, dicas, avisos e atualizações | src/features/00-nucleo/20-inicio/components/PaginaInicio.tsx | nao-verificado |
+| FTT-00-40-00-200A | Núcleo › Início › Feriados nacionais, de Mato Grosso do Sul e de Campo Grande | src/features/00-nucleo/20-inicio/feriados.ts | nao-verificado |
+| FTT-00-40-00-700A | Núcleo › Início › Testes dos feriados e do calendário | src/features/00-nucleo/20-inicio/feriados.test.ts | nao-verificado |
+| FTT-00-40-10-200A | Núcleo › Início › Grade do calendário do mês e data de hoje em Campo Grande | src/features/00-nucleo/20-inicio/calendario.ts | nao-verificado |
+| FTT-00-40-10-400A | Núcleo › Início › Relógio de Campo Grande com a data e o próximo feriado | src/features/00-nucleo/20-inicio/components/Relogio.tsx | nao-verificado |
+| FTT-00-40-11-400A | Núcleo › Início › Calendário do mês com feriados nacionais, de MS e de Campo Grande | src/features/00-nucleo/20-inicio/components/Calendario.tsx | nao-verificado |
+| FTT-00-40-20-200A | Núcleo › Início › Dicas de uso que se alternam na tela inicial | src/features/00-nucleo/20-inicio/insights.ts | nao-verificado |
+| FTT-00-40-20-400A | Núcleo › Início › Dicas de uso que se alternam (pausa com o mouse em cima) | src/features/00-nucleo/20-inicio/components/Insights.tsx | nao-verificado |
+| FTT-00-40-30-300A | Núcleo › Início › Mural de avisos: leitura, publicação e arquivamento no Supabase | src/features/00-nucleo/20-inicio/avisos.ts | nao-verificado |
+| FTT-00-40-30-400A | Núcleo › Início › Mural de avisos gerais (leitura para todos, publicação pela gestão) | src/features/00-nucleo/20-inicio/components/MuralAvisos.tsx | nao-verificado |
+| FTT-00-40-30-600A | Núcleo › Início › Mural de avisos (tabela e permissões) | supabase/migrations/20261203000004_avisos.sql | nao-verificado |
+| FTT-00-40-30-720A | Núcleo › Início › Testes de permissão do mural de avisos | supabase/testes/40_avisos.sql | nao-verificado |
+| FTT-00-40-40-200A | Núcleo › Início › Notificações de atualização do app (o que mudou em cada versão) | src/features/00-nucleo/20-inicio/novidades.ts | nao-verificado |
+| FTT-00-40-40-400A | Núcleo › Início › Notificações com as atualizações do app | src/features/00-nucleo/20-inicio/components/Novidades.tsx | nao-verificado |
 | FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (sanfona: filhas surgem empurrando as outras áreas) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |
