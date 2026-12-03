@@ -9,7 +9,7 @@ import { Botao } from '@/components/ui';
 import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
 import type { Ambiente, Cliente, Configuracao, Negocio } from '../../00-base/schemas';
-import { descontoLiberado } from '../../00-base/logic';
+import { descontoLiberado, rotuloVersao } from '../../00-base/logic';
 import { hoje, useComercial } from '../../00-base/store';
 import { emDias } from '../../00-base/acoes-agenda';
 import { parametrosDoNegocio, propostaDoNegocio } from '../../30-negociacao/doNegocio';
@@ -37,7 +37,7 @@ function Cabecalho({ cliente, negocio, config }: { readonly cliente: Cliente; re
           {linhas.map(([k, v]) => <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
         </dl>
         <div className="text-right">
-          <p className="text-[11px] tracking-[0.2em] text-[#BB5929] uppercase">Orçamento · R{negocio.versaoProjeto}</p>
+          <p className="text-[11px] tracking-[0.2em] text-[#BB5929] uppercase">Orçamento{negocio.versaoProjeto > 0 ? ` · ${rotuloVersao(negocio.versaoProjeto)}` : ''}</p>
           <p className="text-[12px] text-zinc-500">{dataPorExtenso(hoje())}</p>
         </div>
       </div>

@@ -138,3 +138,13 @@ export function calcularProposta(e: EntradaProposta, p: Parametros = PARAMETROS_
     parcelas: e.parcelas, valorParcela, juros, totalCliente: arred(negociado + juros), custosTotais, lucro, margemPct,
   };
 }
+
+/**
+ * "Chegar em R$": o desconto (em %, com duas casas, como o banco guarda) que leva a tabela ao valor ideal.
+ * O markup não muda: o desconto segue as alçadas. Nulo quando não dá (sem tabela, alvo zerado ou acima da tabela).
+ */
+export function descontoParaChegarEm(tabela: number, alvo: number): number | null {
+  if (!(tabela > 0) || !(alvo > 0) || alvo > tabela) return null;
+  // Arredonda o % para baixo: o valor fica igual ou um pouco acima do pedido, nunca abaixo.
+  return Math.floor((1 - alvo / tabela) * 10000 + 1e-9) / 100;
+}

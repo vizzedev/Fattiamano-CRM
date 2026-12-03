@@ -3,16 +3,16 @@
  * Título: Comercial › Negociação › Ambientes (importação do PROMOB) e itens soltos lançados à mão
  * BREX:   FTT-00-00-00-022A
  */
-import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { AlertTriangle, FolderUp, Plus, Trash2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
 import { brl } from '@/lib/formato';
 import type { Ambiente, Negocio } from '../../00-base/schemas';
 import { alternarAmbiente, trocarAmbientes } from '../../00-base/acoes-negocio';
 import { novoId } from '../../00-base/store';
-import { lerPastaPromob } from '../promob';
+import { AreaSoltar, BotoesImportar, useImportacao } from '../../90-promob/components/ImportarPromob';
+import { rotuloVersao } from '../../00-base/logic';
 
-const PASTA = { webkitdirectory: '', directory: '' };
 const CAMPO = 'h-10 w-full clay-campo rounded-xl px-3 text-sm';
 
 /** Ambientes que vieram sem valor ou sem descrição: costuma ser arquivo do PROMOB ilegível. */
@@ -24,31 +24,6 @@ function problemasDaImportacao(ambientes: readonly Ambiente[]): string {
     semDescricao.length > 0 ? `sem descrição: ${semDescricao.join(', ')}` : '',
   ].filter(Boolean);
   return partes.length > 0 ? `Confira o PROMOB, ${partes.join('; ')}. Esses arquivos podem estar corrompidos; desmarque o ambiente ou importe de novo.` : '';
-}
-
-function BotaoImportar({ negocio, autor }: { readonly negocio: Negocio; readonly autor: string }) {
-  const [erro, setErro] = useState('');
-  async function escolher(e: ChangeEvent<HTMLInputElement>) {
-    const arquivos = [...(e.currentTarget.files ?? [])];
-    if (arquivos.length === 0) return;
-    try {
-      const r = await lerPastaPromob(arquivos);
-      if (r.ambientes.length === 0) { setErro('Nenhum ambiente encontrado. Escolha a pasta que tem as subpastas dados, descrição e detalhes.'); return; }
-      setErro('');
-      trocarAmbientes(negocio.id, r.ambientes, autor);
-    } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não foi possível ler a pasta.');
-    }
-  }
-  return (
-    <div className="flex flex-col items-end gap-1">
-      <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-2xl border border-borda/70 px-3 text-sm font-medium whitespace-nowrap hover:bg-fundo">
-        <FolderUp size={15} aria-hidden /> Importar PROMOB
-        <input type="file" multiple className="sr-only" {...PASTA} onChange={(e) => void escolher(e)} />
-      </label>
-      {erro ? <p role="alert" className="max-w-xs text-right text-xs text-erro">{erro}</p> : null}
-    </div>
-  );
 }
 
 /** Lançamento manual de um item solto: produto, quantidade e custo unitário (a venda sai pelo markup). */
@@ -131,16 +106,19 @@ interface Props {
 export function ListaAmbientes({ negocio, autor, markup, travada }: Props) {
   const soltos = negocio.tipo === 'soltos';
   const aviso = soltos ? '' : problemasDaImportacao(negocio.ambientes.filter((a) => a.ativo));
-  const titulo = soltos ? 'Itens' : `Ambientes${negocio.versaoProjeto > 0 ? ` · R${negocio.versaoProjeto}` : ''}`;
-  const vazio = soltos ? 'Lance os itens abaixo ou importe a pasta do PROMOB.' : 'Importe a pasta exportada do PROMOB para montar a proposta.';
+  const imp = useImportacao(negocio, autor);
+  const titulo = soltos ? 'Itens' : `Ambientes${negocio.versaoProjeto > 0 ? ` · ${rotuloVersao(negocio.versaoProjeto)}` : ''}`;
+  const vazio = soltos ? 'Lance os itens abaixo ou importe do Promob.' : 'Solte aqui os arquivos exportados do Promob (.txt ou PDF, um por ambiente) ou use o botão "Arquivos do Promob".';
   const remover = (id: string) => trocarAmbientes(negocio.id, negocio.ambientes.filter((a) => a.id !== id), autor, 'manual');
   return (
-    <Painel titulo={titulo} acao={travada ? null : <BotaoImportar negocio={negocio} autor={autor} />}>
-      {negocio.ambientes.length === 0 ? <p className="text-sm text-texto-suave">{vazio}</p> : null}
+    <Painel titulo={titulo} acao={travada ? null : <BotoesImportar imp={imp} />}>
+      <AreaSoltar imp={imp} ativa={!travada}>
+      {negocio.ambientes.length === 0 ? <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">{vazio}</p> : null}
       {aviso ? <p role="alert" className="mb-2 flex gap-2 rounded-xl bg-alerta/10 p-2.5 text-xs text-alerta"><AlertTriangle size={15} aria-hidden className="mt-px shrink-0" />{aviso}</p> : null}
       <ul className="divide-y divide-borda">
         {negocio.ambientes.map((a) => <LinhaAmbiente key={a.id} a={a} {...{ negocio, markup, travada }} removivel={soltos && !travada} remover={remover} />)}
       </ul>
+      </AreaSoltar>
       {soltos && !travada ? <NovoItemSolto negocio={negocio} autor={autor} markup={markup} /> : null}
     </Painel>
   );

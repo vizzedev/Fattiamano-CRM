@@ -39,7 +39,7 @@ export function marcarPerdido(id: string, motivo: string, autor: string): void {
 /** Troca os ambientes (importação do PROMOB) ou a lista de itens soltos lançados à mão. */
 export function trocarAmbientes(id: string, ambientes: readonly Ambiente[], autor: string, origem: 'promob' | 'manual' = 'promob'): void {
   const texto = (versao: number) => (origem === 'promob'
-    ? `Projeto R${versao} importado do PROMOB, ${ambientes.length} ambientes.`
+    ? `Projeto R${versao - 1} importado do PROMOB, ${ambientes.length} ambientes.`
     : `Itens atualizados: ${ambientes.length} ${ambientes.length === 1 ? 'item' : 'itens'}.`);
   alterarNegocio(id, (n) => ({ ...n, ambientes, versaoProjeto: n.versaoProjeto + 1, aprovacao: undefined, atividades: [novaAtividade(texto(n.versaoProjeto + 1), autor, 'projeto'), ...n.atividades] }));
   auditar(autor, 'Importação PROMOB', `${nomeDoNegocio(id)}: ${ambientes.length} ${origem === 'promob' ? 'ambientes' : 'itens lançados'}.`);

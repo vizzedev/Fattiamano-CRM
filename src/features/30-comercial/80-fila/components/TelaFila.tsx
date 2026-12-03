@@ -15,6 +15,7 @@ import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { definirProjetista } from '../acoes';
 import { BRIEFING_VAZIO, MODELO_DE_PARTIDA, progressoDoBriefing } from '../briefing';
 import { ABAS_FILA, naAba, ordenarFila, ROTULO_ABA, ROTULO_SITUACAO, situacaoDoPedido, TOM_SITUACAO, type AbaFila } from '../fila';
+import { rotuloVersao } from '../../00-base/logic';
 
 /** Gestão da fila: passa o pedido para qualquer projetista. */
 const GESTAO_FILA: ReadonlySet<string> = new Set(['diretoria', 'gerente_comercial', 'supervisao_tecnica']);
@@ -69,7 +70,7 @@ function Detalhes({ n }: { readonly n: Negocio }) {
       <Prazo prazo={n.pedido?.prazo ?? ''} />
       <span>pedido por {n.pedido?.pedidoPor || n.vendedora}</span>
       <span>com {n.projetista || 'ninguém'}</span>
-      {n.versaoProjeto > 0 ? <span>R{n.versaoProjeto}{valor ? ` · ${brl(valor)}` : ''}</span> : null}
+      {n.versaoProjeto > 0 ? <span>{rotuloVersao(n.versaoProjeto)}{valor ? ` · ${brl(valor)}` : ''}</span> : null}
     </p>
   );
 }

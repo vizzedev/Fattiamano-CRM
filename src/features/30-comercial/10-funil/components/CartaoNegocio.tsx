@@ -9,7 +9,7 @@ import { brlCurto, dataRelativa, agoraNaLoja } from '@/lib/formato';
 import { irPara } from '../../00-base/acoes-agenda';
 import { codigoDoNegocio, etapaVizinha } from '../../00-base/funis';
 import { compromissoDaEtapa, PENDENTES, responsavelDaEtapa, textoResponsavel } from '../../00-base/etapas';
-import { alertaDoNegocio, textoDoAlerta } from '../../00-base/logic';
+import { alertaDoNegocio, rotuloVersao, textoDoAlerta } from '../../00-base/logic';
 import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { ROTULO_ETAPA, type Bloqueio, type Cliente, type Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
@@ -30,7 +30,7 @@ function textoDoValor(n: Negocio, p: Proposta | null): string {
   const tipo = n.tipo === 'soltos' ? 'Móveis soltos' : 'Planejados';
   if (!p) return tipo;
   const valor = n.contrato ? p.totalCliente : p.negociado;
-  return `${brlCurto(valor)} · ${n.tipo === 'soltos' ? tipo : `R${n.versaoProjeto}`}`;
+  return `${brlCurto(valor)} · ${n.tipo === 'soltos' ? tipo : rotuloVersao(n.versaoProjeto) || 'sem projeto'}`;
 }
 
 /** Linha de apoio: data do compromisso, prazo da etapa ou valor. */

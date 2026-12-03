@@ -12,6 +12,7 @@ import { ROTULO_CAPTACAO, type Cliente, type Negocio, type PedidoAprovacao } fro
 import { EditarCaptacao } from './EditarCaptacao';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { useComercial } from '../../00-base/store';
+import { rotuloVersao } from '../../00-base/logic';
 
 function Linha({ rotulo, valor, forte = false }: { readonly rotulo: string; readonly valor: string; readonly forte?: boolean }) {
   return (
@@ -38,7 +39,7 @@ function ListaPessoas({ negocio, cliente }: { readonly negocio: Negocio; readonl
       <Linha rotulo="Quem trouxe" valor={trouxe} />
       <Linha rotulo="Arquiteto" valor={negocio.arquiteto ? `${negocio.arquiteto} · RT ${negocio.rtPct}%` : '—'} />
       <Linha rotulo="Próximo contato" valor={data(negocio.proximoContato)} />
-      {planejados ? <Linha rotulo="Projeto" valor={negocio.versaoProjeto > 0 ? `R${negocio.versaoProjeto}` : 'Sem projeto'} /> : null}
+      {planejados ? <Linha rotulo="Projeto" valor={negocio.versaoProjeto > 0 ? rotuloVersao(negocio.versaoProjeto) : 'Sem projeto'} /> : null}
     </>
   );
 }

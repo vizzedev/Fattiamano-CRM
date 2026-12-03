@@ -16,6 +16,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-promob',
+    data: '2026-12-03',
+    titulo: 'Importação do Promob peça por peça',
+    itens: [
+      'Na mesa, "Arquivos do Promob" aceita vários .txt ou PDF de uma vez, um por ambiente; dá para arrastar e soltar',
+      'Só os ambientes que vieram são trocados; os textos já revisados ficam',
+      'Cor, puxador, ferragem e "incluso" vêm sugeridos a partir das peças, e a soma é conferida com o total do arquivo',
+      '"Chegar em" calcula o desconto para o valor que o cliente aceita',
+      'A primeira versão do projeto agora é a R0, como no orçamento da loja',
+    ],
+  },
+  {
     id: '2026-12-03-fila',
     data: '2026-12-03',
     titulo: 'Fila de orçamentos e briefing',
