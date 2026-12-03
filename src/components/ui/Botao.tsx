@@ -10,7 +10,7 @@ type Variante = 'primario' | 'secundario' | 'fantasma';
 const ESTILO: Readonly<Record<Variante, string>> = {
   primario: 'clay-primario text-white hover:brightness-105 active:translate-y-px disabled:opacity-60',
   secundario: 'clay text-texto hover:text-primaria active:clay-afundado',
-  fantasma: 'text-texto-suave hover:bg-white/70 hover:text-texto',
+  fantasma: 'text-texto-suave hover:bg-superficie/70 hover:text-texto',
 };
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

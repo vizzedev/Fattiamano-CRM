@@ -30,7 +30,7 @@ export function Insights({ papel }: { readonly papel: Papel }) {
       <div className="hidden gap-1.5 sm:flex">
         {dicas.map((d, j) => (
           <button key={d.titulo} type="button" aria-label={`Ver dica ${j + 1}`} aria-pressed={j === i % dicas.length} onClick={() => setI(j)}
-            className={`h-2 rounded-full transition-all ${j === i % dicas.length ? 'w-5 bg-chumbo' : 'w-2 bg-chumbo/25 hover:bg-chumbo/50'}`} />
+            className={`h-2 rounded-full transition-all ${j === i % dicas.length ? 'w-5 bg-texto' : 'w-2 bg-texto/25 hover:bg-texto/50'}`} />
         ))}
       </div>
     </section>

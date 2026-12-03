@@ -38,7 +38,7 @@ function Detalhe({ negocio }: { readonly negocio: Negocio }) {
 
 function FaixaBloqueio({ b }: { readonly b: Bloqueio }) {
   return (
-    <div className="mt-1.5 rounded-xl bg-chumbo/8 px-2.5 py-1.5 text-xs">
+    <div className="mt-1.5 rounded-xl bg-texto/8 px-2.5 py-1.5 text-xs">
       <p className="flex items-center gap-1 font-semibold"><Lock size={12} aria-hidden /> {b.motivo}</p>
       <p className="text-texto-suave">Previsão {dataRelativa(b.previsao)}{b.proximaAcao ? ` · ${b.proximaAcao}` : ''}</p>
     </div>

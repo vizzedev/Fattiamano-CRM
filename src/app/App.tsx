@@ -42,7 +42,7 @@ function Protegida({ perfil, area, children }: { readonly perfil: Perfil; readon
 
 function Carregando() {
   return (
-    <div className="flex min-h-dvh items-center justify-center" role="status" aria-label="Carregando">
+    <div className="flex altura-tela items-center justify-center" role="status" aria-label="Carregando">
       <img src="/marca/simbolo.png" alt="" className="h-12 w-12 animate-pulse" />
     </div>
   );
@@ -53,7 +53,7 @@ export function App() {
   if (sessao.isPending) return <Carregando />;
   if (sessao.isError) {
     return (
-      <main className="flex min-h-dvh items-center justify-center px-4">
+      <main className="flex altura-tela items-center justify-center px-4">
         <div className="max-w-sm clay rounded-3xl p-6">
           <h1 className="text-lg font-semibold">Não foi possível abrir o sistema</h1>
           <p className="mt-2 text-sm text-texto-suave">{sessao.error.message}</p>

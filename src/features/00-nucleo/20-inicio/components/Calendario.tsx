@@ -26,7 +26,7 @@ function Dia({ data, hoje, feriado }: { readonly data: string | null; readonly h
     <span
       title={feriado ? `${feriado.nome} · ${ROTULO_ESFERA[feriado.esfera]}` : undefined}
       aria-current={eHoje ? 'date' : undefined}
-      className={`flex aspect-square items-center justify-center rounded-full text-sm tabular-nums ${cor} ${eHoje ? 'font-bold ring-2 ring-chumbo ring-offset-2' : ''}`}
+      className={`flex aspect-square items-center justify-center rounded-full text-sm tabular-nums ${cor} ${eHoje ? 'font-bold ring-2 ring-texto ring-offset-2 ring-offset-superficie' : ''}`}
     >
       {Number(data.slice(8))}
     </span>

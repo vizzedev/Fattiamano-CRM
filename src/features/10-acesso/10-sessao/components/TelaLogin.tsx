@@ -37,7 +37,7 @@ export function TelaLogin() {
   }
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+    <main className="grid altura-tela lg:grid-cols-[1.1fr_1fr]">
       <section className="relative hidden flex-col justify-between bg-chumbo p-12 text-white lg:flex">
         <img src="/marca/logo-branco.png" alt="Fattiamano" className="w-56" />
         <div className="max-w-md">

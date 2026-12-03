@@ -8,7 +8,11 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import '@/styles/tokens.css';
+import { aplicarPreferencias, ControlesTela, lerPreferencias } from '@/features/00-nucleo';
 import { App } from './App';
+
+// Tema e escala antes do primeiro desenho, para a tela não piscar no tema errado.
+aplicarPreferencias(lerPreferencias());
 
 const clienteConsultas = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 const raiz = document.getElementById('root');
@@ -19,6 +23,7 @@ createRoot(raiz).render(
     <QueryClientProvider client={clienteConsultas}>
       <BrowserRouter>
         <App />
+        <ControlesTela />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

@@ -85,7 +85,7 @@ export function TelaOrcamento() {
         <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Mesa de negociação</Link>
         <Botao onClick={() => window.print()}><Printer size={16} aria-hidden /> Imprimir ou salvar PDF</Botao>
       </div>
-      <article className="area-impressao mx-auto w-full max-w-[210mm] overflow-hidden rounded-xl border border-borda bg-white text-zinc-900">
+      <article className="tema-claro area-impressao mx-auto w-full max-w-[210mm] overflow-hidden rounded-xl border border-borda bg-white text-zinc-900">
         <Cabecalho cliente={cliente} negocio={negocio} config={config} />
         <div className="flex flex-col gap-3 px-8 py-6">
           {negocio.ambientes.filter((a) => a.ativo).map((a) => <CartaoAmbiente key={a.id} a={a} valor={a.custoFabrica * config.parametros.markup} />)}

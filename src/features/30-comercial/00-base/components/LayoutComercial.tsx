@@ -47,7 +47,7 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
       {abas.length > 1 ? (
         <nav aria-label="Abas da seção" className="clay-afundado flex max-w-full gap-1 self-start overflow-x-auto rounded-full p-1.5">
           {abas.map((a) => (
-            <NavLink key={a.rota} to={a.rota} end className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all duration-200 ${isActive ? 'clay-primario text-white' : 'text-texto-suave hover:bg-white/80 hover:text-texto'}`}>
+            <NavLink key={a.rota} to={a.rota} end className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all duration-200 ${isActive ? 'clay-primario text-white' : 'text-texto-suave hover:bg-superficie/80 hover:text-texto'}`}>
               {a.rotulo}{a.rota === '/comercial/aprovacoes' && pendentes > 0 ? ` (${pendentes})` : ''}
             </NavLink>
           ))}

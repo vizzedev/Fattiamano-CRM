@@ -7,3 +7,5 @@ export { Estrutura } from './10-layout/components/Estrutura';
 export { abasPara, maeAtiva, maesPara, secaoAtiva, type AbaMenu, type MaeMenu, type SecaoMenu } from './10-layout/menu';
 export { PaginaEmConstrucao } from './10-layout/components/PaginaEmConstrucao';
 export { PaginaInicio } from './20-inicio/components/PaginaInicio';
+export { aplicarPreferencias, lerPreferencias } from './30-preferencias/preferencias';
+export { ControlesTela } from './30-preferencias/components/ControlesTela';

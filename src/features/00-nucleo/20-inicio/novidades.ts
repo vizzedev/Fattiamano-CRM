@@ -16,6 +16,12 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-tema',
+    data: '2026-12-03',
+    titulo: 'Tema escuro e escala da tela',
+    itens: ['Botão no canto inferior direito: deixe o mouse em cima por 1,5 s para abrir', 'Tema claro ou escuro, com o azul da marca', 'Escala da tela em 75%, 100% ou 150%'],
+  },
+  {
     id: '2026-12-03-inicio',
     data: '2026-12-03',
     titulo: 'Tela inicial com gadgets',

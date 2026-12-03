@@ -1,11 +1,13 @@
 /**
  * DMC:    FTT-00-10-00-400A
- * Título: Núcleo › Design system › Tokens (manual de marca Fattiamano e utilitários clay)
+ * Título: Núcleo › Design system › Tokens (manual de marca Fattiamano, tema escuro, escala e utilitários clay)
  * BREX:   FTT-00-00-00-022A
  */
 @import 'tailwindcss';
 
-:root {
+:root,
+.tema-claro {
+  color-scheme: light;
   --cor-primaria: #bb5929; /* Terracota, Pantone 7584C */
   --cor-primaria-escura: #9a4520;
   --cor-primaria-suave: #f6e9e1;
@@ -39,6 +41,53 @@
   --clay-areia: #f2eee7;
   --clay-areia-forte: #ddd5c8;
   --clay-sombra: 56 61 75; /* Chumbo, em RGB, para as sombras */
+  --clay-brilho: 0.9; /* Força do brilho interno do volume */
+  --cor-campo: #fdfbf8;
+  --cor-menu: #383d4b; /* Barra lateral: o chumbo da arte do login */
+  --escala: 1;
+}
+
+/* Tema escuro: o chumbo da marca vira a base; terracota, petróleo e pastéis ganham
+ * versões com contraste para fundo escuro. Só na tela: impressão continua clara.
+ * Documentos para imprimir usam .tema-claro e ficam claros mesmo no tema escuro. */
+@media screen {
+  :root[data-tema='escuro'] {
+    color-scheme: dark;
+    --cor-primaria: #d7733f;
+    --cor-primaria-escura: #f2a77f;
+    --cor-primaria-suave: #4a3a36;
+    --cor-petroleo: #5cbcc7;
+    --cor-fundo: #262a34;
+    --cor-superficie: #343946;
+    --cor-texto: #f1ede6;
+    --cor-texto-suave: #aab0bd;
+    --cor-borda: #4a5062;
+    --cor-sucesso: #7cc873;
+    --cor-alerta: #e9ad4c;
+    --cor-erro: #f2786e;
+    --clay-lilas: #393651;
+    --clay-lilas-forte: #5b5391;
+    --clay-ceu: #2d3c4c;
+    --clay-ceu-forte: #3d6386;
+    --clay-pessego: #45382f;
+    --clay-pessego-forte: #87603f;
+    --clay-menta: #2b4138;
+    --clay-menta-forte: #3d7a5e;
+    --clay-coral: #463230;
+    --clay-coral-forte: #92584a;
+    --clay-areia: #383731;
+    --clay-areia-forte: #5c574c;
+    --clay-sombra: 0 0 0;
+    --clay-brilho: 0.07;
+    --cor-campo: #2a2f3a;
+    --cor-menu: #1d2029;
+  }
+}
+
+/* Escala da tela (75%, 100%, 150%): o zoom vale para o app inteiro; a altura da
+ * janela é compensada para o layout continuar cobrindo a tela toda. */
+html {
+  zoom: var(--escala);
 }
 
 @theme inline {
@@ -46,6 +95,7 @@
   --color-primaria-escura: var(--cor-primaria-escura);
   --color-primaria-suave: var(--cor-primaria-suave);
   --color-chumbo: var(--cor-chumbo);
+  --color-menu: var(--cor-menu);
   --color-petroleo: var(--cor-petroleo);
   --color-fundo: var(--cor-fundo);
   --color-superficie: var(--cor-superficie);
@@ -66,7 +116,7 @@
   box-shadow:
     0 10px 24px -8px rgb(var(--clay-sombra) / 0.16),
     0 2px 4px rgb(var(--clay-sombra) / 0.04),
-    inset 0 2px 3px rgb(255 255 255 / 0.9),
+    inset 0 2px 3px rgb(255 255 255 / var(--clay-brilho)),
     inset 0 -3px 6px rgb(var(--clay-sombra) / 0.05);
 }
 
@@ -79,18 +129,24 @@
 }
 
 @utility clay-afundado {
-  background-color: rgb(255 255 255 / 0.55);
+  background-color: color-mix(in srgb, var(--cor-superficie) 55%, transparent);
   box-shadow:
     inset 0 2px 5px rgb(var(--clay-sombra) / 0.12),
-    inset 0 -2px 4px rgb(255 255 255 / 0.9);
+    inset 0 -2px 4px rgb(255 255 255 / var(--clay-brilho));
+}
+
+/* Altura da janela já descontado o zoom da escala. */
+@utility altura-tela {
+  min-height: calc(100dvh / var(--escala));
 }
 
 @utility clay-campo {
   border: 1px solid transparent;
-  background-color: #fdfbf8;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto);
   box-shadow:
     inset 0 2px 4px rgb(var(--clay-sombra) / 0.09),
-    inset 0 -1px 2px rgb(255 255 255 / 0.9);
+    inset 0 -1px 2px rgb(255 255 255 / var(--clay-brilho));
 }
 
 html,
@@ -111,6 +167,9 @@ body {
   @page {
     size: A4;
     margin: 16mm 14mm;
+  }
+  html {
+    zoom: 1;
   }
   html,
   body {

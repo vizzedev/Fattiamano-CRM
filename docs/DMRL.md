@@ -12,7 +12,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-00-10-200A | Núcleo › Configuração › Leitura da configuração pública | src/lib/config.ts | nao-verificado |
 | FTT-00-00-10-300A | Núcleo › Configuração › Cliente Supabase | src/lib/supabase.ts | nao-verificado |
 | FTT-00-10-00-000A | Núcleo › Design system › Interface pública | src/components/ui/index.ts | nao-verificado |
-| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano e utilitários clay) | src/styles/tokens.css | nao-verificado |
+| FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano, tema escuro, escala e utilitários clay) | src/styles/tokens.css | nao-verificado |
 | FTT-00-10-10-400A | Núcleo › Design system › Botão (pílula em clay) | src/components/ui/Botao.tsx | nao-verificado |
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
@@ -32,6 +32,9 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-40-30-720A | Núcleo › Início › Testes de permissão do mural de avisos | supabase/testes/40_avisos.sql | nao-verificado |
 | FTT-00-40-40-200A | Núcleo › Início › Notificações de atualização do app (o que mudou em cada versão) | src/features/00-nucleo/20-inicio/novidades.ts | nao-verificado |
 | FTT-00-40-40-400A | Núcleo › Início › Notificações com as atualizações do app | src/features/00-nucleo/20-inicio/components/Novidades.tsx | nao-verificado |
+| FTT-00-50-00-200A | Núcleo › Preferências › Tema (claro ou escuro) e escala da tela, lembrados no navegador | src/features/00-nucleo/30-preferencias/preferencias.ts | nao-verificado |
+| FTT-00-50-00-700A | Núcleo › Preferências › Testes da leitura do tema e da escala | src/features/00-nucleo/30-preferencias/preferencias.test.ts | nao-verificado |
+| FTT-00-50-10-400A | Núcleo › Preferências › Botão flutuante de tema e escala (abre após 1,5 s com o mouse em cima) | src/features/00-nucleo/30-preferencias/components/ControlesTela.tsx | nao-verificado |
 | FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (sanfona: filhas surgem empurrando as outras áreas) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |

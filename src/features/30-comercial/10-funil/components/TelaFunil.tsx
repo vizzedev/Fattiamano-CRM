@@ -99,10 +99,10 @@ function Coluna({ numero, etapa, papel, negocios, clientes, soltar, autor }: Pro
     >
       <h2 style={{ backgroundColor: `var(--clay-${pastel}-forte)` }} className="flex items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3 text-sm font-semibold shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]">
         <span className="flex items-center gap-1.5"><span className="text-[11px] opacity-60">{numero}</span>{ROTULO_ETAPA[etapa]}</span>
-        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/55 px-1.5 text-xs">{negocios.length}</span>
+        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/55 px-1.5 text-xs">{negocios.length}</span>
       </h2>
       <p className="px-2 text-[11px] text-texto-suave">SLA: <strong className="text-texto">{SLA_ETAPA[etapa]}</strong> · {ROTULO_PAPEL_ETAPA[papel]}</p>
-      {automacao ? <p className="mx-1 flex items-start gap-1 rounded-2xl bg-white/60 px-2.5 py-1.5 text-[11px] text-primaria-escura"><Zap size={11} aria-hidden className="mt-0.5 shrink-0" />{automacao}</p> : null}
+      {automacao ? <p className="mx-1 flex items-start gap-1 rounded-2xl bg-superficie/60 px-2.5 py-1.5 text-[11px] text-primaria-escura"><Zap size={11} aria-hidden className="mt-0.5 shrink-0" />{automacao}</p> : null}
       {negocios.length === 0 ? <p className="px-1 py-4 text-center text-xs text-texto-suave">Arraste um negócio para cá.</p> : null}
       {negocios.map((n) => <CartaoNegocio key={n.id} negocio={n} cliente={clientes.find((c) => c.id === n.clienteId)} autor={autor} />)}
     </div>

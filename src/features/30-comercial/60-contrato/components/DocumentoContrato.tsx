@@ -72,7 +72,7 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
 export function DocumentoContrato(props: Props) {
   const { numero, dataExtenso, secoes, cliente, empresa, negocio } = props;
   return (
-    <article className="area-impressao mx-auto max-w-[210mm] rounded-xl border border-borda bg-white p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
+    <article className="tema-claro area-impressao mx-auto max-w-[210mm] rounded-xl border border-borda bg-white p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
       <header className="mb-6 border-b-2 border-zinc-900 pb-3 text-center">
         <p className="text-xs font-semibold tracking-widest">{empresa.cabecalho}</p>
         <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>

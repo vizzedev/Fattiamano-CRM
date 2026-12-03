@@ -22,7 +22,7 @@ function ItemAviso({ a, podeArquivar, arquivar }: { readonly a: Aviso; readonly 
     <li className={`rounded-3xl p-4 shadow-[inset_0_2px_3px_rgb(255_255_255/0.7)] ${COR_TOM[a.tom]}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="flex items-center gap-1.5 font-semibold">{a.fixado ? <Pin size={14} aria-label="Fixado" /> : null}{a.titulo}</p>
-        {podeArquivar ? <button type="button" onClick={() => arquivar(a.id)} aria-label={`Arquivar o aviso ${a.titulo}`} title="Arquivar" className="rounded-full p-1 text-texto-suave hover:bg-white/60 hover:text-texto"><X size={14} aria-hidden /></button> : null}
+        {podeArquivar ? <button type="button" onClick={() => arquivar(a.id)} aria-label={`Arquivar o aviso ${a.titulo}`} title="Arquivar" className="rounded-full p-1 text-texto-suave hover:bg-superficie/60 hover:text-texto"><X size={14} aria-hidden /></button> : null}
       </div>
       {a.texto ? <p className="mt-1 text-sm whitespace-pre-line">{a.texto}</p> : null}
       <p className="mt-2 text-[11px] text-texto-suave">{ROTULO_TOM[a.tom]} · {a.autor || 'Equipe'} · {DATA.format(new Date(a.created_at))}</p>
