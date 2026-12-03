@@ -18,6 +18,7 @@ import { Cronograma } from './Cronograma';
 import { ListaAmbientes } from './ListaAmbientes';
 import { PainelDre } from './PainelDre';
 import { PainelPagamento } from './PainelPagamento';
+import { BotaoApresentar, PainelVersoes } from '../../90-promob/components/Versoes';
 
 function Kpi({ rotulo, valor, destaque = false }: { readonly rotulo: string; readonly valor: string; readonly destaque?: boolean }) {
   return (
@@ -42,6 +43,25 @@ function Acoes({ negocio, liberado }: { readonly negocio: Negocio; readonly libe
   );
 }
 
+interface PropsTopo {
+  readonly negocio: Negocio;
+  readonly perfil: Perfil;
+  readonly liberado: boolean;
+  readonly total: number;
+}
+
+function Topo({ negocio, perfil, liberado, total }: PropsTopo) {
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="sr-only">Mesa de negociação</h1>
+      <span className="flex flex-wrap items-center gap-2">
+        {liberado && negocio.ambientes.some((a) => a.ativo) ? <BotaoApresentar negocio={negocio} perfil={perfil} total={total} /> : null}
+        <Acoes negocio={negocio} liberado={liberado} />
+      </span>
+    </header>
+  );
+}
+
 export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { negocios, clientes, config } = useComercial();
@@ -58,10 +78,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4">
       <Link to={`/comercial/negocios/${negocio.id}`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {cliente?.nome ?? 'Negócio'}</Link>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="sr-only">Mesa de negociação</h1>
-        <Acoes negocio={negocio} liberado={liberado} />
-      </header>
+      <Topo negocio={negocio} perfil={perfil} liberado={liberado} total={p.negociado} />
       <AvisoSoLeitura mostrar={!edita} texto="Seu perfil só vê a mesa: os valores aparecem, mas não dá para mudar desconto, ambientes ou pagamento." />
       {travada ? (
         <p className="flex items-start gap-2 rounded-2xl bg-petroleo/10 p-3 text-sm text-petroleo">
@@ -78,6 +95,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <SoLeitura editar={edita}><ListaAmbientes negocio={negocio} autor={perfil.nome} markup={parametros.markup} travada={travada} /></SoLeitura>
+          <PainelVersoes negocio={negocio} />
           {p.negociado > 0 ? <Cronograma parcelas={parcelas} contas={config.contas} avisoPedido={entradaDepoisDoPedido(parcelas, negocio.pagamento.dataPedidoFabrica)} /> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-4">

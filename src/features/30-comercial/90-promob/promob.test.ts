@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Ambiente } from '../00-base/schemas';
 import { descontoParaChegarEm } from '../30-negociacao/logic';
-import { CORES_DE_PARTIDA, problemasDoCatalogo } from './cores';
+import { amostrasNoTexto, CORES_DE_PARTIDA, problemasDoCatalogo } from './cores';
 import { chaveDoAmbiente, importarLeituras, nomeLegivel } from './importar';
 import { decodificar, lerTxtDoPromob, numero, type PecaDoPromob } from './leitura';
 import { lerPdfDoPromob, type PedacoPdf } from './leituraPdf';
@@ -187,5 +187,15 @@ describe('chegar em R$', () => {
     expect(descontoParaChegarEm(436896.46, 400000)).toBe(8.44);
     expect(descontoParaChegarEm(1000, 1200)).toBeNull();
     expect(descontoParaChegarEm(0, 10)).toBeNull();
+  });
+});
+
+describe('amostras de cor no orçamento', () => {
+  it('acha as cores do catálogo no texto, sem ligar para acento e na ordem do texto', () => {
+    const achadas = amostrasNoTexto('MDP Off White e Macadamia; frentes em Cinamomo', CORES_DE_PARTIDA);
+    expect(achadas.map((c) => c.codigo)).toEqual(['OFW', 'MAC', 'CIN']);
+  });
+  it('não confunde pedaço de palavra com cor', () => {
+    expect(amostrasNoTexto('Brancoso', CORES_DE_PARTIDA)).toEqual([]);
   });
 });

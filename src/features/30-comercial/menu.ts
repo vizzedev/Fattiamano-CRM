@@ -27,7 +27,7 @@ export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
   },
   {
     area: 'comercial', rota: '/comercial/fila', rotulo: 'Fila de orçamentos', subtitulo: 'Pedidos ao projeto e briefing', icone: ClipboardList, recurso: 'fila',
-    abas: [{ rota: '/comercial/fila', rotulo: 'Fila de orçamentos' }, { rota: '/comercial/modelo-briefing', rotulo: 'Modelo do briefing', recurso: 'modelo_briefing' }],
+    abas: [{ rota: '/comercial/fila', rotulo: 'Fila de orçamentos' }, { rota: '/comercial/modelo-briefing', rotulo: 'Modelo do briefing', recurso: 'modelo_briefing' }, { rota: '/comercial/cores', rotulo: 'Cores do Promob', recurso: 'cores' }],
   },
   {
     area: 'comercial', rota: '/comercial/clientes', rotulo: 'Cadastros', subtitulo: 'Clientes e especificadores', icone: FolderOpen,

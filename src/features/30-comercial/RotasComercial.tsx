@@ -32,6 +32,7 @@ const TelaProjetistas = sobDemanda(() => import('./70-gestao/components/TelaProj
 const TelaRegras = sobDemanda(() => import('./70-gestao/components/TelaRegras').then((m) => m.TelaRegras));
 const TelaRotina = sobDemanda(() => import('./70-gestao/components/TelaRotina').then((m) => m.TelaRotina));
 const EditorModelo = sobDemanda(() => import('./80-fila/components/EditorModelo').then((m) => m.EditorModelo));
+const EditorCores = sobDemanda(() => import('./90-promob/components/EditorCores').then((m) => m.EditorCores));
 const TelaBriefing = sobDemanda(() => import('./80-fila/components/TelaBriefing').then((m) => m.TelaBriefing));
 const TelaFila = sobDemanda(() => import('./80-fila/components/TelaFila').then((m) => m.TelaFila));
 
@@ -67,6 +68,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="comissoes" element={<Exige perfil={perfil} recurso="gestao"><TelaComissoes /></Exige>} />
         <Route path="fila" element={<Exige perfil={perfil} recurso="fila"><TelaFila perfil={perfil} /></Exige>} />
         <Route path="modelo-briefing" element={<Exige perfil={perfil} recurso="modelo_briefing"><EditorModelo perfil={perfil} /></Exige>} />
+        <Route path="cores" element={<Exige perfil={perfil} recurso="cores"><EditorCores perfil={perfil} /></Exige>} />
         <Route path="negocios/:id/briefing" element={<Exige perfil={perfil} recurso="briefing"><TelaBriefing perfil={perfil} /></Exige>} />
         <Route path="rotina" element={<Exige perfil={perfil} recurso="rotina"><TelaRotina perfil={perfil} /></Exige>} />
         <Route path="paineis" element={<Exige perfil={perfil} recurso="gestao"><TelaPaineis /></Exige>} />

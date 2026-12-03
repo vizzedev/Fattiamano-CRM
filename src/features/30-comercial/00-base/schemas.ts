@@ -6,6 +6,8 @@
 import type { Briefing, ModeloBriefing } from '../80-fila/briefing';
 import type { Parametros } from '../30-negociacao/logic';
 import type { PlanoPagamento } from '../30-negociacao/pagamento';
+import type { CorDePlanejados } from '../90-promob/cores';
+import type { VersaoApresentada } from '../90-promob/versoes';
 
 export type TipoNegocio = 'planejados' | 'soltos';
 
@@ -164,6 +166,8 @@ export interface Configuracao {
   readonly responsaveis: ResponsaveisEtapa;
   /** Perguntas do briefing de planejados; vazio usa o modelo de partida. */
   readonly modeloBriefing?: ModeloBriefing | undefined;
+  /** Catálogo de cores do Promob; vazio usa as cores de partida. */
+  readonly cores?: readonly CorDePlanejados[] | undefined;
 }
 
 export interface RegistroAuditoria {
@@ -259,4 +263,6 @@ export interface Negocio {
   readonly bloqueio?: Bloqueio | undefined;
   readonly pedido?: PedidoOrcamento | undefined;
   readonly briefing?: Briefing | undefined;
+  /** Versões apresentadas ao cliente (foto de cada uma). */
+  readonly versoes?: readonly VersaoApresentada[] | undefined;
 }
