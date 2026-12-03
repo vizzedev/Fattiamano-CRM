@@ -12,6 +12,7 @@ import { alertaDoNegocio, etapasDoTipo, textoDoAlerta } from '../../00-base/logi
 import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { ROTULO_ETAPA, type Cliente, type Etapa, type Negocio } from '../../00-base/schemas';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { useComercial } from '../../00-base/store';
 
 const TH = 'px-3 py-3 text-left text-[11px] font-semibold tracking-wide text-texto-suave uppercase';
 const TD = 'px-3 py-3 align-top';
@@ -45,7 +46,8 @@ function CelulaSituacao({ n, agora }: { readonly n: Negocio; readonly agora: str
 function Linha({ n, cliente, mover }: { readonly n: Negocio; readonly cliente: Cliente | undefined; readonly mover: Props['mover'] }) {
   const agora = new Date().toISOString();
   const acao = acaoPrincipal(n, agora);
-  const valor = propostaDoNegocio(n)?.negociado;
+  const p = propostaDoNegocio(n, useComercial().config.parametros);
+  const valor = n.contrato ? p?.totalCliente : p?.negociado;
   const etapas = etapasDoTipo(n.tipo);
   return (
     <tr className="border-t border-borda">

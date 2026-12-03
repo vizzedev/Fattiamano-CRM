@@ -65,6 +65,7 @@ const prazosSchema = z.object({ entregaDias: z.number(), inicioMontagemDiasUteis
 const pagamentoSchema = z.object({
   entradaValor: z.number().optional(), entradaVezes: z.number(), dataPedidoFabrica: z.string(), contaEntradaId: z.string(),
   modalidade: z.enum(['pix', 'cartao']), parcelasSaldo: z.number(), diaVencimento: z.number(), contaSaldoId: z.string(),
+  parametros: z.record(z.string(), z.unknown()).optional(),
 });
 const responsaveisSchema = z.object(Object.fromEntries(ETAPAS_PLANEJADOS.map((e) => [e, z.enum(PAPEIS_DE_ETAPA)])));
 
@@ -128,8 +129,9 @@ export function linhaDoCompromisso(negocioId: string, c: Compromisso): Record<st
 export function pagamentoDaLinha(bruto: Record<string, unknown>, padrao: PlanoPagamento): PlanoPagamento {
   const r = pagamentoSchema.safeParse({ ...padrao, ...bruto });
   if (!r.success) return padrao;
-  const { entradaValor, ...resto } = r.data;
-  return entradaValor === undefined ? resto : { ...resto, entradaValor };
+  const { entradaValor, parametros, ...resto } = r.data;
+  const comEntrada = entradaValor === undefined ? resto : { ...resto, entradaValor };
+  return parametros === undefined ? comEntrada : { ...comEntrada, parametros: parametrosDaLinha(parametros) };
 }
 
 /** Parâmetros guardados em jsonb; chaves conhecidas por cima do padrão. */

@@ -51,18 +51,17 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
     <section className="quebra-pagina mt-10">
       <header className="flex items-end justify-between border-t-2 border-zinc-900 pt-3">
         <div>
-          <h2 className="text-sm font-bold">ANEXO 01 — MEMORIAL DESCRITIVO DOS AMBIENTES CONTRATADOS</h2>
+          <h2 className="text-sm font-bold">ANEXO 01 — MEMORIAL DESCRITIVO DOS {negocio.tipo === 'soltos' ? 'ITENS' : 'AMBIENTES'} CONTRATADOS</h2>
           <p className="text-[11px] text-zinc-600">Contrato {numero} | Cliente: {cliente.nome.toUpperCase()} | Projetista: {negocio.projetista || '—'}</p>
         </div>
-        <p className="text-right text-[11px]">Valor Base dos Ambientes<br /><strong className="text-sm">{brl(negociado)}</strong></p>
+        <p className="text-right text-[11px]">{negocio.tipo === 'soltos' ? 'Valor base dos itens' : 'Valor base dos ambientes'}<br /><strong className="text-sm">{brl(negociado)}</strong></p>
       </header>
       {memorial.map(({ ambiente: a, valor }) => (
         <div key={a.id} className="sem-quebra mt-3 rounded border border-zinc-300 p-3 text-[11.5px]">
           <p className="mb-1 flex justify-between font-bold"><span>{a.nome}</span><span>{brl(valor)}</span></p>
-          <p><strong>Cor / Acabamento:</strong> {a.cor || '-'}</p>
-          <p><strong>Puxadores:</strong> {a.puxador || '-'}</p>
-          <p><strong>Ferragens:</strong> {a.ferragem || '-'}</p>
-          <p><strong>Observações / Itens:</strong> {a.observacao || '-'}</p>
+          {([['Cor / Acabamento', a.cor], ['Puxadores', a.puxador], ['Ferragens', a.ferragem], ['Observações / Itens', a.observacao]] as const)
+            .filter(([, v]) => v.trim() !== '' && v.trim() !== '-')
+            .map(([k, v]) => <p key={k}><strong>{k}:</strong> {v}</p>)}
         </div>
       ))}
     </section>

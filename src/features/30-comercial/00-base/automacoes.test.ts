@@ -38,9 +38,9 @@ describe('automações da agenda', () => {
     agendar('t1', 'briefing', AG, 'T');
     expect([neg().etapa, neg().projetista]).toEqual(['briefing', 'Gabriel']);
   });
-  it('agendar briefing não troca a projetista que já existe', () => {
+  it('briefing com alguém que não é projetista não troca a projetista do negócio', () => {
     definir((e) => ({ ...e, negocios: [{ ...base, projetista: 'Letícia' }] }));
-    agendar('t1', 'briefing', AG, 'T');
+    agendar('t1', 'briefing', { ...AG, responsavel: 'Vendedora que não é projetista' }, 'T');
     expect(neg().projetista).toBe('Letícia');
   });
   it(`briefing realizado vai para Projeto com prazo de ${DIAS_PRAZO_PROJETO} dias`, () => {

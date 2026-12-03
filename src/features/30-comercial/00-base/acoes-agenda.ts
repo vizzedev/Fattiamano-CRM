@@ -6,7 +6,7 @@
 import { compromissoAtual, COMPROMISSO_DA_ETAPA, ROTULO_COMPROMISSO, ROTULO_STATUS, STATUS_INICIAL } from './etapas';
 import type { Atividade, Compromisso, Etapa, Negocio, StatusCompromisso, StatusManual, TipoCompromisso } from './schemas';
 import { ROTULO_ETAPA } from './schemas';
-import { alterarNegocio, auditar, hoje, novaAtividade, novoId } from './store';
+import { alterarNegocio, auditar, hoje, lerEstado, nomeDoNegocio, novaAtividade, novoId } from './store';
 
 export const DIAS_PRAZO_PROJETO = 15;
 export const DIAS_NUTRICAO = 30;
@@ -62,9 +62,10 @@ function trocarCompromisso(n: Negocio, tipo: TipoCompromisso, mudar: (c: Comprom
   return n.compromissos.map((c) => (c.id === atual.id ? mudar(c) : c));
 }
 
-/** No briefing, quem conduz vira a projetista do negócio se ainda não houver uma. */
+/** No briefing, quem conduz vira a projetista do negócio, se for uma projetista cadastrada. */
 function projetistaDoBriefing(n: Negocio, tipo: TipoCompromisso, responsavel: string): string {
-  return tipo === 'briefing' && !n.projetista ? responsavel : n.projetista;
+  const ehProjetista = lerEstado().profissionais.some((p) => p.tipo === 'projetista' && p.nome === responsavel);
+  return tipo === 'briefing' && ehProjetista ? responsavel : n.projetista;
 }
 
 /** Agenda (ou remarca) o compromisso e leva o card para a etapa dele. */
@@ -81,7 +82,7 @@ export function agendar(id: string, tipo: TipoCompromisso, d: DadosAgendamento, 
     const quando = `${d.inicio.slice(8, 10)}/${d.inicio.slice(5, 7)} às ${d.inicio.slice(11, 16)}`;
     return comAtividade({ ...base, compromissos, projetista: projetistaDoBriefing(base, tipo, d.responsavel) }, `${ROTULO_COMPROMISSO[tipo]} ${remarcando ? 'remarcada' : 'agendada'} para ${quando} (${d.local}, ${d.responsavel}).`, autor, 'contato');
   });
-  auditar(autor, 'Agendamento', `${ROTULO_COMPROMISSO[tipo]} no negócio ${id}: ${d.inicio}.`);
+  auditar(autor, 'Agendamento', `${ROTULO_COMPROMISSO[tipo]} de ${nomeDoNegocio(id)}: ${d.inicio.slice(8, 10)}/${d.inicio.slice(5, 7)}/${d.inicio.slice(0, 4)} às ${d.inicio.slice(11, 16)}.`);
 }
 
 /** Briefing realizado manda o projeto para a projetista, com prazo. */
@@ -115,5 +116,5 @@ export function classificarVisita(id: string, destino: Classificacao, autor: str
 
 export function marcarAssinado(id: string, autor: string): void {
   alterarNegocio(id, (n) => comAtividade({ ...n, assinadoEm: hoje(), situacao: 'ganho' }, 'Contrato assinado pelo cliente.', autor));
-  auditar(autor, 'Contrato assinado', `Negócio ${id}.`);
+  auditar(autor, 'Contrato assinado', `${nomeDoNegocio(id)}.`);
 }

@@ -79,11 +79,12 @@ function atividadesParaGravar(a: Negocio, d: Negocio, funcao: Operacao | null): 
 function operacoesDoNegocio(a: Negocio, d: Negocio, equipe: Equipe): Operacao[] {
   const ops: Operacao[] = [];
   const linhaA = linhaDoNegocio(a, equipe);
-  const linhaD = linhaDoNegocio(d, equipe);
   const funcao = funcaoDoBanco(a, d);
-  // A emissão do contrato leva o card para Contrato no banco; a etapa não vai pela gravação direta.
-  const semEtapa = funcao?.tipo === 'funcao' && funcao.nome === 'emitir_contrato';
-  if (!igual(linhaA, linhaD) && !semEtapa) ops.push({ tipo: 'alterar', tabela: 'negocios', id: d.id, campos: linhaD });
+  // A emissão do contrato leva o card para Contrato no banco: a etapa não vai pela gravação direta,
+  // mas o resto (pagamento com os parâmetros congelados) é gravado antes da função travar o pagamento.
+  const emissao = funcao?.tipo === 'funcao' && funcao.nome === 'emitir_contrato';
+  const linhaD = emissao ? { ...linhaDoNegocio(d, equipe), etapa: linhaA['etapa'], status: linhaA['status'] } : linhaDoNegocio(d, equipe);
+  if (!igual(linhaA, linhaD)) ops.push({ tipo: 'alterar', tabela: 'negocios', id: d.id, campos: linhaD });
   const comp = [...novos(a.compromissos, d.compromissos), ...mudados(a.compromissos, d.compromissos)];
   if (comp.length > 0) ops.push({ tipo: 'gravar', tabela: 'compromissos', linhas: comp.map((c) => linhaDoCompromisso(d.id, c)) });
   if (!funcao) mudados(a.ambientes, d.ambientes).forEach((x) => ops.push({ tipo: 'alterar', tabela: 'ambientes', id: x.id, campos: { ativo: x.ativo } }));

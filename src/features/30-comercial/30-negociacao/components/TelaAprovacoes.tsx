@@ -15,7 +15,7 @@ import { propostaDoNegocio } from '../doNegocio';
 
 function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; readonly nomeCliente: string; readonly perfil: Perfil }) {
   const [motivo, setMotivo] = useState('');
-  const p = propostaDoNegocio(negocio);
+  const p = propostaDoNegocio(negocio, useComercial().config.parametros);
   const pode = papelAprovaDesconto(perfil.papel, negocio.descontoPct);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-borda/70 p-4 md:flex-row md:items-center">

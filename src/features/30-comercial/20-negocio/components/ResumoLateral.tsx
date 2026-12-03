@@ -11,6 +11,7 @@ import { brl, data } from '@/lib/formato';
 import { ROTULO_CAPTACAO, type Cliente, type Negocio, type PedidoAprovacao } from '../../00-base/schemas';
 import { EditarCaptacao } from './EditarCaptacao';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { useComercial } from '../../00-base/store';
 
 function Linha({ rotulo, valor, forte = false }: { readonly rotulo: string; readonly valor: string; readonly forte?: boolean }) {
   return (
@@ -47,7 +48,7 @@ function PainelPessoas({ negocio, cliente, autor }: { readonly negocio: Negocio;
 }
 
 export function ResumoLateral({ negocio, cliente, autor }: { readonly negocio: Negocio; readonly cliente: Cliente | undefined; readonly autor: string }) {
-  const p = propostaDoNegocio(negocio);
+  const p = propostaDoNegocio(negocio, useComercial().config.parametros);
   return (
     <div className="flex flex-col gap-4">
       <Painel titulo="Proposta atual">

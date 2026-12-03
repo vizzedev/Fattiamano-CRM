@@ -68,5 +68,8 @@ export function etapaVizinha(n: Negocio, direcao: Direcao): Etapa | null {
 
 /** Código curto do negócio, para achar na tabela e no card. */
 export function codigoDoNegocio(n: Negocio): string {
-  return n.contrato?.numero ?? `FAT-${n.id.replace(/\D/g, '').padStart(3, '0')}`;
+  if (n.contrato) return n.contrato.numero;
+  // Ids do banco são UUID: os 6 primeiros caracteres bastam para achar o negócio e cabem no cartão.
+  const curto = n.id.length > 8 ? n.id.replace(/-/g, '').slice(0, 6).toUpperCase() : n.id.replace(/\D/g, '').padStart(3, '0');
+  return `FAT-${curto}`;
 }

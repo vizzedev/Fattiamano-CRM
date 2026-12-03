@@ -3,7 +3,7 @@
  * Título: Comercial › Negociação › Plano e cronograma de pagamento
  * BREX:   FTT-00-00-00-022A
  */
-import { arred, type ModalidadeSaldo, type Proposta } from './logic';
+import { arred, type ModalidadeSaldo, type Parametros, type Proposta } from './logic';
 
 export const MAX_VEZES_ENTRADA = 4;
 export const DIAS_ENTRE_PARCELAS_ENTRADA = 30;
@@ -18,6 +18,8 @@ export interface PlanoPagamento {
   readonly parcelasSaldo: number;
   readonly diaVencimento: number;
   readonly contaSaldoId: string;
+  /** Parâmetros (markup, juros, taxas) congelados na emissão do contrato: mudar os Parâmetros depois não mexe no que foi assinado. */
+  readonly parametros?: Parametros | undefined;
 }
 
 export interface Parcela {

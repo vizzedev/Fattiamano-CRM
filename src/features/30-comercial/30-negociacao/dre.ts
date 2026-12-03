@@ -28,7 +28,7 @@ export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADR
   const sobreVenda = (rotulo: string, pct: number): readonly [string, string, number] => [rotulo, `${pct}% da venda`, (venda * pct) / 100];
   const rt = e.rtPct ?? p.comissaoArquitetoPct;
   const brutas = [
-    ['Custo de fábrica (PROMOB)', 'custo', fab] as const,
+    ['Custo de fábrica', 'custo', fab] as const,
     sobreFabrica('Frete', p.fretePct),
     sobreFabrica('Montagem', p.montagemPct),
     sobreVenda('Imposto', p.impostoPct),

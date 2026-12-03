@@ -16,7 +16,7 @@ import { pendenciasParaContrato } from '../logic';
 import { FormCliente } from './FormCliente';
 
 function CartaoNegocioCliente({ n }: { readonly n: Negocio }) {
-  const p = propostaDoNegocio(n);
+  const p = propostaDoNegocio(n, useComercial().config.parametros);
   return (
     <Link to={`/comercial/negocios/${n.id}`} className="block clay rounded-3xl p-4 hover:border-primaria">
       <p className="flex items-center justify-between gap-2">

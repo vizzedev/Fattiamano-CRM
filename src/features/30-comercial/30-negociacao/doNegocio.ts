@@ -6,7 +6,7 @@
 import type { Negocio } from '../00-base/schemas';
 import { MAX_PARCELAS_CARTAO } from './cartao';
 import { dreDoNegocio, type Dre } from './dre';
-import { calcularProposta, PARAMETROS_PADRAO, type EntradaProposta, type Parametros, type Proposta } from './logic';
+import { calcularProposta, type EntradaProposta, type Parametros, type Proposta } from './logic';
 
 export function entradaDoNegocio(n: Negocio): EntradaProposta {
   return {
@@ -20,11 +20,17 @@ export function entradaDoNegocio(n: Negocio): EntradaProposta {
   };
 }
 
-/** Proposta do negócio, ou null quando ainda não há ambientes ativos. */
-export function propostaDoNegocio(n: Negocio, p: Parametros = PARAMETROS_PADRAO): Proposta | null {
-  return n.ambientes.some((a) => a.ativo) ? calcularProposta(entradaDoNegocio(n), p) : null;
+/** Contrato emitido calcula com os parâmetros congelados na emissão; antes disso, com os atuais. */
+export function parametrosDoNegocio(n: Negocio, atuais: Parametros): Parametros {
+  return n.contrato && n.pagamento.parametros ? n.pagamento.parametros : atuais;
 }
 
-export function dreDe(n: Negocio, p: Parametros = PARAMETROS_PADRAO): Dre | null {
-  return n.ambientes.some((a) => a.ativo) ? dreDoNegocio(entradaDoNegocio(n), p) : null;
+/** Proposta do negócio, ou null quando ainda não há ambientes ativos. */
+export function propostaDoNegocio(n: Negocio, p: Parametros): Proposta | null {
+  return n.ambientes.some((a) => a.ativo) ? calcularProposta(entradaDoNegocio(n), parametrosDoNegocio(n, p)) : null;
+}
+
+/** DRE do negócio (sempre com proposta: sem ambientes, os valores ficam zerados). */
+export function dreDe(n: Negocio, p: Parametros): Dre {
+  return dreDoNegocio(entradaDoNegocio(n), parametrosDoNegocio(n, p));
 }

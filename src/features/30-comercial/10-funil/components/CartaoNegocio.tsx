@@ -14,26 +14,35 @@ import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { ROTULO_ETAPA, type Bloqueio, type Cliente, type Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import type { Proposta } from '../../30-negociacao/logic';
 import { BotaoAcao } from './BotaoAcao';
 import { MenuCartao } from './MenuCartao';
 import { SeletorStatus } from './SeletorStatus';
 
 /** Prazo da etapa, quando ela tem um (projeto ou nutrição). */
 function textoDePrazo(n: Negocio): string | null {
-  if (n.etapa === 'projeto' && n.prazoProjeto) return `Entrega ${dataRelativa(n.prazoProjeto)}`;
+  if (n.etapa === 'projeto' && n.prazoProjeto) return n.status === 'pronto' ? 'Projeto pronto' : `Entrega ${dataRelativa(n.prazoProjeto)}`;
   return n.etapa === 'nutricao' && n.retomarEm ? `Retomar ${dataRelativa(n.retomarEm)}` : null;
+}
+
+/** Valor do negócio; com contrato, o total do contrato (inclui a taxa do cartão, quando houver). */
+function textoDoValor(n: Negocio, p: Proposta | null): string {
+  const tipo = n.tipo === 'soltos' ? 'Móveis soltos' : 'Planejados';
+  if (!p) return tipo;
+  const valor = n.contrato ? p.totalCliente : p.negociado;
+  return `${brlCurto(valor)} · ${n.tipo === 'soltos' ? tipo : `R${n.versaoProjeto}`}`;
 }
 
 /** Linha de apoio: data do compromisso, prazo da etapa ou valor. */
 function Detalhe({ negocio }: { readonly negocio: Negocio }) {
+  const { parametros } = useComercial().config;
   const c = compromissoDaEtapa(negocio);
   if (c && c.inicio !== '' && PENDENTES.has(c.status)) {
     return <><CalendarDays size={12} aria-hidden /> {dataRelativa(c.inicio)} às {c.inicio.slice(11, 16)} · {c.local}</>;
   }
   const prazo = textoDePrazo(negocio);
   if (prazo) return <>{prazo}</>;
-  const valor = propostaDoNegocio(negocio)?.negociado;
-  return <>{valor === undefined ? negocio.titulo : `${brlCurto(valor)} · R${negocio.versaoProjeto}`}</>;
+  return <>{textoDoValor(negocio, propostaDoNegocio(negocio, parametros))}</>;
 }
 
 function FaixaBloqueio({ b }: { readonly b: Bloqueio }) {

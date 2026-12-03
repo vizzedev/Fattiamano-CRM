@@ -63,6 +63,8 @@ function Conteudo({ negocio, cliente, estado, perfil, voltar }: { readonly negoc
   const liberado = negocio.contrato !== undefined || descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct));
   const proximo = `${String(estado.config.proximoContrato).padStart(5, '0')}/${new Date().getFullYear()}`;
   if (!liberado) return <Bloqueio titulo="Desconto ainda não aprovado" voltar={voltar}>O desconto de {negocio.descontoPct}% precisa de aprovação antes do contrato.</Bloqueio>;
+  const zerados = negocio.contrato ? [] : negocio.ambientes.filter((a) => a.ativo && a.custoFabrica <= 0).map((a) => a.nome);
+  if (zerados.length > 0) return <Bloqueio titulo="Ambiente sem valor" voltar={voltar}>Sem valor: {zerados.join(', ')}. Desmarque ou importe o PROMOB de novo antes de emitir.</Bloqueio>;
   if (faltas.length > 0) return <Bloqueio titulo="Cadastro do cliente incompleto" voltar={`/comercial/clientes/${cliente.id}`}>Falta: {faltas.join(', ')}.</Bloqueio>;
   return (
     <>
