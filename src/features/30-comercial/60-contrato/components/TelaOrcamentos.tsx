@@ -13,6 +13,7 @@ import { codigoDoNegocio } from '../../00-base/funis';
 import type { Negocio } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { rotuloVersao } from '../../00-base/logic';
 
 const TH = 'px-3 py-3 text-left text-[11px] font-semibold tracking-wide text-texto-suave uppercase';
 const TD = 'px-3 py-3';
@@ -47,7 +48,7 @@ export function TelaOrcamentos({ perfil }: { readonly perfil: Perfil }) {
               const s = situacao(n);
               return (
                 <tr key={n.id} className="border-t border-borda">
-                  <td className={TD}><p className="font-mono text-xs">{codigoDoNegocio(n)}</p><p className="text-xs text-texto-suave">{n.titulo} · R{n.versaoProjeto}</p></td>
+                  <td className={TD}><p className="font-mono text-xs">{codigoDoNegocio(n)}</p><p className="text-xs text-texto-suave">{n.titulo}{n.versaoProjeto > 0 ? ` · ${rotuloVersao(n.versaoProjeto)}` : ''}</p></td>
                   <td className={`${TD} font-medium`}>{clienteDe(clientes, n.clienteId)?.nome ?? '—'}</td>
                   <td className={TD}>{n.vendedora}</td>
                   <td className={TD}><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${s.classe}`}>{s.texto}</span></td>

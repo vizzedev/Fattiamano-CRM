@@ -98,3 +98,8 @@ export function descontoLiberado(negocio: Negocio, aprovaAte: (pct: number) => b
   const ap = negocio.aprovacao;
   return ap?.situacao === 'aprovada' && ap.descontoPct >= negocio.descontoPct;
 }
+
+/** A primeira versão do projeto é a R0 (versaoProjeto conta as importações: 1 → R0). */
+export function rotuloVersao(versaoProjeto: number): string {
+  return versaoProjeto > 0 ? `R${versaoProjeto - 1}` : '';
+}

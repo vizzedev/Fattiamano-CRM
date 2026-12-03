@@ -23,7 +23,7 @@ function comprimirArquivos(): Plugin {
     closeBundle() {
       const pasta = path.resolve('dist/assets');
       for (const nome of readdirSync(pasta)) {
-        if (!/\.(js|css|svg)$/.test(nome)) continue;
+        if (!/\.(js|mjs|css|svg)$/.test(nome)) continue;
         const conteudo = readFileSync(path.join(pasta, nome));
         writeFileSync(path.join(pasta, `${nome}.br`), brotliCompressSync(conteudo, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }));
         writeFileSync(path.join(pasta, `${nome}.gz`), gzipSync(conteudo, { level: 9 }));
@@ -45,6 +45,8 @@ export default defineConfig({
           if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
           if (/[\\/]node_modules[\\/](@supabase|@tanstack|zod)[\\/]/.test(id)) return 'supabase';
           if (id.includes('lucide-react')) return 'icones';
+          // Leitor de PDF do Promob: pesado e usado só na mesa; fica fora do que a tela inicial baixa.
+          if (id.includes('pdfjs-dist')) return undefined;
           return 'bibliotecas';
         },
       },

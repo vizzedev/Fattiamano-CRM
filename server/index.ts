@@ -39,7 +39,7 @@ app.use('/api', (_req, res) => {
 });
 
 const PASTA_ASSETS = path.join(PASTA_DIST, 'assets');
-const TIPOS: Readonly<Record<string, string>> = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const TIPOS: Readonly<Record<string, string>> = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const UM_ANO = 'public, max-age=31536000, immutable';
 
 /**

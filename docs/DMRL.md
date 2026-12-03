@@ -101,6 +101,14 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-80-00-600A | Comercial › Fila e briefing › Pedido de orçamento, briefing do cliente e modelo do briefing (banco) | supabase/migrations/20261203000006_fila_briefing.sql | nao-verificado |
 | FTT-30-80-00-700A | Comercial › Fila e briefing › Testes do briefing modular e das fórmulas | src/features/30-comercial/80-fila/briefing.test.ts | nao-verificado |
 | FTT-30-80-00-720A | Comercial › Fila e briefing › Testes do pedido de orçamento, do briefing e do modelo (banco) | supabase/testes/60_fila_briefing.sql | nao-verificado |
+| FTT-30-90-00-200A | Comercial › Promob › Leitura do .txt exportado (peças, avulsos, total e avisos) | src/features/30-comercial/90-promob/leitura.ts | nao-verificado |
+| FTT-30-90-00-210A | Comercial › Promob › Leitura do PDF exportado (colunas pelo cabeçalho, linhas pelo número do item) | src/features/30-comercial/90-promob/leituraPdf.ts | nao-verificado |
+| FTT-30-90-00-220A | Comercial › Promob › Extrai do PDF os pedaços de texto com posição (pdfjs, carregado só quando precisa) | src/features/30-comercial/90-promob/pdfjs.ts | nao-verificado |
+| FTT-30-90-00-230A | Comercial › Promob › Catálogo de cores (código do Promob → padrão da chapa) | src/features/30-comercial/90-promob/cores.ts | nao-verificado |
+| FTT-30-90-00-240A | Comercial › Promob › Sugestões de cor, puxador, ferragem e "incluso" a partir das peças | src/features/30-comercial/90-promob/sugestoes.ts | nao-verificado |
+| FTT-30-90-00-250A | Comercial › Promob › Junta os arquivos lidos aos ambientes do negócio (substitui só os que vieram) | src/features/30-comercial/90-promob/importar.ts | nao-verificado |
+| FTT-30-90-00-400A | Comercial › Promob › Soltar os arquivos do Promob (.txt e PDF, um por ambiente) e o resumo da leitura | src/features/30-comercial/90-promob/components/ImportarPromob.tsx | nao-verificado |
+| FTT-30-90-00-700A | Comercial › Promob › Testes da leitura (.txt e PDF), das sugestões e da importação | src/features/30-comercial/90-promob/promob.test.ts | nao-verificado |
 | FTT-30-00-00-000A | Comercial › Interface pública | src/features/30-comercial/index.ts | nao-verificado |
 | FTT-00-00-20-200A | Núcleo › Formatação › Moeda, número e data no padrão brasileiro | src/lib/formato.ts | nao-verificado |
 | FTT-00-00-30-200A | Núcleo › Utilidades › Leitura de campos de formulário | src/lib/formulario.ts | nao-verificado |
