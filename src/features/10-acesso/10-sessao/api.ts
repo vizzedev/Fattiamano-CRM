@@ -49,3 +49,17 @@ export async function trocarSenha(senha: string): Promise<void> {
   const { error: erroMarca } = await supabase.rpc('senha_trocada');
   if (erroMarca) throw new ErroAcesso(`A senha mudou, mas não deu para registrar: ${erroMarca.message}`);
 }
+
+/** E-mail (login) de quem está na sessão, para a tela Minha conta. */
+export async function emailAtual(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.email ?? '';
+}
+
+/** Troca feita pela própria pessoa: confere a senha atual antes de gravar a nova. */
+export async function trocarMinhaSenha(atual: string, nova: string): Promise<void> {
+  const email = await emailAtual();
+  const { error: erroConfere } = await supabase.auth.signInWithPassword({ email, password: atual });
+  if (erroConfere) throw new ErroAcesso(erroConfere.status === 400 ? 'A senha atual não confere.' : `Não foi possível conferir a senha: ${erroConfere.message}`);
+  await trocarSenha(nova);
+}

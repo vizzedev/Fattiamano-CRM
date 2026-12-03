@@ -24,12 +24,23 @@ export const usuarioSchema = z.object({
 });
 export type Usuario = Readonly<z.infer<typeof usuarioSchema>>;
 
+/** O Supabase recusa senha com menos de 6 caracteres. */
+export const SENHA_MINIMA = 6;
+const senhaDigitada = z.string().min(SENHA_MINIMA, `Use pelo menos ${SENHA_MINIMA} caracteres.`).max(72, 'Use no máximo 72 caracteres.');
+
 export const novoUsuarioSchema = z.object({
   nome: z.string().trim().min(2, 'Digite o nome (pelo menos 2 letras).').max(120),
   email: z.email('Digite um e-mail válido.').max(160),
   telefone: z.string().trim().max(30).default(''),
   papel: papelSchema,
+  /** Vazio: o sistema gera uma senha provisória. */
+  senha: senhaDigitada.optional(),
+  exigirTroca: z.boolean().default(false),
 });
+
+/** Senha que a diretoria define para alguém: digitada ou, sem ela, provisória gerada pelo sistema. */
+export const pedidoSenhaSchema = z.object({ senha: senhaDigitada.optional(), exigirTroca: z.boolean().default(false) });
+export type PedidoSenha = z.infer<typeof pedidoSenhaSchema>;
 export type NovoUsuario = z.infer<typeof novoUsuarioSchema>;
 
 export interface Alteracao {
@@ -81,8 +92,9 @@ export async function criarUsuario(novo: NovoUsuario): Promise<z.infer<typeof cr
   if (emPrototipo()) {
     if (memoria.some((u) => u.email === novo.email.toLowerCase())) throw new Error('Já existe um login com este e-mail.');
     const id = `u-${Date.now()}`;
-    memoria.push({ ...novo, id, email: novo.email.toLowerCase(), ativo: true, trocar_senha: true, created_at: new Date().toISOString(), ultimo_acesso: null });
-    return { id, senha: SENHA_EXEMPLO, aviso: '' };
+    const { senha, exigirTroca, ...dados } = novo;
+    memoria.push({ ...dados, id, email: novo.email.toLowerCase(), ativo: true, trocar_senha: senha === undefined || exigirTroca, created_at: new Date().toISOString(), ultimo_acesso: null });
+    return { id, senha: senha === undefined ? SENHA_EXEMPLO : '', aviso: '' };
   }
   return criadoSchema.parse(await chamar('', 'POST', novo));
 }
@@ -95,10 +107,11 @@ export async function alterarUsuario(id: string, mudanca: Alteracao): Promise<st
   return avisoSchema.parse(await chamar(`/${id}`, 'PATCH', mudanca)).aviso;
 }
 
-export async function gerarNovaSenha(id: string): Promise<string> {
+/** Devolve a senha provisória gerada, ou vazio quando a diretoria digitou a senha. */
+export async function definirSenha(id: string, pedido: PedidoSenha): Promise<string> {
   if (emPrototipo()) {
-    alterarNaMemoria(id, { trocar_senha: true });
-    return SENHA_EXEMPLO;
+    alterarNaMemoria(id, { trocar_senha: pedido.senha === undefined || pedido.exigirTroca });
+    return pedido.senha === undefined ? SENHA_EXEMPLO : '';
   }
-  return senhaSchema.parse(await chamar(`/${id}/senha`, 'POST')).senha;
+  return senhaSchema.parse(await chamar(`/${id}/senha`, 'POST', pedido)).senha;
 }

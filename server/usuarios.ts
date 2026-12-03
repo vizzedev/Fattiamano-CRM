@@ -3,7 +3,7 @@
  * Título: Identidade e acesso › Usuários › API do servidor para os logins da equipe (só diretoria)
  * BREX:   FTT-00-00-00-022A
  *
- * Criar login, trocar perfil, desativar e gerar senha provisória precisam da chave de serviço do Supabase,
+ * Criar login, trocar perfil, desativar e definir senha precisam da chave de serviço do Supabase,
  * que fica só aqui no servidor (variável SUPABASE_SERVICE_ROLE_KEY no Coolify) e nunca vai ao navegador.
  * Toda chamada confere o token de quem pede e exige perfil de diretoria ativo.
  */
@@ -22,6 +22,8 @@ const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vend
 const BANIDO = '876000h'; // ~100 anos: login desativado
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
 const DIGITOS = '23456789';
+/** O Supabase recusa senha com menos de 6 caracteres. */
+const SENHA_MINIMA = 6;
 
 class ErroHttp extends Error {
   readonly status: number;
@@ -36,7 +38,14 @@ const novoSchema = z.object({
   email: z.email().max(160).transform((e) => e.toLowerCase()),
   papel: z.enum(PAPEIS),
   telefone: z.string().trim().max(30).default(''),
+  /** Senha inicial digitada pela diretoria; sem ela, o sistema gera uma provisória. */
+  senha: z.string().min(SENHA_MINIMA).max(72).optional(),
+  exigirTroca: z.boolean().default(false),
 });
+const senhaSchema = z.object({
+  senha: z.string().min(SENHA_MINIMA).max(72).optional(),
+  exigirTroca: z.boolean().default(false),
+}).default({ exigirTroca: false });
 const alteracaoSchema = z.object({
   nome: z.string().trim().min(2).max(120).optional(),
   papel: z.enum(PAPEIS).optional(),
@@ -108,9 +117,16 @@ async function listar(adm: SupabaseClient): Promise<unknown> {
   }));
 }
 
+/** Senha digitada pela diretoria (troca só se ela pedir) ou provisória gerada (troca sempre). */
+function escolherSenha(pedido: { readonly senha?: string | undefined; readonly exigirTroca: boolean }): { senha: string; trocar: boolean; gerada: boolean } {
+  return pedido.senha === undefined
+    ? { senha: senhaProvisoria(), trocar: true, gerada: true }
+    : { senha: pedido.senha, trocar: pedido.exigirTroca, gerada: false };
+}
+
 async function criar(adm: SupabaseClient, quem: Quem, corpo: unknown): Promise<unknown> {
-  const novo = novoSchema.parse(corpo);
-  const senha = senhaProvisoria();
+  const { senha: digitada, exigirTroca, ...novo } = novoSchema.parse(corpo);
+  const { senha, trocar, gerada } = escolherSenha({ senha: digitada, exigirTroca });
   const { data, error } = await adm.auth.admin.createUser({ email: novo.email, password: senha, email_confirm: true, user_metadata: { nome: novo.nome } });
   if (error !== null) {
     const repetido = /already|registered|exists/i.test(error.message);
@@ -118,14 +134,14 @@ async function criar(adm: SupabaseClient, quem: Quem, corpo: unknown): Promise<u
   }
   const id = data.user.id;
   const { error: erroPerfil } = await adm.from('perfis')
-    .upsert({ id, nome: novo.nome, papel: novo.papel, email: novo.email, telefone: novo.telefone, trocar_senha: true, ativo: true });
+    .upsert({ id, nome: novo.nome, papel: novo.papel, email: novo.email, telefone: novo.telefone, trocar_senha: trocar, ativo: true });
   if (erroPerfil !== null) {
     await adm.auth.admin.deleteUser(id);
     throw new ErroHttp(500, `Não foi possível gravar o perfil: ${erroPerfil.message}`);
   }
   const aviso = await vincularProfissional(adm, id, novo.nome, novo.papel);
-  await auditar(adm, quem, 'Login criado', `${novo.nome} (${novo.papel})`);
-  return { id, senha, aviso };
+  await auditar(adm, quem, 'Login criado', `${novo.nome} (${novo.papel}), ${gerada ? 'senha provisória gerada' : 'senha definida pela diretoria'}`);
+  return { id, senha: gerada ? senha : '', aviso };
 }
 
 function conferirProprio(quem: Quem, id: string, mudanca: z.infer<typeof alteracaoSchema>): void {
@@ -151,13 +167,14 @@ async function alterar(adm: SupabaseClient, quem: Quem, id: string, corpo: unkno
   return { aviso };
 }
 
-async function novaSenha(adm: SupabaseClient, quem: Quem, id: string): Promise<unknown> {
-  const senha = senhaProvisoria();
+async function novaSenha(adm: SupabaseClient, quem: Quem, id: string, corpo: unknown): Promise<unknown> {
+  const { senha, trocar, gerada } = escolherSenha(senhaSchema.parse(corpo ?? undefined));
   const { error } = await adm.auth.admin.updateUserById(id, { password: senha });
   if (error !== null) throw new ErroHttp(500, `Não foi possível trocar a senha: ${error.message}`);
-  const { data } = await adm.from('perfis').update({ trocar_senha: true }).eq('id', id).select('nome').maybeSingle();
-  await auditar(adm, quem, 'Senha provisória gerada', z.object({ nome: z.string() }).catch({ nome: id }).parse(data).nome);
-  return { senha };
+  const { data } = await adm.from('perfis').update({ trocar_senha: trocar }).eq('id', id).select('nome').maybeSingle();
+  const nome = z.object({ nome: z.string() }).catch({ nome: id }).parse(data).nome;
+  await auditar(adm, quem, gerada ? 'Senha provisória gerada' : 'Senha definida pela diretoria', nome);
+  return { senha: gerada ? senha : '' };
 }
 
 type Acao = (adm: SupabaseClient, quem: Quem, req: Request) => Promise<unknown>;
@@ -191,6 +208,6 @@ export function rotasUsuarios(): express.Router {
   r.get('/', rota((adm) => listar(adm)));
   r.post('/', rota((adm, quem, req) => criar(adm, quem, req.body)));
   r.patch('/:id', rota((adm, quem, req) => alterar(adm, quem, idDe(req), req.body)));
-  r.post('/:id/senha', rota((adm, quem, req) => novaSenha(adm, quem, idDe(req))));
+  r.post('/:id/senha', rota((adm, quem, req) => novaSenha(adm, quem, idDe(req), req.body)));
   return r;
 }

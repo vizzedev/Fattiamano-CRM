@@ -8,6 +8,8 @@ export { TelaTrocarSenha } from './10-sessao/components/TelaTrocarSenha';
 import { sobDemanda } from '@/lib/sobDemanda';
 
 /** Usuários e acessos em arquivo à parte: só a diretoria abre. */
+/** Minha conta: troca da própria senha. */
+export const TelaMinhaConta = sobDemanda(() => import('./10-sessao/components/TelaMinhaConta').then((m) => m.TelaMinhaConta));
 export const TelaUsuarios = sobDemanda(() => import('./30-usuarios/components/TelaUsuarios').then((m) => m.TelaUsuarios));
 export { pode, nivelDe, RECURSOS, type QuemAcessa, type Recurso } from './20-permissoes/matriz';
 export { useSessao } from './10-sessao/useSessao';

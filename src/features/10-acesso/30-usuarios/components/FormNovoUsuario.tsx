@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-10-30-00-410A
- * Título: Identidade e acesso › Usuários › Formulário de novo login e cartão da senha provisória
+ * Título: Identidade e acesso › Usuários › Formulário de novo login (senha digitada ou gerada) e cartão da senha
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
@@ -23,10 +23,14 @@ export function FormNovoUsuario({ enviando, erro, aoCriar, aoCancelar }: PropsFo
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const f = new FormData(evento.currentTarget);
-    const r = novoUsuarioSchema.safeParse({ nome: f.get('nome'), email: f.get('email'), telefone: f.get('telefone'), papel: f.get('papel') });
+    const senha = f.get('senha');
+    const r = novoUsuarioSchema.safeParse({
+      nome: f.get('nome'), email: f.get('email'), telefone: f.get('telefone'), papel: f.get('papel'),
+      senha: typeof senha === 'string' && senha !== '' ? senha : undefined, exigirTroca: f.get('exigirTroca') === 'sim',
+    });
     if (!r.success) {
       const c = r.error.flatten().fieldErrors;
-      setErros({ nome: c.nome?.[0], email: c.email?.[0], papel: c.papel?.[0] && 'Escolha o perfil.' });
+      setErros({ nome: c.nome?.[0], email: c.email?.[0], papel: c.papel?.[0] && 'Escolha o perfil.', senha: c.senha?.[0] });
       return;
     }
     setErros({});
@@ -43,9 +47,14 @@ export function FormNovoUsuario({ enviando, erro, aoCriar, aoCancelar }: PropsFo
           {PAPEIS.map((p) => <option key={p} value={p}>{ROTULO_PAPEL[p]}</option>)}
         </select>
       </label>
+      <Campo rotulo="Senha inicial" name="senha" type="password" autoComplete="new-password" erro={erros.senha} placeholder="Em branco: o sistema gera uma" />
+      <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
+        <input type="checkbox" name="exigirTroca" value="sim" className="h-4 w-4 accent-primaria" />
+        Pedir para a pessoa trocar no primeiro acesso
+      </label>
       <p className="text-xs text-texto-suave sm:col-span-2">
-        O sistema gera uma senha provisória. A pessoa entra com ela e cria a própria senha no primeiro acesso.
-        Vendedor(a) e projetista entram também no cadastro da equipe.
+        Digite a senha inicial (pelo menos 6 caracteres) ou deixe em branco para o sistema gerar uma provisória, que a pessoa troca no primeiro acesso.
+        Depois, cada um muda a própria senha em Minha conta. Vendedor(a) e projetista entram também no cadastro da equipe.
       </p>
       {erro ? <p role="alert" className="rounded-lg bg-erro/10 p-3 text-sm text-erro sm:col-span-2">{erro}</p> : null}
       <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
@@ -63,7 +72,25 @@ export interface SenhaGerada {
   readonly aviso: string;
 }
 
+function SenhaDefinida({ gerada, aoFechar }: { readonly gerada: SenhaGerada; readonly aoFechar: () => void }) {
+  return (
+    <section role="status" className="clay flex min-w-0 flex-col gap-2 rounded-3xl border border-sucesso/40 p-4">
+      <h2 className="flex items-center gap-2 font-semibold"><Check size={18} aria-hidden className="text-sucesso" /> Senha de {gerada.nome} salva</h2>
+      <p className="text-sm text-texto-suave">
+        Login: <strong className="break-all text-texto">{gerada.email}</strong>, com a senha que você digitou. A pessoa pode trocá-la quando quiser em Minha conta.
+      </p>
+      {gerada.aviso ? <p className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{gerada.aviso}</p> : null}
+      <Botao variante="fantasma" className="self-end" onClick={aoFechar}>Fechar</Botao>
+    </section>
+  );
+}
+
 export function CartaoSenha({ gerada, aoFechar }: { readonly gerada: SenhaGerada; readonly aoFechar: () => void }) {
+  if (gerada.senha === '') return <SenhaDefinida gerada={gerada} aoFechar={aoFechar} />;
+  return <SenhaProvisoria gerada={gerada} aoFechar={aoFechar} />;
+}
+
+function SenhaProvisoria({ gerada, aoFechar }: { readonly gerada: SenhaGerada; readonly aoFechar: () => void }) {
   const [copiada, setCopiada] = useState(false);
   const copiar = () => {
     void navigator.clipboard.writeText(gerada.senha).then(() => setCopiada(true)).catch(() => setCopiada(false));

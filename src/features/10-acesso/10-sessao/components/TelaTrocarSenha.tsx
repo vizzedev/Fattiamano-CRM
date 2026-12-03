@@ -47,7 +47,7 @@ export function TelaTrocarSenha({ perfil }: { readonly perfil: Perfil }) {
       <section className="clay mt-8 w-full max-w-sm rounded-3xl p-7 text-texto">
         <h1 className="text-xl font-semibold">Crie a sua senha</h1>
         <p className="mt-1 text-sm text-texto-suave">
-          Olá, {perfil.nome.split(' ')[0]}. Você entrou com uma senha provisória. Escolha uma senha só sua para continuar.
+          Olá, {perfil.nome.split(' ')[0]}. Você entrou com a senha inicial que recebeu. Escolha uma senha só sua para continuar.
         </p>
         <form onSubmit={enviar} noValidate className="mt-6 flex flex-col gap-5">
           <Campo rotulo="Senha nova" name="senha" type="password" autoComplete="new-password" erro={erros.senha} />
