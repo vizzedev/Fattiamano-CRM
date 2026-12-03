@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { PARAMETROS_PADRAO, type Parametros } from '../../30-negociacao/logic';
 import type { PlanoPagamento } from '../../30-negociacao/pagamento';
+import { briefingDaLinha, modeloDaLinha, pedidoDaLinha } from '../../80-fila/fila';
 import { RESPONSAVEIS_PADRAO } from '../exemplos';
 import {
   ETAPAS_PLANEJADOS, MOTIVOS_BLOQUEIO, PAPEIS_DE_ETAPA, STATUS_COMPROMISSO, STATUS_MANUAL, TIPOS_COMPROMISSO,
@@ -48,10 +49,13 @@ export const linhaNegocio = z.object({
   aprovacao_pedido_por: texto, aprovacao_decidido_por: texto, aprovacao_motivo: texto, motivo_perda: z.string().nullable(), retomar_em: z.string().nullable(),
   contrato_numero: z.string().nullable(), contrato_emitido_em: z.string().nullable(), contrato_emitido_por: texto,
   bloqueio_motivo: z.enum(MOTIVOS_BLOQUEIO).nullable(), bloqueio_previsao: z.string().nullable(), bloqueio_proxima_acao: z.string(),
+  /** Colunas da fila e do briefing (migração 20261203000006); faltam enquanto ela não for aplicada. */
+  pedido: z.unknown().optional(), briefing: z.unknown().optional(),
 });
 export const linhaConfiguracao = z.object({
   empresa: z.record(z.string(), z.unknown()), parametros: z.record(z.string(), z.unknown()), prazos: z.record(z.string(), z.unknown()),
   conta_fabrica_id: z.string().nullable(), proximo_contrato: z.number(), responsaveis: z.record(z.string(), z.unknown()),
+  modelo_briefing: z.unknown().optional(),
 });
 
 export type LinhaNegocio = z.infer<typeof linhaNegocio>;
@@ -156,6 +160,7 @@ export function configuracaoDaLinha(l: LinhaConfiguracao, contas: readonly Conta
     contaFabricaId: l.conta_fabrica_id ?? '',
     proximoContrato: l.proximo_contrato,
     responsaveis: responsaveis.success ? { ...RESPONSAVEIS_PADRAO, ...responsaveis.data } : RESPONSAVEIS_PADRAO,
+    modeloBriefing: modeloDaLinha(l.modelo_briefing),
   };
 }
 
@@ -202,7 +207,7 @@ export function negocioDaLinha(l: LinhaNegocio, filhos: FilhosDoNegocio, equipe:
     versaoProjeto: l.versao_projeto, ambientes: filhos.ambientes, descontoPct: l.desconto_pct, pagamento: pagamentoDaLinha(l.pagamento, padrao),
     contrato: l.contrato_numero ? { numero: l.contrato_numero, emitidoEm: l.contrato_emitido_em ?? '', emitidoPor: l.contrato_emitido_por } : undefined,
     aprovacao: aprovacaoDaLinha(l), atividades: filhos.atividades, motivoPerda: l.motivo_perda ?? undefined, retomarEm: l.retomar_em ?? undefined,
-    bloqueio: bloqueioDaLinha(l),
+    bloqueio: bloqueioDaLinha(l), pedido: pedidoDaLinha(l.pedido), briefing: briefingDaLinha(l.briefing),
   };
 }
 
@@ -237,5 +242,7 @@ export function linhaDoNegocio(n: Negocio, equipe: Equipe): Record<string, unkno
     prazo_projeto: n.prazoProjeto ?? null, assinado_em: n.assinadoEm ?? null, situacao: n.situacao, ...pessoasDoNegocio(n, equipe),
     rt_pct: n.rtPct, proximo_contato: n.proximoContato, ultimo_contato: n.ultimoContato, desconto_pct: n.descontoPct, pagamento: n.pagamento,
     motivo_perda: n.motivoPerda ?? null, retomar_em: n.retomarEm ?? null, ...bloqueioDoNegocio(n.bloqueio),
+    // Só vão ao banco quando existem: assim o app continua gravando antes da migração da fila.
+    ...(n.pedido ? { pedido: n.pedido } : {}), ...(n.briefing ? { briefing: n.briefing } : {}),
   };
 }

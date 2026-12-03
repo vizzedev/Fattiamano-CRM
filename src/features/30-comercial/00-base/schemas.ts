@@ -3,6 +3,7 @@
  * Título: Comercial › Base › Tipos do domínio comercial
  * BREX:   FTT-00-00-00-022A
  */
+import type { Briefing, ModeloBriefing } from '../80-fila/briefing';
 import type { Parametros } from '../30-negociacao/logic';
 import type { PlanoPagamento } from '../30-negociacao/pagamento';
 
@@ -143,6 +144,15 @@ export interface Empresa {
   readonly foro: string;
 }
 
+/** Pedido de orçamento à equipe de projetos (a fila). A situação é deduzida do negócio. */
+export interface PedidoOrcamento {
+  readonly descricao: string;
+  /** AAAA-MM-DD: quando o cliente espera ver o orçamento (vazio = sem data). */
+  readonly prazo: string;
+  readonly pedidoPor: string;
+  readonly pedidoEm: string; // ISO
+}
+
 export interface Configuracao {
   readonly empresa: Empresa;
   readonly parametros: Parametros;
@@ -152,6 +162,8 @@ export interface Configuracao {
   readonly proximoContrato: number;
   /** Perfil que cuida de cada etapa do funil. */
   readonly responsaveis: ResponsaveisEtapa;
+  /** Perguntas do briefing de planejados; vazio usa o modelo de partida. */
+  readonly modeloBriefing?: ModeloBriefing | undefined;
 }
 
 export interface RegistroAuditoria {
@@ -245,4 +257,6 @@ export interface Negocio {
   readonly motivoPerda?: string | undefined;
   readonly retomarEm?: string | undefined;
   readonly bloqueio?: Bloqueio | undefined;
+  readonly pedido?: PedidoOrcamento | undefined;
+  readonly briefing?: Briefing | undefined;
 }

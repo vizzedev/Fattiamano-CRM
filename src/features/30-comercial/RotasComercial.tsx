@@ -26,6 +26,9 @@ import { TelaParametros } from './70-gestao/components/TelaParametros';
 import { TelaProjetistas } from './70-gestao/components/TelaProjetistas';
 import { TelaRegras } from './70-gestao/components/TelaRegras';
 import { TelaRotina } from './70-gestao/components/TelaRotina';
+import { EditorModelo } from './80-fila/components/EditorModelo';
+import { TelaBriefing } from './80-fila/components/TelaBriefing';
+import { TelaFila } from './80-fila/components/TelaFila';
 
 /** A rota só abre para quem pode ver o recurso (ou editar, quando a tela só serve para editar). */
 function Exige({ perfil, recurso, editar = false, children }: { readonly perfil: Perfil; readonly recurso: string; readonly editar?: boolean; readonly children: ReactNode }) {
@@ -57,6 +60,9 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="projetistas" element={<Exige perfil={perfil} recurso="agenda"><TelaProjetistas /></Exige>} />
         <Route path="historico" element={<Exige perfil={perfil} recurso="gestao"><TelaAuditoria /></Exige>} />
         <Route path="comissoes" element={<Exige perfil={perfil} recurso="gestao"><TelaComissoes /></Exige>} />
+        <Route path="fila" element={<Exige perfil={perfil} recurso="fila"><TelaFila perfil={perfil} /></Exige>} />
+        <Route path="modelo-briefing" element={<Exige perfil={perfil} recurso="modelo_briefing"><EditorModelo perfil={perfil} /></Exige>} />
+        <Route path="negocios/:id/briefing" element={<Exige perfil={perfil} recurso="briefing"><TelaBriefing perfil={perfil} /></Exige>} />
         <Route path="rotina" element={<Exige perfil={perfil} recurso="rotina"><TelaRotina perfil={perfil} /></Exige>} />
         <Route path="paineis" element={<Exige perfil={perfil} recurso="gestao"><TelaPaineis /></Exige>} />
         <Route path="regras" element={<Exige perfil={perfil} recurso="parametros"><TelaRegras /></Exige>} />

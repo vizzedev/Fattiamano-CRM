@@ -5,7 +5,7 @@
  *
  * A mãe é a área; aqui ficam as filhas. Cada área tem o seu funil; Regras & Automações mora junto dos Parâmetros.
  */
-import { BarChart3, CalendarDays, FileSignature, Filter, FolderOpen, ListTodo, SlidersHorizontal } from 'lucide-react';
+import { BarChart3, CalendarDays, ClipboardList, FileSignature, Filter, FolderOpen, ListTodo, SlidersHorizontal } from 'lucide-react';
 import type { SecaoMenu } from '@/features/00-nucleo';
 
 
@@ -16,6 +16,7 @@ export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
       { padrao: /\/proposta$/, titulo: 'Mesa de negociação' },
       { padrao: /\/contrato$/, titulo: 'Contrato' },
       { padrao: /\/orcamento$/, titulo: 'Orçamento' },
+      { padrao: /\/briefing$/, titulo: 'Briefing' },
       { padrao: /^\/comercial\/negocios\/[^/]+$/, titulo: 'Negócio' },
       { padrao: /^\/comercial\/novo-lead$/, titulo: 'Novo lead' },
     ] },
@@ -23,6 +24,10 @@ export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
   {
     area: 'comercial', rota: '/comercial/agenda', rotulo: 'Agenda', subtitulo: 'Visitas, briefings e projetistas', icone: CalendarDays, recurso: 'agenda',
     abas: [{ rota: '/comercial/agenda', rotulo: 'Agenda' }, { rota: '/comercial/projetistas', rotulo: 'Projetistas' }],
+  },
+  {
+    area: 'comercial', rota: '/comercial/fila', rotulo: 'Fila de orçamentos', subtitulo: 'Pedidos ao projeto e briefing', icone: ClipboardList, recurso: 'fila',
+    abas: [{ rota: '/comercial/fila', rotulo: 'Fila de orçamentos' }, { rota: '/comercial/modelo-briefing', rotulo: 'Modelo do briefing', recurso: 'modelo_briefing' }],
   },
   {
     area: 'comercial', rota: '/comercial/clientes', rotulo: 'Cadastros', subtitulo: 'Clientes e especificadores', icone: FolderOpen,

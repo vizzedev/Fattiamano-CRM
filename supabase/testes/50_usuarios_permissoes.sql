@@ -79,8 +79,11 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
-update public.negocios set titulo = 'Mudado pela supervisão';
 do $$ begin
+  begin
+    update public.negocios set titulo = 'Mudado pela supervisão';
+  exception when insufficient_privilege then null;
+  end;
   if exists (select 1 from public.negocios where titulo = 'Mudado pela supervisão') then raise exception 'FALHA: supervisão alterou negócio'; end if;
 end $$;
 

@@ -17,7 +17,7 @@ export type Operacao =
   | { readonly tipo: 'funcao'; readonly nome: string; readonly args: Record<string, unknown> };
 
 /** Ações cujo histórico e auditoria o próprio banco escreve. */
-const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido']);
+const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido', 'Modelo do briefing']);
 const ROTULOS_DE_COMPROMISSO = ['Visita', 'Briefing', 'Apresentação'];
 
 const igual = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -44,6 +44,8 @@ function operacoesDeConfiguracao(antes: EstadoComercial, depois: EstadoComercial
   const campos = { empresa: d.empresa, parametros: d.parametros, prazos: d.prazos, responsaveis: d.responsaveis, conta_fabrica_id: d.contaFabricaId || null };
   const antigos = { empresa: a.empresa, parametros: a.parametros, prazos: a.prazos, responsaveis: a.responsaveis, conta_fabrica_id: a.contaFabricaId || null };
   if (!igual(campos, antigos)) ops.push({ tipo: 'alterar', tabela: 'configuracao', id: 1, campos });
+  // O modelo do briefing é da gestão de projetos, que não altera a configuração: vai pela função do banco.
+  if (!igual(a.modeloBriefing, d.modeloBriefing)) ops.push({ tipo: 'funcao', nome: 'salvar_modelo_briefing', args: { p_modelo: d.modeloBriefing ?? null } });
   return ops;
 }
 

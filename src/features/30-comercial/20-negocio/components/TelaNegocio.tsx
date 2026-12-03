@@ -16,6 +16,7 @@ import { irPara } from '../../00-base/acoes-agenda';
 import { marcarPerdido } from '../../00-base/acoes-negocio';
 import { useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
+import { PedidoNoNegocio } from '../../80-fila/components/PedidoNoNegocio';
 import { BarraEtapas } from './BarraEtapas';
 import { Historico } from './Historico';
 import { ResumoLateral } from './ResumoLateral';
@@ -89,6 +90,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
     <section className="flex w-full flex-col gap-4">
       <Link to="/comercial" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Funil</Link>
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados." />}
+      <PedidoNoNegocio negocio={negocio} perfil={perfil} />
       <SoLeitura editar={edita}>
       <Cabecalho negocio={negocio} nome={nome} autor={perfil.nome} aoPerder={() => setPerdendo(!perdendo)} />
       {perdendo ? (

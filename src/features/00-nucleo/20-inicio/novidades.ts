@@ -16,6 +16,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-fila',
+    data: '2026-12-03',
+    titulo: 'Fila de orçamentos e briefing',
+    itens: [
+      'Na página do negócio, o botão "Pedir orçamento" manda o pedido para a fila do projeto',
+      'Comercial › Fila de orçamentos: pegar para si, passar a outra projetista e acompanhar o prazo do cliente',
+      'Briefing do cliente com perguntas gerais e por ambiente, que salva sozinho a cada resposta',
+      'A gestão de projetos muda as perguntas do briefing sem depender de programador',
+    ],
+  },
+  {
     id: '2026-12-03-usuarios',
     data: '2026-12-03',
     titulo: 'Logins da equipe e permissões',

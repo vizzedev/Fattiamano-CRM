@@ -89,6 +89,18 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-40-20-400A | Comercial › Clientes › Cadastro rápido de lead | src/features/30-comercial/40-clientes/components/NovoLead.tsx | nao-verificado |
 | FTT-30-40-00-400A | Comercial › Clientes › Lista de clientes | src/features/30-comercial/40-clientes/components/TelaClientes.tsx | nao-verificado |
 | FTT-30-00-30-400A | Comercial › Rotas da área comercial | src/features/30-comercial/RotasComercial.tsx | nao-verificado |
+| FTT-30-80-00-100A | Comercial › Fila e briefing › Pedido de orçamento: dados, situação deduzida e ordem da fila | src/features/30-comercial/80-fila/fila.ts | nao-verificado |
+| FTT-30-80-00-200A | Comercial › Fila e briefing › Briefing modular: modelo, chaves, contas, progresso e conferência | src/features/30-comercial/80-fila/briefing.ts | nao-verificado |
+| FTT-30-80-00-210A | Comercial › Fila e briefing › Fórmulas do briefing (leitura, conferência e conta) | src/features/30-comercial/80-fila/formula.ts | nao-verificado |
+| FTT-30-80-00-310A | Comercial › Fila e briefing › Ações: pedir, pegar, passar e devolver o orçamento; salvar briefing e modelo | src/features/30-comercial/80-fila/acoes.ts | nao-verificado |
+| FTT-30-80-00-400A | Comercial › Fila e briefing › Tela da fila de orçamentos (abas, "só os meus", pegar e passar) | src/features/30-comercial/80-fila/components/TelaFila.tsx | nao-verificado |
+| FTT-30-80-00-410A | Comercial › Fila e briefing › Pedir orçamento e resumo do pedido na página do negócio | src/features/30-comercial/80-fila/components/PedidoNoNegocio.tsx | nao-verificado |
+| FTT-30-80-00-420A | Comercial › Fila e briefing › Briefing do cliente (gerais, ambientes, progresso; salva sozinho) | src/features/30-comercial/80-fila/components/TelaBriefing.tsx | nao-verificado |
+| FTT-30-80-00-430A | Comercial › Fila e briefing › Controle de cada tipo de pergunta do briefing | src/features/30-comercial/80-fila/components/CampoBriefing.tsx | nao-verificado |
+| FTT-30-80-00-440A | Comercial › Fila e briefing › Editor do modelo do briefing (perguntas gerais e por ambiente) | src/features/30-comercial/80-fila/components/EditorModelo.tsx | nao-verificado |
+| FTT-30-80-00-600A | Comercial › Fila e briefing › Pedido de orçamento, briefing do cliente e modelo do briefing (banco) | supabase/migrations/20261203000006_fila_briefing.sql | nao-verificado |
+| FTT-30-80-00-700A | Comercial › Fila e briefing › Testes do briefing modular e das fórmulas | src/features/30-comercial/80-fila/briefing.test.ts | nao-verificado |
+| FTT-30-80-00-720A | Comercial › Fila e briefing › Testes do pedido de orçamento, do briefing e do modelo (banco) | supabase/testes/60_fila_briefing.sql | nao-verificado |
 | FTT-30-00-00-000A | Comercial › Interface pública | src/features/30-comercial/index.ts | nao-verificado |
 | FTT-00-00-20-200A | Núcleo › Formatação › Moeda, número e data no padrão brasileiro | src/lib/formato.ts | nao-verificado |
 | FTT-00-00-30-200A | Núcleo › Utilidades › Leitura de campos de formulário | src/lib/formulario.ts | nao-verificado |
