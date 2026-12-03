@@ -14,7 +14,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-10-00-000A | Núcleo › Design system › Interface pública | src/components/ui/index.ts | nao-verificado |
 | FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano, tema escuro, escala e utilitários clay) | src/styles/tokens.css | nao-verificado |
 | FTT-00-10-10-400A | Núcleo › Design system › Botão (pílula em clay) | src/components/ui/Botao.tsx | nao-verificado |
-| FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário | src/components/ui/Campo.tsx | nao-verificado |
+| FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário (senha com botão de olho para mostrar) | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
 | FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
@@ -43,7 +43,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-10-10-00-200A | Identidade e acesso › Sessão › Regras de permissão e alçada | src/features/10-acesso/10-sessao/logic.ts | nao-verificado |
 | FTT-10-10-00-300A | Identidade e acesso › Sessão › Acesso a dados (login e perfil) | src/features/10-acesso/10-sessao/api.ts | nao-verificado |
 | FTT-10-10-10-300A | Identidade e acesso › Sessão › Hook da sessão atual | src/features/10-acesso/10-sessao/useSessao.ts | nao-verificado |
-| FTT-10-10-00-400A | Identidade e acesso › Sessão › Tela de login | src/features/10-acesso/10-sessao/components/TelaLogin.tsx | nao-verificado |
+| FTT-10-10-00-400A | Identidade e acesso › Sessão › Tela de login (abertura com o logo animado) | src/features/10-acesso/10-sessao/components/TelaLogin.tsx | nao-verificado |
 | FTT-10-10-00-600A | Identidade e acesso › Sessão › Perfis de usuário e permissões (RLS) | supabase/migrations/20261202000001_perfis.sql | nao-verificado |
 | FTT-10-10-90-600A | Identidade e acesso › Sessão › Primeiro acesso da diretoria (modelo) | supabase/seed.sql | nao-verificado |
 | FTT-10-10-00-700A | Identidade e acesso › Sessão › Testes das regras de permissão e alçada | src/features/10-acesso/10-sessao/logic.test.ts | nao-verificado |
@@ -51,6 +51,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
+| FTT-00-10-40-400A | Núcleo › Design system › Logo animado (o "F/" abre e a barra revela o nome) | src/components/ui/LogoAnimado.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
