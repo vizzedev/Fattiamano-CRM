@@ -7,13 +7,15 @@
  * as filhas são as seções da área; cada seção pode ter abas.
  */
 import type { LucideIcon } from 'lucide-react';
-import type { Area, Papel } from '@/features/10-acesso';
+import { pode, type Area, type Papel, type QuemAcessa } from '@/features/10-acesso';
 
 export interface AbaMenu {
   readonly rota: string;
   readonly rotulo: string;
   /** Sem lista, todos os perfis da área veem a aba. */
   readonly papeis?: readonly Papel[];
+  /** Recurso da matriz de permissões: a aba aparece só para quem pode ver. */
+  readonly recurso?: string;
 }
 
 export interface SecaoMenu {
@@ -25,6 +27,8 @@ export interface SecaoMenu {
   /** Outras rotas que pertencem à seção (a própria rota vale só exata). */
   readonly prefixos?: readonly string[];
   readonly papeis?: readonly Papel[];
+  /** Recurso da matriz de permissões: a seção aparece só para quem pode ver. */
+  readonly recurso?: string;
   readonly abas?: readonly AbaMenu[];
   /** Título de páginas internas da seção (ex.: a mesa de um negócio), pelo padrão do caminho. */
   readonly subpaginas?: readonly SubpaginaMenu[];
@@ -55,21 +59,26 @@ export function secaoAtiva(secoes: readonly SecaoMenu[], caminho: string): Secao
   return secoes.find((s) => pertence(s, caminho));
 }
 
-export function visivelPara(papel: Papel, permitidas: readonly Area[]) {
-  return (s: SecaoMenu): boolean => (s.area === null || permitidas.includes(s.area)) && (s.papeis === undefined || s.papeis.includes(papel));
+/** Lista de papéis (se houver) e matriz de permissões (se a seção ou aba tiver recurso). */
+function liberado(item: { readonly papeis?: readonly Papel[]; readonly recurso?: string }, quem: QuemAcessa): boolean {
+  return (item.papeis === undefined || item.papeis.includes(quem.papel)) && (item.recurso === undefined || pode(quem, item.recurso));
 }
 
-export function abasPara(s: SecaoMenu | undefined, papel: Papel): readonly AbaMenu[] {
-  return (s?.abas ?? []).filter((a) => a.papeis === undefined || a.papeis.includes(papel));
+export function visivelPara(quem: QuemAcessa, permitidas: readonly Area[]) {
+  return (s: SecaoMenu): boolean => (s.area === null || permitidas.includes(s.area)) && liberado(s, quem);
+}
+
+export function abasPara(s: SecaoMenu | undefined, quem: QuemAcessa): readonly AbaMenu[] {
+  return (s?.abas ?? []).filter((a) => liberado(a, quem));
 }
 
 /** Filhas que o perfil vê; uma mãe sem filhas visíveis some do menu. */
-export function filhasPara(m: MaeMenu, papel: Papel, permitidas: readonly Area[]): readonly SecaoMenu[] {
-  return m.filhas.filter(visivelPara(papel, permitidas));
+export function filhasPara(m: MaeMenu, quem: QuemAcessa, permitidas: readonly Area[]): readonly SecaoMenu[] {
+  return m.filhas.filter(visivelPara(quem, permitidas));
 }
 
-export function maesPara(maes: readonly MaeMenu[], papel: Papel, permitidas: readonly Area[]): readonly MaeMenu[] {
-  return maes.map((m) => ({ ...m, filhas: filhasPara(m, papel, permitidas) })).filter((m) => m.filhas.length > 0);
+export function maesPara(maes: readonly MaeMenu[], quem: QuemAcessa, permitidas: readonly Area[]): readonly MaeMenu[] {
+  return maes.map((m) => ({ ...m, filhas: filhasPara(m, quem, permitidas) })).filter((m) => m.filhas.length > 0);
 }
 
 export function maeAtiva(maes: readonly MaeMenu[], caminho: string): MaeMenu | undefined {
@@ -77,19 +86,19 @@ export function maeAtiva(maes: readonly MaeMenu[], caminho: string): MaeMenu | u
 }
 
 /** Título em destaque: a página interna, a aba (se não for a primeira) ou a própria seção. */
-function tituloDaSecao(atual: SecaoMenu, caminho: string, papel: Papel): string {
+function tituloDaSecao(atual: SecaoMenu, caminho: string, quem: QuemAcessa): string {
   const interna = (atual.subpaginas ?? []).find((sp) => sp.padrao.test(caminho));
   if (interna) return interna.titulo;
-  const aba = abasPara(atual, papel).find((a) => dentro(caminho, a.rota));
+  const aba = abasPara(atual, quem).find((a) => dentro(caminho, a.rota));
   return aba && aba.rota !== atual.rota ? aba.rotulo : atual.rotulo;
 }
 
 /** Caminho pequeno do topo ("Comercial › Agenda") e título grande (aba ou página interna). */
-export function tituloDaPagina(maes: readonly MaeMenu[], caminho: string, papel: Papel): { readonly area: string; readonly titulo: string } {
+export function tituloDaPagina(maes: readonly MaeMenu[], caminho: string, quem: QuemAcessa): { readonly area: string; readonly titulo: string } {
   const mae = maeAtiva(maes, caminho);
   const atual = secaoAtiva(mae?.filhas ?? [], caminho);
   if (!mae || !atual) return { area: '', titulo: 'Início' };
-  const titulo = tituloDaSecao(atual, caminho, papel);
+  const titulo = tituloDaSecao(atual, caminho, quem);
   const trilha = [mae.filhas.length > 1 ? mae.rotulo : '', titulo !== atual.rotulo ? atual.rotulo : ''].filter(Boolean);
   return { area: trilha.join(' › '), titulo };
 }

@@ -20,7 +20,7 @@ const MAES: readonly MaeMenu[] = [
 
 describe('menu em mães e filhas', () => {
   it('mãe sem filha visível some; filha restrita some para quem não pode', () => {
-    const vendedor = maesPara(MAES, 'vendedor', ['comercial']);
+    const vendedor = maesPara(MAES, { papel: 'vendedor' }, ['comercial']);
     expect(vendedor.map((m) => [m.id, m.filhas.length])).toEqual([['inicio', 1], ['comercial', 1]]);
   });
   it('a mãe ativa é a da filha que contém o caminho, inclusive por aba e prefixo', () => {
@@ -29,8 +29,8 @@ describe('menu em mães e filhas', () => {
     expect(maeAtiva(MAES, '/financeiro')?.id).toBe('financeiro');
   });
   it('o topo mostra área › seção e, em destaque, a aba ou a página interna', () => {
-    expect(tituloDaPagina(MAES, '/comercial/comissoes', 'diretoria')).toEqual({ area: 'Comercial › Gestão comercial', titulo: 'Comissões' });
-    expect(tituloDaPagina(MAES, '/comercial', 'diretoria')).toEqual({ area: 'Comercial', titulo: 'Funil comercial' });
-    expect(tituloDaPagina(MAES, '/', 'diretoria')).toEqual({ area: '', titulo: 'Início' });
+    expect(tituloDaPagina(MAES, '/comercial/comissoes', { papel: 'diretoria' })).toEqual({ area: 'Comercial › Gestão comercial', titulo: 'Comissões' });
+    expect(tituloDaPagina(MAES, '/comercial', { papel: 'diretoria' })).toEqual({ area: 'Comercial', titulo: 'Funil comercial' });
+    expect(tituloDaPagina(MAES, '/', { papel: 'diretoria' })).toEqual({ area: '', titulo: 'Início' });
   });
 });

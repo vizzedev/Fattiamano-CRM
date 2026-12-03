@@ -47,13 +47,26 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-10-10-00-600A | Identidade e acesso › Sessão › Perfis de usuário e permissões (RLS) | supabase/migrations/20261202000001_perfis.sql | nao-verificado |
 | FTT-10-10-90-600A | Identidade e acesso › Sessão › Primeiro acesso da diretoria (modelo) | supabase/seed.sql | nao-verificado |
 | FTT-10-10-00-700A | Identidade e acesso › Sessão › Testes das regras de permissão e alçada | src/features/10-acesso/10-sessao/logic.test.ts | nao-verificado |
+| FTT-10-10-00-410A | Identidade e acesso › Sessão › Troca da senha provisória no primeiro acesso | src/features/10-acesso/10-sessao/components/TelaTrocarSenha.tsx | nao-verificado |
+| FTT-10-20-00-200A | Identidade e acesso › Permissões › Recursos, matriz de partida e a regra "pode ver / pode editar" | src/features/10-acesso/20-permissoes/matriz.ts | nao-verificado |
+| FTT-10-20-00-300A | Identidade e acesso › Permissões › Leitura e gravação da matriz no Supabase | src/features/10-acesso/20-permissoes/api.ts | nao-verificado |
+| FTT-10-20-00-400A | Identidade e acesso › Permissões › Editor da matriz (perfil por perfil, recurso por recurso) | src/features/10-acesso/20-permissoes/components/MatrizPermissoes.tsx | nao-verificado |
+| FTT-10-20-00-600A | Identidade e acesso › Usuários e permissões › Dados do login, troca de senha e matriz de ver/editar por perfil | supabase/migrations/20261203000005_usuarios_permissoes.sql | nao-verificado |
+| FTT-10-20-00-700A | Identidade e acesso › Permissões › Testes da matriz (regra e igualdade com o banco) | src/features/10-acesso/20-permissoes/matriz.test.ts | nao-verificado |
+| FTT-10-20-00-720A | Identidade e acesso › Usuários e permissões › Testes da matriz de permissões e da troca de senha | supabase/testes/50_usuarios_permissoes.sql | nao-verificado |
+| FTT-10-30-00-300A | Identidade e acesso › Usuários › Chamadas à API de logins (servidor do app) e modo protótipo | src/features/10-acesso/30-usuarios/api.ts | nao-verificado |
+| FTT-10-30-00-400A | Identidade e acesso › Usuários › Tela "Usuários e acessos" (só diretoria) | src/features/10-acesso/30-usuarios/components/TelaUsuarios.tsx | nao-verificado |
+| FTT-10-30-00-410A | Identidade e acesso › Usuários › Formulário de novo login e cartão da senha provisória | src/features/10-acesso/30-usuarios/components/FormNovoUsuario.tsx | nao-verificado |
+| FTT-10-30-00-420A | Identidade e acesso › Usuários › Lista da equipe com perfil, nova senha e desativação | src/features/10-acesso/30-usuarios/components/ListaUsuarios.tsx | nao-verificado |
+| FTT-10-30-00-500A | Identidade e acesso › Usuários › API do servidor para os logins da equipe (só diretoria) | server/usuarios.ts | nao-verificado |
 | FTT-90-00-00-900A | Infraestrutura › Configuração do Vite | vite.config.ts | nao-verificado |
-| FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração) | server/index.ts | nao-verificado |
+| FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração e API de usuários) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
 | FTT-00-10-40-400A | Núcleo › Design system › Logo animado (o "F/" abre e a barra revela o nome) | src/components/ui/LogoAnimado.tsx | nao-verificado |
 | FTT-00-10-50-400A | Núcleo › Design system › Logo do menu lateral (o nome se recolhe em "F/" e volta, com animação) | src/components/ui/LogoMenu.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
+| FTT-30-00-20-410A | Comercial › Base › Modo "só ver" (matriz de permissões): trava os controles e avisa | src/features/30-comercial/00-base/components/SoLeitura.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
@@ -67,6 +80,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-20-00-400A | Comercial › Negócio › Tela do negócio | src/features/30-comercial/20-negocio/components/TelaNegocio.tsx | nao-verificado |
 | FTT-30-30-30-400A | Comercial › Negociação › Desconto, alçada e RT | src/features/30-comercial/30-negociacao/components/ControlesProposta.tsx | nao-verificado |
 | FTT-30-30-20-400A | Comercial › Negociação › Ambientes e importação do PROMOB | src/features/30-comercial/30-negociacao/components/ListaAmbientes.tsx | nao-verificado |
+| FTT-30-30-20-410A | Comercial › Negociação › Revisar o nome e os quatro textos do ambiente (vão para o cliente) | src/features/30-comercial/30-negociacao/components/EditarAmbiente.tsx | nao-verificado |
 | FTT-30-30-00-400A | Comercial › Negociação › Mesa de negociação | src/features/30-comercial/30-negociacao/components/MesaNegociacao.tsx | nao-verificado |
 | FTT-30-30-40-400A | Comercial › Negociação › Fila de aprovações de desconto | src/features/30-comercial/30-negociacao/components/TelaAprovacoes.tsx | nao-verificado |
 | FTT-30-30-00-700A | Comercial › Negociação › Testes do cálculo e da leitura do PROMOB | src/features/30-comercial/30-negociacao/logic.test.ts | nao-verificado |
@@ -76,6 +90,31 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-40-20-400A | Comercial › Clientes › Cadastro rápido de lead | src/features/30-comercial/40-clientes/components/NovoLead.tsx | nao-verificado |
 | FTT-30-40-00-400A | Comercial › Clientes › Lista de clientes | src/features/30-comercial/40-clientes/components/TelaClientes.tsx | nao-verificado |
 | FTT-30-00-30-400A | Comercial › Rotas da área comercial | src/features/30-comercial/RotasComercial.tsx | nao-verificado |
+| FTT-30-80-00-100A | Comercial › Fila e briefing › Pedido de orçamento: dados, situação deduzida e ordem da fila | src/features/30-comercial/80-fila/fila.ts | nao-verificado |
+| FTT-30-80-00-200A | Comercial › Fila e briefing › Briefing modular: modelo, chaves, contas, progresso e conferência | src/features/30-comercial/80-fila/briefing.ts | nao-verificado |
+| FTT-30-80-00-210A | Comercial › Fila e briefing › Fórmulas do briefing (leitura, conferência e conta) | src/features/30-comercial/80-fila/formula.ts | nao-verificado |
+| FTT-30-80-00-310A | Comercial › Fila e briefing › Ações: pedir, pegar, passar e devolver o orçamento; salvar briefing e modelo | src/features/30-comercial/80-fila/acoes.ts | nao-verificado |
+| FTT-30-80-00-400A | Comercial › Fila e briefing › Tela da fila de orçamentos (abas, "só os meus", pegar e passar) | src/features/30-comercial/80-fila/components/TelaFila.tsx | nao-verificado |
+| FTT-30-80-00-410A | Comercial › Fila e briefing › Pedir orçamento e resumo do pedido na página do negócio | src/features/30-comercial/80-fila/components/PedidoNoNegocio.tsx | nao-verificado |
+| FTT-30-80-00-420A | Comercial › Fila e briefing › Briefing do cliente (gerais, ambientes, progresso; salva sozinho) | src/features/30-comercial/80-fila/components/TelaBriefing.tsx | nao-verificado |
+| FTT-30-80-00-430A | Comercial › Fila e briefing › Controle de cada tipo de pergunta do briefing | src/features/30-comercial/80-fila/components/CampoBriefing.tsx | nao-verificado |
+| FTT-30-80-00-440A | Comercial › Fila e briefing › Editor do modelo do briefing (perguntas gerais e por ambiente) | src/features/30-comercial/80-fila/components/EditorModelo.tsx | nao-verificado |
+| FTT-30-80-00-600A | Comercial › Fila e briefing › Pedido de orçamento, briefing do cliente e modelo do briefing (banco) | supabase/migrations/20261203000006_fila_briefing.sql | nao-verificado |
+| FTT-30-80-00-700A | Comercial › Fila e briefing › Testes do briefing modular e das fórmulas | src/features/30-comercial/80-fila/briefing.test.ts | nao-verificado |
+| FTT-30-80-00-720A | Comercial › Fila e briefing › Testes do pedido de orçamento, do briefing e do modelo (banco) | supabase/testes/60_fila_briefing.sql | nao-verificado |
+| FTT-30-90-00-200A | Comercial › Promob › Leitura do .txt exportado (peças, avulsos, total e avisos) | src/features/30-comercial/90-promob/leitura.ts | nao-verificado |
+| FTT-30-90-00-210A | Comercial › Promob › Leitura do PDF exportado (colunas pelo cabeçalho, linhas pelo número do item) | src/features/30-comercial/90-promob/leituraPdf.ts | nao-verificado |
+| FTT-30-90-00-220A | Comercial › Promob › Extrai do PDF os pedaços de texto com posição (pdfjs, carregado só quando precisa) | src/features/30-comercial/90-promob/pdfjs.ts | nao-verificado |
+| FTT-30-90-00-230A | Comercial › Promob › Catálogo de cores (código do Promob → padrão da chapa) | src/features/30-comercial/90-promob/cores.ts | nao-verificado |
+| FTT-30-90-00-240A | Comercial › Promob › Sugestões de cor, puxador, ferragem e "incluso" a partir das peças | src/features/30-comercial/90-promob/sugestoes.ts | nao-verificado |
+| FTT-30-90-00-250A | Comercial › Promob › Junta os arquivos lidos aos ambientes do negócio (substitui só os que vieram) | src/features/30-comercial/90-promob/importar.ts | nao-verificado |
+| FTT-30-90-00-400A | Comercial › Promob › Soltar os arquivos do Promob (.txt e PDF, um por ambiente) e o resumo da leitura | src/features/30-comercial/90-promob/components/ImportarPromob.tsx | nao-verificado |
+| FTT-30-90-00-260A | Comercial › Promob › Versões apresentadas (R0, R1…): foto, regra da versão em aberto e leitura do banco | src/features/30-comercial/90-promob/versoes.ts | nao-verificado |
+| FTT-30-90-00-410A | Comercial › Promob › Botão "Apresentado" e histórico das versões (R0, R1…) na mesa | src/features/30-comercial/90-promob/components/Versoes.tsx | nao-verificado |
+| FTT-30-90-00-420A | Comercial › Promob › Catálogo de cores (código do Promob, nome, material, fabricante, amostra) | src/features/30-comercial/90-promob/components/EditorCores.tsx | nao-verificado |
+| FTT-30-90-00-700A | Comercial › Promob › Testes da leitura (.txt e PDF), das sugestões e da importação | src/features/30-comercial/90-promob/promob.test.ts | nao-verificado |
+| FTT-30-90-00-600A | Comercial › Promob › Versões apresentadas e catálogo de cores (banco) | supabase/migrations/20261203000007_versoes_cores.sql | nao-verificado |
+| FTT-30-90-00-720A | Comercial › Promob › Testes das versões apresentadas e do catálogo de cores (banco) | supabase/testes/70_versoes_cores.sql | nao-verificado |
 | FTT-30-00-00-000A | Comercial › Interface pública | src/features/30-comercial/index.ts | nao-verificado |
 | FTT-00-00-20-200A | Núcleo › Formatação › Moeda, número e data no padrão brasileiro | src/lib/formato.ts | nao-verificado |
 | FTT-00-00-30-200A | Núcleo › Utilidades › Leitura de campos de formulário | src/lib/formulario.ts | nao-verificado |
@@ -125,6 +164,12 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-70-50-400A | Comercial › Gestão › Perfil responsável por cada etapa do funil | src/features/30-comercial/70-gestao/components/ResponsaveisEtapas.tsx | nao-verificado |
 | FTT-00-00-40-700A | Núcleo › Utilidades › Testes do valor por extenso | src/lib/extenso.test.ts | nao-verificado |
 | FTT-00-00-40-200A | Núcleo › Utilidades › Valor em reais por extenso | src/lib/extenso.ts | nao-verificado |
+| FTT-00-00-50-300A | Núcleo › Dados › Camada interna de leitura paginada do Supabase (colunas explícitas, páginas e medição) | src/lib/dados.ts | nao-verificado |
+| FTT-00-00-50-700A | Núcleo › Dados › Testes da camada de leitura paginada | src/lib/dados.test.ts | nao-verificado |
+| FTT-00-00-50-310A | Núcleo › Dados › Paginação na tela (lista já carregada e lista lida do banco página a página) | src/lib/usePaginacao.ts | nao-verificado |
+| FTT-00-00-60-400A | Núcleo › Carregamento › Páginas sob demanda (divisão de código, pré-carga ociosa e entrada animada) | src/lib/sobDemanda.tsx | nao-verificado |
+| FTT-00-00-60-410A | Núcleo › Carregamento › Rolagem suave com inércia (roda do mouse) e volta ao topo ao trocar de página | src/lib/rolagemSuave.ts | nao-verificado |
+| FTT-00-10-60-400A | Núcleo › Design system › Mostrar mais (fim de lista paginada que carrega sozinho ao aparecer) | src/components/ui/MostrarMais.tsx | nao-verificado |
 | FTT-30-00-10-340A | Comercial › Base › Bloquear e desbloquear o card (motivo, previsão e próxima ação) | src/features/30-comercial/00-base/acoes-bloqueio.ts | nao-verificado |
 | FTT-30-00-10-730A | Comercial › Base › Testes das automações da agenda, da nutrição, do PROMOB e da aprovação | src/features/30-comercial/00-base/automacoes.test.ts | nao-verificado |
 | FTT-30-00-70-200A | Comercial › Banco › Linhas das tabelas do Supabase e conversão para o domínio | src/features/30-comercial/00-base/banco/linhas.ts | nao-verificado |

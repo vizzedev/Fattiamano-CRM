@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Pencil } from 'lucide-react';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
-import type { Perfil } from '@/features/10-acesso';
+import { pode, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
 import { ROTULO_CAPTACAO, ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente, type Negocio } from '../../00-base/schemas';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { pendenciasParaContrato } from '../logic';
 import { FormCliente } from './FormCliente';
@@ -62,9 +62,9 @@ export function FichaCliente({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { clientes, negocios } = useComercial();
   const [editando, setEditando] = useState(false);
-  const cliente = clientes.find((c) => c.id === id);
+  const cliente = clienteDe(clientes, id);
   if (!cliente) return <p className="text-texto-suave">Cliente não encontrado.</p>;
-  const acao = editando ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
+  const acao = editando || !pode(perfil, 'clientes', true) ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
   return (
     <section className="flex w-full flex-col gap-4">
       <Link to="/comercial/clientes" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Clientes</Link>

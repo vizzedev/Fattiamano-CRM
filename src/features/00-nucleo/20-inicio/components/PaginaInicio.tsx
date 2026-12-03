@@ -22,7 +22,7 @@ export function PaginaInicio({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-5">
       <h1 className="text-3xl font-semibold">{saudacao(Number(HORA_CG.format(new Date())))}, {primeiroNome}.</h1>
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="cascata grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-5">
           <Relogio />
           <Calendario />

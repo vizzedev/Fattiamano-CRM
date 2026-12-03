@@ -5,7 +5,8 @@
  */
 import { PARAMETROS_PADRAO } from '../30-negociacao/logic';
 import type { PlanoPagamento } from '../30-negociacao/pagamento';
-import type { Ambiente, Atividade, Cliente, Compromisso, Configuracao, Negocio, Profissional, ResponsaveisEtapa } from './schemas';
+import type { Briefing } from '../80-fila/briefing';
+import type { Ambiente, Atividade, Cliente, Compromisso, Configuracao, Negocio, PedidoOrcamento, Profissional, ResponsaveisEtapa } from './schemas';
 
 const dia = (deslocamento: number): string => new Date(Date.now() + deslocamento * 86_400_000).toISOString().slice(0, 10);
 
@@ -88,14 +89,24 @@ const comp = (tipo: Compromisso['tipo'], status: Compromisso['status'], [inicio,
   id: `cp-${tipo}-${inicio}`, tipo, status, inicio, duracaoMin: 60, local, responsavel, observacao: '',
 });
 
+const BRIEFING_EXEMPLO: Briefing = {
+  gerais: { estilo: ['Moderno'], marca_de_ferragens: 'Blum', led: true },
+  ambientes: [{ id: 'bf-cozinha', nome: 'Cozinha', valores: { cor_principal: 'Freijó', portas: 12, gavetas: 6 } }],
+  atualizadoPor: 'Gabriel', atualizadoEm: `${dia(-1)}T18:30:00.000Z`,
+};
+
 const neg = (o: Pick<Negocio, 'id' | 'clienteId' | 'titulo' | 'tipo' | 'etapa' | 'ultimoContato' | 'ambientes'> & Partial<Negocio>): Negocio => ({
   situacao: 'aberto', vendedora: 'Cristina', projetista: 'Letícia', captacaoTipo: 'vendedora', captacao: o.vendedora ?? 'Cristina', arquiteto: '', rtPct: 10,
   etapaDesde: o.ultimoContato, status: 'aguardando', compromissos: [], proximoContato: dia(1),
   versaoProjeto: o.ambientes.length > 0 ? 1 : 0, descontoPct: 0, pagamento: planoPadrao(), atividades: [], ...o,
 });
 
+const ped = (descricao: string, prazo: number, pedidoPor: string, desde: number): PedidoOrcamento => ({
+  descricao, prazo: prazo === 0 ? '' : dia(prazo), pedidoPor, pedidoEm: `${dia(desde)}T13:00:00.000Z`,
+});
+
 export const NEGOCIOS_EXEMPLO: readonly Negocio[] = [
-  neg({ id: 'n1', clienteId: 'c1', titulo: 'Apartamento Aurora', tipo: 'planejados', etapa: 'negociacao', arquiteto: 'Arq. Zênite', captacaoTipo: 'arquiteto', captacao: 'Arq. Zênite',
+  neg({ id: 'n1', pedido: ped('Apartamento inteiro: cozinha com ilha, living, suíte e closet.', -6, 'Cristina', -20), clienteId: 'c1', titulo: 'Apartamento Aurora', tipo: 'planejados', etapa: 'negociacao', arquiteto: 'Arq. Zênite', captacaoTipo: 'arquiteto', captacao: 'Arq. Zênite',
     ultimoContato: dia(-1), ambientes: AMBIENTES_COMPLETO, descontoPct: 9,
     aprovacao: { descontoPct: 9, situacao: 'pendente', pedidoPor: 'Cristina' },
     compromissos: [comp('visita', 'realizado', [quando(-20, '10:00'), 'Cristina']), comp('briefing', 'realizado', [quando(-15, '15:00'), 'Letícia', 'Apartamento']), comp('apresentacao', 'realizado', [quando(-3, '18:00'), 'Cristina'])],
@@ -104,18 +115,18 @@ export const NEGOCIOS_EXEMPLO: readonly Negocio[] = [
   neg({ id: 'n3', clienteId: 'c2', titulo: 'Apartamento Horizonte', tipo: 'planejados', etapa: 'visita', vendedora: 'Juliana', arquiteto: 'Studio Lume', rtPct: 8, ultimoContato: dia(-1), ambientes: [],
     compromissos: [comp('visita', 'agendado', [quando(0, '14:00'), 'Juliana'])], atividades: [at(-1, 'contato', 'Primeiro contato pelo Instagram. Quer cozinha e dois dormitórios.', 'Juliana')] }),
   neg({ id: 'n4', clienteId: 'c3', titulo: 'Consultórios e recepção', tipo: 'planejados', etapa: 'lead', status: 'em_contato', vendedora: 'Fernanda', captacaoTipo: 'indicador', captacao: 'Clube da Obra', ultimoContato: dia(-4), ambientes: [] }),
-  neg({ id: 'n5', clienteId: 'c4', titulo: 'Casa Ipê', tipo: 'planejados', etapa: 'projeto', status: 'pronto', projetista: 'Gabriel', ultimoContato: dia(-1), ambientes: [], prazoProjeto: dia(2),
+  neg({ id: 'n5', pedido: ped('Cozinha, lavanderia e dois dormitórios. Cliente gosta de madeira clara.', 4, 'Cristina', -9), clienteId: 'c4', titulo: 'Casa Ipê', tipo: 'planejados', etapa: 'projeto', status: 'pronto', projetista: 'Gabriel', ultimoContato: dia(-1), ambientes: [], prazoProjeto: dia(2),
     compromissos: [comp('visita', 'realizado', [quando(-18, '11:00'), 'Cristina']), comp('briefing', 'realizado', [quando(-13, '09:00'), 'Gabriel', 'Obra'])] }),
   neg({ id: 'n6', clienteId: 'c5', titulo: 'Apartamento Mirante', tipo: 'planejados', etapa: 'nutricao', vendedora: 'Juliana', ultimoContato: dia(-10), retomarEm: dia(20), ambientes: AMBIENTES_COZINHA }),
-  neg({ id: 'n7', clienteId: 'c6', titulo: 'Escritório Norte', tipo: 'planejados', etapa: 'contrato', situacao: 'ganho', vendedora: 'Fernanda', arquiteto: 'Arq. Zênite', captacaoTipo: 'arquiteto', captacao: 'Arq. Zênite', projetista: 'Ana Flávia',
+  neg({ id: 'n7', pedido: ped('Recepção, sala de reunião e estações de trabalho.', 0, 'Fernanda', -40), clienteId: 'c6', titulo: 'Escritório Norte', tipo: 'planejados', etapa: 'contrato', situacao: 'ganho', vendedora: 'Fernanda', arquiteto: 'Arq. Zênite', captacaoTipo: 'arquiteto', captacao: 'Arq. Zênite', projetista: 'Ana Flávia',
     ultimoContato: dia(-1), ambientes: AMBIENTES_COZINHA, descontoPct: 4, pagamento: { ...planoPadrao(), entradaVezes: 2 }, assinadoEm: dia(-1),
     contrato: { numero: '00023/2026', emitidoEm: dia(-2), emitidoPor: 'Fernanda' } }),
   neg({ id: 'n8', clienteId: 'c2', titulo: 'Poltronas da sala', tipo: 'soltos', etapa: 'lead', status: 'novo', vendedora: 'Juliana', ultimoContato: dia(0), ambientes: [] }),
   neg({ id: 'n9', clienteId: 'c7', titulo: 'Casa Damha', tipo: 'planejados', etapa: 'visita', vendedora: 'Fernanda', ultimoContato: dia(-1), ambientes: [],
     compromissos: [comp('visita', 'agendado', [quando(1, '10:00'), 'Fernanda'])] }),
-  neg({ id: 'n10', clienteId: 'c8', titulo: 'Apartamento Solar', tipo: 'planejados', etapa: 'visita', ultimoContato: dia(-1), ambientes: [],
+  neg({ id: 'n10', projetista: '', pedido: ped('Cozinha americana e home office. Quer ver opções de cor.', 12, 'Cristina', -1), clienteId: 'c8', titulo: 'Apartamento Solar', tipo: 'planejados', etapa: 'visita', ultimoContato: dia(-1), ambientes: [],
     compromissos: [comp('visita', 'realizado', [quando(-1, '16:00'), 'Cristina'])] }),
-  neg({ id: 'n11', clienteId: 'c9', titulo: 'Casa Alphaville', tipo: 'planejados', etapa: 'briefing', vendedora: 'Juliana', projetista: 'Gabriel', ultimoContato: dia(-2), ambientes: [],
+  neg({ id: 'n11', pedido: ped('Casa térrea: cozinha gourmet, área de churrasco e três suítes.', 15, 'Juliana', -3), briefing: BRIEFING_EXEMPLO, clienteId: 'c9', titulo: 'Casa Alphaville', tipo: 'planejados', etapa: 'briefing', vendedora: 'Juliana', projetista: 'Gabriel', ultimoContato: dia(-2), ambientes: [],
     compromissos: [comp('visita', 'realizado', [quando(-6, '15:00'), 'Juliana']), comp('briefing', 'confirmado', [quando(2, '15:00'), 'Gabriel', 'Obra'])] }),
   neg({ id: 'n12', clienteId: 'c10', titulo: 'Apartamento Bela Vista', tipo: 'planejados', etapa: 'projeto', status: 'em_desenvolvimento', projetista: 'Gabriel', ultimoContato: dia(-6), prazoProjeto: dia(9), ambientes: [],
     bloqueio: { motivo: 'Aguardando medida ou informação', previsao: dia(3), proximaAcao: 'Cobrar a planta da cozinha com a construtora', desde: dia(-2) },

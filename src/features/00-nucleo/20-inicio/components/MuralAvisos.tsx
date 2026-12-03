@@ -84,7 +84,7 @@ function FormAviso({ publicar }: { readonly publicar: (titulo: string, texto: st
 export function MuralAvisos({ perfil }: { readonly perfil: Perfil }) {
   const [avisos, setAvisos] = useState<Aviso[] | null>(null);
   const [falha, setFalha] = useState('');
-  const gestao = podePublicarAviso(perfil.papel);
+  const gestao = podePublicarAviso(perfil);
   const recarregar = useCallback(() => {
     carregarAvisos().then(setAvisos, (e: unknown) => { setAvisos([]); setFalha(e instanceof Error ? e.message : 'Erro ao ler os avisos.'); });
   }, []);

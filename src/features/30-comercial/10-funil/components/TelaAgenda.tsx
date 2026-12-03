@@ -11,7 +11,7 @@ import type { Perfil } from '@/features/10-acesso';
 import { ROTULO_COMPROMISSO, ROTULO_STATUS } from '../../00-base/etapas';
 import { inicioDaSemana, somarDias as somar } from '../../00-base/google-agenda';
 import type { Compromisso, Negocio } from '../../00-base/schemas';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 import { agoraNaLoja } from '@/lib/formato';
 
 const DIAS_SEMANA = 7;
@@ -32,7 +32,7 @@ export function TelaAgenda({ perfil }: { readonly perfil: Perfil }) {
     .filter((n) => n.situacao !== 'perdido' && (minha === '' || n.vendedora === minha))
     .flatMap((n) => n.compromissos.filter((c) => c.inicio !== '' && c.inicio >= inicio && c.inicio < fim).map((c) => ({ c, n })))
     .sort((a, b) => a.c.inicio.localeCompare(b.c.inicio));
-  const nome = (n: Negocio): string => clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
+  const nome = (n: Negocio): string => clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
   const dias = Array.from({ length: DIAS_SEMANA }, (_, i) => somar(inicio, i));
   return (
     <section className="flex flex-col gap-4">

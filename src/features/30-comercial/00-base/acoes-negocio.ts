@@ -4,7 +4,10 @@
  * BREX:   FTT-00-00-00-022A
  */
 import type { PlanoPagamento } from '../30-negociacao/pagamento';
+import { brl } from '@/lib/formato';
+import { apresentar, versaoDepoisDeImportar } from '../90-promob/versoes';
 import { entrarNaEtapa } from './acoes-agenda';
+import { rotuloVersao } from './logic';
 import { planoPadrao } from './exemplos';
 import type { Ambiente, Atividade, Cliente, Negocio, Origem, TipoCaptacao, TipoNegocio } from './schemas';
 import { alterarNegocio, auditar, auditarDepois, definir, hoje, lerEstado, nomeDoNegocio, novaAtividade, novoId } from './store';
@@ -39,9 +42,12 @@ export function marcarPerdido(id: string, motivo: string, autor: string): void {
 /** Troca os ambientes (importação do PROMOB) ou a lista de itens soltos lançados à mão. */
 export function trocarAmbientes(id: string, ambientes: readonly Ambiente[], autor: string, origem: 'promob' | 'manual' = 'promob'): void {
   const texto = (versao: number) => (origem === 'promob'
-    ? `Projeto R${versao} importado do PROMOB, ${ambientes.length} ambientes.`
+    ? `Projeto R${versao - 1} importado do PROMOB, ${ambientes.length} ambientes.`
     : `Itens atualizados: ${ambientes.length} ${ambientes.length === 1 ? 'item' : 'itens'}.`);
-  alterarNegocio(id, (n) => ({ ...n, ambientes, versaoProjeto: n.versaoProjeto + 1, aprovacao: undefined, atividades: [novaAtividade(texto(n.versaoProjeto + 1), autor, 'projeto'), ...n.atividades] }));
+  alterarNegocio(id, (n) => {
+    const versao = versaoDepoisDeImportar(n);
+    return { ...n, ambientes, versaoProjeto: versao, aprovacao: undefined, atividades: [novaAtividade(texto(versao), autor, 'projeto'), ...n.atividades] };
+  });
   auditar(autor, 'Importação PROMOB', `${nomeDoNegocio(id)}: ${ambientes.length} ${origem === 'promob' ? 'ambientes' : 'itens lançados'}.`);
 }
 
@@ -95,6 +101,25 @@ export function ajustarPagamento(id: string, mudanca: Partial<PlanoPagamento>, a
 
 export function alternarAmbiente(id: string, ambienteId: string): void {
   alterarNegocio(id, (n) => ({ ...n, ambientes: n.ambientes.map((a) => (a.id === ambienteId ? { ...a, ativo: !a.ativo } : a)) }));
+}
+
+/** Marca a versão atual como apresentada ao cliente, com a foto dos ambientes e do valor. */
+export function apresentarVersao(id: string, total: number, autor: string): void {
+  alterarNegocio(id, (n) => {
+    const ambientes = n.ambientes.filter((a) => a.ativo).map(({ nome, custoFabrica, cor, puxador, ferragem, observacao }) => ({ nome, custoFabrica, cor, puxador, ferragem, observacao }));
+    const nova = { versao: n.versaoProjeto, situacao: 'apresentada' as const, em: new Date().toISOString(), por: autor, total, descontoPct: n.descontoPct, ambientes };
+    const texto = `Orçamento ${rotuloVersao(n.versaoProjeto)} apresentado: ${brl(total)}.`;
+    return { ...n, versoes: apresentar(n.versoes ?? [], nova), atividades: [novaAtividade(texto, autor, 'projeto'), ...n.atividades] };
+  });
+  auditar(autor, 'Versão apresentada', nomeDoNegocio(id));
+}
+
+export type TextosDoAmbiente = Pick<Ambiente, 'nome' | 'cor' | 'puxador' | 'ferragem' | 'observacao'>;
+
+/** O projetista revisa o nome e os quatro textos que vão para o cliente. */
+export function editarAmbiente(id: string, ambienteId: string, textos: TextosDoAmbiente, autor: string): void {
+  alterarNegocio(id, (n) => ({ ...n, ambientes: n.ambientes.map((a) => (a.id === ambienteId ? { ...a, ...textos } : a)) }));
+  auditar(autor, 'Ambiente revisado', `${nomeDoNegocio(id)}: ${textos.nome}`);
 }
 
 export function pedirAprovacao(id: string, autor: string): void {

@@ -3,10 +3,13 @@
  * Título: Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo)
  * BREX:   FTT-00-00-00-022A
  */
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { LogoMenu } from '@/components/ui';
+import { desligarRolagemSuave, ligarRolagemSuave, voltarAoTopo } from '@/lib/rolagemSuave';
+import { AreaDePagina } from '@/lib/sobDemanda';
 import { ROTULO_PAPEL, areasDoPapel, sair, type Perfil } from '@/features/10-acesso';
 import { maesPara, tituloDaPagina, type MaeMenu } from '../menu';
 import { OpcoesTelaNoMenu } from '../../30-preferencias/components/ControlesTela';
@@ -85,30 +88,90 @@ function useTelaLarga(): boolean {
   return useSyncExternalStore(assinarTela, () => larguraUtil() >= LARGURA_MD, () => true);
 }
 
-export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly maes: readonly MaeMenu[] }) {
-  const [escolhaRecolhido, setRecolhido] = useState(lerRecolhido);
+/** Espera do mouse antes de abrir (passar por cima a caminho da tela não abre) e antes de fechar. */
+const ESPERA_ABRIR_MS = 90;
+const ESPERA_FECHAR_MS = 220;
+
+/**
+ * Menu do computador: a seta trava aberto ou recolhido. Recolhido, ele abre ao passar o mouse
+ * (ou ao receber o foco pelo teclado) por cima da tela, sem empurrar o conteúdo, e fecha ao sair.
+ */
+function useMenuLateral(telaLarga: boolean) {
+  const [travadoRecolhido, setTravado] = useState(lerRecolhido);
+  const [passando, setPassando] = useState(false);
   const [animar, setAnimar] = useState(false);
+  const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(espera.current), []);
+  const agendar = (valor: boolean, ms: number) => {
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => { setAnimar(true); setPassando(valor); }, ms);
+  };
+  const recolhidoNaVaga = travadoRecolhido && telaLarga;
+  return {
+    recolhidoNaVaga,
+    recolhido: recolhidoNaVaga && !passando,
+    sobreposto: recolhidoNaVaga && passando,
+    animar,
+    alternar: () => { gravarRecolhido(!travadoRecolhido); setTravado(!travadoRecolhido); setPassando(false); setAnimar(true); },
+    eventos: {
+      onMouseEnter: () => { if (recolhidoNaVaga) agendar(true, ESPERA_ABRIR_MS); },
+      onMouseLeave: () => { if (recolhidoNaVaga) agendar(false, ESPERA_FECHAR_MS); },
+      onFocus: () => { if (recolhidoNaVaga) agendar(true, 0); },
+      onBlur: (e: FocusEvent<HTMLElement>) => { if (recolhidoNaVaga && !e.currentTarget.contains(e.relatedTarget)) agendar(false, 0); },
+    },
+  };
+}
+
+/** Logo: onda terracota ao passar o mouse, deslize no clique; já no Início, o clique recarrega o Início. */
+function LinkDoLogo({ recolhido, animar, aoClicar }: { readonly recolhido: boolean; readonly animar: boolean; readonly aoClicar: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+  const [onda, setOnda] = useState(0);
+  const [pulso, setPulso] = useState(0);
+  return (
+    <Link
+      to="/"
+      onMouseEnter={() => { if (!recolhido) setOnda((n) => n + 1); }}
+      onClick={(e) => { setPulso((n) => n + 1); aoClicar(e); }}
+      aria-label="Fattiamano: ir para o Início" title="Início"
+      className="-mx-1 flex h-11 cursor-pointer items-center overflow-hidden rounded-xl pr-6 pl-1 md:self-stretch md:pr-1 focus-visible:outline-2 focus-visible:outline-white/60"
+    >
+      <LogoMenu reduzido={recolhido} animar={animar} onda={onda} pulso={pulso} />
+    </Link>
+  );
+}
+
+export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly maes: readonly MaeMenu[] }) {
   const [menuAberto, setMenuAberto] = useState(false);
+  const [recarga, setRecarga] = useState(0);
   const telaLarga = useTelaLarga();
+  const menu = useMenuLateral(telaLarga);
+  const consultas = useQueryClient();
   const { pathname } = useLocation();
-  const visiveis = maesPara(maes, perfil.papel, areasDoPapel(perfil.papel));
-  const { area, titulo } = tituloDaPagina(visiveis, pathname, perfil.papel);
-  // No celular o menu nunca fica recolhido em ícones: ele inteiro abre e fecha pelo botão.
-  const recolhido = escolhaRecolhido && telaLarga;
-  const alternar = () => { gravarRecolhido(!escolhaRecolhido); setRecolhido(!escolhaRecolhido); setAnimar(true); };
-  const rotuloRecolher = recolhido ? 'Expandir menu' : 'Recolher menu';
+  const visiveis = maesPara(maes, perfil, areasDoPapel(perfil.papel));
+  const { area, titulo } = tituloDaPagina(visiveis, pathname, perfil);
+  const { recolhido } = menu;
+  const rotuloRecolher = menu.recolhidoNaVaga ? 'Manter o menu aberto' : 'Recolher o menu';
+  useEffect(() => { void ligarRolagemSuave(); return desligarRolagemSuave; }, []);
+  useEffect(() => { voltarAoTopo(); }, [pathname]);
+  const aoClicarLogo = (e: MouseEvent<HTMLAnchorElement>) => {
+    setMenuAberto(false);
+    if (pathname !== '/') return;
+    e.preventDefault();
+    voltarAoTopo();
+    void consultas.invalidateQueries();
+    setRecarga((n) => n + 1);
+  };
   return (
     <div className="flex altura-tela flex-col gap-0 md:flex-row md:gap-2 md:p-3">
+      {/* A vaga do menu tem a largura travada pela seta; aberto pelo mouse, ele passa por cima da tela. */}
+      <div className={`sticky top-0 z-30 shrink-0 transition-[width] duration-200 ease-out md:top-3 md:h-[calc(100dvh/var(--escala)-1.5rem)] md:self-start ${menu.recolhidoNaVaga ? 'md:w-20' : 'md:w-64'}`}>
       <aside
-        style={{ transitionDelay: recolhido ? '105ms' : '0ms' }}
-        className={`lm-menu sticky top-0 z-30 flex max-h-[100dvh] shrink-0 flex-col bg-menu text-white shadow-[0_16px_32px_-12px_rgb(56_61_75/0.55),inset_0_2px_4px_rgb(255_255_255/0.10),inset_0_-4px_8px_rgb(0_0_0/0.25)] transition-[width] duration-[400ms] ease-[cubic-bezier(0.55,0,0.2,1)] md:top-3 md:z-20 md:max-h-[calc(100dvh/var(--escala)-1.5rem)] md:overflow-x-hidden md:overflow-y-auto md:rounded-[2rem] ${recolhido ? 'md:w-20' : 'md:w-64'}`}
+        {...menu.eventos}
+        className={`lm-menu flex max-h-[100dvh] flex-col bg-menu text-white transition-[width,box-shadow] duration-200 ease-out md:absolute md:inset-y-0 md:left-0 md:max-h-none md:overflow-x-hidden md:overflow-y-auto md:rounded-[2rem] ${recolhido ? 'md:w-20' : 'md:w-64'} ${menu.sobreposto ? 'shadow-[0_24px_48px_-12px_rgb(0_0_0/0.45),inset_0_2px_4px_rgb(255_255_255/0.10),inset_0_-4px_8px_rgb(0_0_0/0.25)]' : 'shadow-[0_16px_32px_-12px_rgb(56_61_75/0.55),inset_0_2px_4px_rgb(255_255_255/0.10),inset_0_-4px_8px_rgb(0_0_0/0.25)]'}`}
       >
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 md:flex-col md:items-start md:px-5 md:pt-5 md:pb-1">
-          <Link to="/" onClick={() => setMenuAberto(false)} aria-label="Fattiamano: ir para o Início" title="Início" className="-mx-1 flex h-11 items-center overflow-hidden rounded-xl pr-6 pl-1 md:self-stretch md:pr-1 focus-visible:outline-2 focus-visible:outline-white/60">
-            <LogoMenu reduzido={recolhido} animar={animar} />
-          </Link>
-          <button type="button" onClick={alternar} aria-label={rotuloRecolher} title={rotuloRecolher} className={`hidden h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-white/20 hover:text-white md:flex ${recolhido ? 'md:self-center' : 'md:self-end'}`}>
-            {recolhido ? <ChevronRight size={14} aria-hidden /> : <ChevronLeft size={14} aria-hidden />}
+          <LinkDoLogo recolhido={recolhido} animar={menu.animar} aoClicar={aoClicarLogo} />
+          <button type="button" onClick={menu.alternar} aria-pressed={!menu.recolhidoNaVaga} aria-label={rotuloRecolher} title={rotuloRecolher} className={`hidden h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-white/20 hover:text-white md:flex ${recolhido ? 'md:self-center' : 'md:self-end'}`}>
+            {menu.recolhidoNaVaga ? <ChevronRight size={14} aria-hidden /> : <ChevronLeft size={14} aria-hidden />}
           </button>
           <button type="button" onClick={() => setMenuAberto(!menuAberto)} aria-expanded={menuAberto} aria-controls="menu-principal" aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white md:hidden">
             {menuAberto ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
@@ -123,10 +186,11 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
           <OpcoesTelaNoMenu />
         </div>
       </aside>
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <Topo perfil={perfil} titulo={titulo} area={area} />
         <main className="min-w-0 flex-1 px-4 py-4 md:px-8">
-          <Outlet />
+          <AreaDePagina key={recarga}><Outlet /></AreaDePagina>
         </main>
       </div>
     </div>

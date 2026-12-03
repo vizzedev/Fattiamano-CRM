@@ -5,7 +5,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { agendar, classificarVisita, DIAS_NUTRICAO, DIAS_PRAZO_PROJETO, emDias, irPara, mudarStatusCompromisso } from './acoes-agenda';
-import { ajustarProposta, decidirAprovacao, pedirAprovacao, trocarAmbientes } from './acoes-negocio';
+import { ajustarProposta, apresentarVersao, decidirAprovacao, pedirAprovacao, trocarAmbientes } from './acoes-negocio';
 import { NEGOCIOS_EXEMPLO } from './exemplos';
 import type { Negocio } from './schemas';
 import { definir, lerEstado } from './store';
@@ -63,10 +63,19 @@ describe('automações da agenda', () => {
 });
 
 describe('automações da negociação', () => {
-  it('nova versão do PROMOB vira R+1 e derruba a aprovação', () => {
+  it('importar de novo antes de apresentar fica na mesma versão e derruba a aprovação', () => {
     definir((e) => ({ ...e, negocios: [{ ...base, versaoProjeto: 2, aprovacao: { descontoPct: 8, situacao: 'aprovada', pedidoPor: 'X' } }] }));
     trocarAmbientes('t1', [], 'T');
-    expect([neg().versaoProjeto, neg().aprovacao]).toEqual([3, undefined]);
+    expect([neg().versaoProjeto, neg().aprovacao]).toEqual([2, undefined]);
+  });
+  it('depois de apresentada, a importação abre a próxima versão (R+1)', () => {
+    definir((e) => ({ ...e, negocios: [{ ...base, versaoProjeto: 2, ambientes: [{ id: 'a', ordem: 1, nome: 'Sala', custoFabrica: 100, cor: '', puxador: '', ferragem: '', observacao: '', ativo: true }] }] }));
+    apresentarVersao('t1', 275, 'T');
+    expect(neg().versoes?.map((v) => [v.versao, v.situacao, v.ambientes.length])).toEqual([[2, 'apresentada', 1]]);
+    trocarAmbientes('t1', [], 'T');
+    expect(neg().versaoProjeto).toBe(3);
+    apresentarVersao('t1', 300, 'T');
+    expect(neg().versoes?.map((v) => v.situacao)).toEqual(['substituida', 'apresentada']);
   });
   it('subir o desconto depois de aprovado derruba a aprovação; baixar mantém', () => {
     ajustarProposta('t1', 'T', { descontoPct: 8 });

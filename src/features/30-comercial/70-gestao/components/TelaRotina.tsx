@@ -13,7 +13,7 @@ import { responsavelDaEtapa } from '../../00-base/etapas';
 import { codigoDoNegocio } from '../../00-base/funis';
 import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { ROTULO_ETAPA, type Negocio } from '../../00-base/schemas';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 import { montarRotina, pautaDaReuniao, type Fila, type ItemRotina } from '../rotina';
 
 type Filtro = 'todas' | Exclude<Fila, 'depois'>;
@@ -56,7 +56,7 @@ export function TelaRotina({ perfil }: { readonly perfil: Perfil }) {
   const meus = negocios.filter((n) => minha === '' || n.vendedora === minha || n.projetista === minha);
   const r = montarRotina(meus, agoraNaLoja());
   const pauta = pautaDaReuniao(meus);
-  const nome = (n: Negocio): string => clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
+  const nome = (n: Negocio): string => clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
   const visiveis = r.itens.filter((i) => (filtro === 'todas' ? i.fila !== 'depois' : i.fila === filtro));
   return (
     <section className="flex flex-col gap-4">

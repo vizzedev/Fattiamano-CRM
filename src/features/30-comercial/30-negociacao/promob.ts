@@ -4,6 +4,9 @@
  * BREX:   FTT-00-00-00-022A
  */
 import type { Ambiente } from '../00-base/schemas';
+import { CORES_DE_PARTIDA, type CorDePlanejados } from '../90-promob/cores';
+import { decodificar, lerTxtDoPromob } from '../90-promob/leitura';
+import { sugerirTextos } from '../90-promob/sugestoes';
 
 export const MAX_LINHAS_ARQUIVO = 50_000;
 export const MAX_AMBIENTES = 60;
@@ -46,47 +49,52 @@ export interface ArquivoAmbiente {
   readonly descricao: string;
 }
 
-export function montarAmbiente(arq: ArquivoAmbiente, indice: number): Ambiente {
-  const nome = arq.nomeArquivo.replace(/\.txt$/i, '');
-  const ordem = Number(/^(\d+)/.exec(nome)?.[1] ?? indice + 1);
+/** Textos da subpasta "descrição"; sem eles, a sugestão tirada das peças. */
+function textosDoAmbiente(arq: ArquivoAmbiente, catalogo: readonly CorDePlanejados[]): Pick<Ambiente, 'cor' | 'puxador' | 'ferragem' | 'observacao'> {
   const d = arq.descricao.split(/\r?\n/).map((s) => s.trim());
-  return {
-    id: `amb-${indice + 1}`,
-    ordem,
-    nome,
-    custoFabrica: custoDoArquivoDados(arq.dados),
-    cor: d[0] ?? '',
-    puxador: d[1] ?? '',
-    ferragem: d[2] ?? '',
-    observacao: d.slice(3).join(' ').trim(),
-    ativo: true,
-  };
+  const escritos = { cor: d[0] ?? '', puxador: d[1] ?? '', ferragem: d[2] ?? '', observacao: d.slice(3).join(' ').trim() };
+  if (Object.values(escritos).some((t) => t !== '')) return escritos;
+  const s = sugerirTextos(lerTxtDoPromob(arq.dados, arq.nomeArquivo).pecas, catalogo);
+  return { cor: s.cor, puxador: s.puxador, ferragem: s.ferragem, observacao: s.observacao };
 }
 
-export function montarAmbientes(arquivos: readonly ArquivoAmbiente[]): Ambiente[] {
+export function montarAmbiente(arq: ArquivoAmbiente, indice: number, catalogo: readonly CorDePlanejados[] = CORES_DE_PARTIDA): Ambiente {
+  const nome = arq.nomeArquivo.replace(/\.txt$/i, '');
+  const ordem = Number(/^(\d+)/.exec(nome)?.[1] ?? indice + 1);
+  return { id: `amb-${indice + 1}`, ordem, nome, custoFabrica: custoDoArquivoDados(arq.dados), ...textosDoAmbiente(arq, catalogo), ativo: true };
+}
+
+export function montarAmbientes(arquivos: readonly ArquivoAmbiente[], catalogo: readonly CorDePlanejados[] = CORES_DE_PARTIDA): Ambiente[] {
   if (arquivos.length === 0) throw new RangeError('Nenhum arquivo .txt na subpasta "dados".');
   if (arquivos.length > MAX_AMBIENTES) throw new RangeError(`Mais de ${MAX_AMBIENTES} ambientes na pasta.`);
-  return arquivos.map(montarAmbiente).sort((a, b) => a.ordem - b.ordem);
+  return arquivos.map((a, i) => montarAmbiente(a, i, catalogo)).sort((a, b) => a.ordem - b.ordem);
+}
+
+const lerDescricao = async (f: File | undefined): Promise<string> => (f ? textoDoArquivo(f) : '');
+
+/** O Promob grava em Windows-1252; a planilha às vezes em UTF-8. */
+export async function textoDoArquivo(f: File): Promise<string> {
+  return decodificar(new Uint8Array(await f.arrayBuffer()));
 }
 
 /** Separa os arquivos escolhidos (input com pasta) nas subpastas dados, descrição e detalhes. */
-export async function lerPastaPromob(arquivos: readonly File[]): Promise<{ detalhes: Detalhes | null; ambientes: Ambiente[] }> {
+export async function lerPastaPromob(arquivos: readonly File[], catalogo: readonly CorDePlanejados[]): Promise<{ detalhes: Detalhes | null; ambientes: Ambiente[] }> {
   const dados: File[] = [];
   const descricoes = new Map<string, File>();
   let detalhes: Detalhes | null = null;
   for (const f of arquivos.slice(0, 500)) {
     const caminho = f.webkitRelativePath.toLowerCase();
     if (!caminho.endsWith('.txt')) continue;
-    if (caminho.includes('/detalhes/')) detalhes = lerDetalhes(await f.text());
+    if (caminho.includes('/detalhes/')) detalhes = lerDetalhes(await textoDoArquivo(f));
     else if (caminho.includes('/dados/')) dados.push(f);
     else if (caminho.includes('/descrição/') || caminho.includes('/descricao/')) descricoes.set(f.name.toLowerCase(), f);
   }
   const lidos = await Promise.all(
     dados.map(async (f) => ({
       nomeArquivo: f.name,
-      dados: await f.text(),
-      descricao: (await descricoes.get(f.name.toLowerCase())?.text()) ?? '',
+      dados: await textoDoArquivo(f),
+      descricao: await lerDescricao(descricoes.get(f.name.toLowerCase())),
     })),
   );
-  return { detalhes, ambientes: montarAmbientes(lidos) };
+  return { detalhes, ambientes: montarAmbientes(lidos, catalogo) };
 }

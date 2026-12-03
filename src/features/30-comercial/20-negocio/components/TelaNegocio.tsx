@@ -7,14 +7,16 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Botao, Etiqueta } from '@/components/ui';
-import type { Perfil } from '@/features/10-acesso';
+import { pode, type Perfil } from '@/features/10-acesso';
 import { etapasDoTipo, podeMoverPara } from '../../00-base/logic';
 import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { BotaoAcao } from '../../10-funil/components/BotaoAcao';
 import { ROTULO_ETAPA, type Etapa, type Negocio } from '../../00-base/schemas';
 import { irPara } from '../../00-base/acoes-agenda';
 import { marcarPerdido } from '../../00-base/acoes-negocio';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
+import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
+import { PedidoNoNegocio } from '../../80-fila/components/PedidoNoNegocio';
 import { BarraEtapas } from './BarraEtapas';
 import { Historico } from './Historico';
 import { ResumoLateral } from './ResumoLateral';
@@ -73,7 +75,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
   const [destino, setDestino] = useState<Etapa | null>(null);
   const negocio = negocios.find((n) => n.id === id);
   if (!negocio) return <p className="text-texto-suave">Negócio não encontrado. <Link className="text-primaria underline" to="/comercial">Voltar ao funil</Link></p>;
-  const cliente = clientes.find((c) => c.id === negocio.clienteId);
+  const cliente = clienteDe(clientes, negocio.clienteId);
 
   function escolher(etapa: Etapa) {
     if (!negocio || etapa === negocio.etapa) { setDestino(null); return; }
@@ -82,10 +84,14 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
     setDestino(motivo ? null : etapa);
   }
   const nome = cliente?.nome ?? negocio.titulo;
+  const edita = pode(perfil, 'funil', true);
 
   return (
     <section className="flex w-full flex-col gap-4">
       <Link to="/comercial" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Funil</Link>
+      {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados." />}
+      <PedidoNoNegocio negocio={negocio} perfil={perfil} />
+      <SoLeitura editar={edita}>
       <Cabecalho negocio={negocio} nome={nome} autor={perfil.nome} aoPerder={() => setPerdendo(!perdendo)} />
       {perdendo ? (
         <div role="dialog" aria-label="Motivo da perda" className="flex flex-wrap items-center gap-2 rounded-lg border border-erro/30 bg-erro/5 p-3 text-sm">
@@ -100,6 +106,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
         <Historico negocio={negocio} autor={perfil.nome} />
         <ResumoLateral negocio={negocio} cliente={cliente} autor={perfil.nome} />
       </div>
+      </SoLeitura>
     </section>
   );
 }

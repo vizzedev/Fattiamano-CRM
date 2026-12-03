@@ -5,6 +5,8 @@
  */
 import { Link } from 'react-router-dom';
 import { Eye, Handshake } from 'lucide-react';
+import { usePaginacaoLocal } from '@/lib/usePaginacao';
+import { MostrarMais } from '@/components/ui';
 import { brl, dataRelativa, agoraNaLoja } from '@/lib/formato';
 import { codigoDoNegocio, SLA_ETAPA } from '../../00-base/funis';
 import { ROTULO_STATUS, statusDoNegocio } from '../../00-base/etapas';
@@ -12,7 +14,7 @@ import { alertaDoNegocio, etapasDoTipo, textoDoAlerta } from '../../00-base/logi
 import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { ROTULO_ETAPA, type Cliente, type Etapa, type Negocio } from '../../00-base/schemas';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
-import { useComercial } from '../../00-base/store';
+import { clienteDe, useComercial } from '../../00-base/store';
 
 const TH = 'px-3 py-3 text-left text-[11px] font-semibold tracking-wide text-texto-suave uppercase';
 const TD = 'px-3 py-3 align-top';
@@ -75,6 +77,7 @@ function Linha({ n, cliente, mover }: { readonly n: Negocio; readonly cliente: C
 }
 
 export function TabelaFunil({ negocios, clientes, mover }: Props) {
+  const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, 40);
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold tracking-wide uppercase">Visão em tabela do pipeline</h2>
@@ -82,9 +85,10 @@ export function TabelaFunil({ negocios, clientes, mover }: Props) {
       <div className="overflow-x-auto clay rounded-3xl">
         <table className="w-full min-w-[64rem] text-sm">
           <thead className="bg-borda/25"><tr><th className={TH}>Código e negócio</th><th className={TH}>Cliente e contato</th><th className={TH}>Tipo</th><th className={TH}>Etapa e status</th><th className={TH}>Valor</th><th className={TH}>Próxima ação</th><th className={TH}>Situação</th><th className={TH}>Ações</th></tr></thead>
-          <tbody>{negocios.map((n) => <Linha key={n.id} n={n} cliente={clientes.find((c) => c.id === n.clienteId)} mover={mover} />)}</tbody>
+          <tbody className="cascata">{visiveis.map((n) => <Linha key={n.id} n={n} cliente={clienteDe(clientes, n.clienteId)} mover={mover} />)}</tbody>
         </table>
       </div>
+      <MostrarMais restantes={restantes} mostrarMais={mostrarMais} />
     </section>
   );
 }

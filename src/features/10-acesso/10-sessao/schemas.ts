@@ -30,13 +30,25 @@ export const ROTULO_PAPEL: Readonly<Record<Papel, string>> = {
   montador: 'Montador',
 };
 
+export const NIVEIS = ['nenhum', 'ver', 'editar'] as const;
+export type Nivel = (typeof NIVEIS)[number];
+/** O que o perfil vê e edita, por recurso (tela ou ação). Sem chave = não vê. */
+export type Acessos = Readonly<Record<string, Nivel>>;
+
 export const perfilSchema = z.object({
   id: z.uuid(),
   nome: z.string().min(1),
   papel: papelSchema,
   ativo: z.boolean(),
+  /** Coluna nova (migração 20261203000005); falta enquanto ela não for aplicada. */
+  trocar_senha: z.boolean().optional(),
 });
-export type Perfil = Readonly<z.infer<typeof perfilSchema>>;
+export type Perfil = Readonly<Pick<z.infer<typeof perfilSchema>, 'id' | 'nome' | 'papel' | 'ativo'>> & {
+  /** Senha provisória: o app pede uma nova antes de seguir. */
+  readonly trocarSenha?: boolean;
+  /** Matriz do perfil; sem ela vale a de partida. */
+  readonly acessos?: Acessos;
+};
 
 export const loginSchema = z.object({
   email: z.email('Digite um e-mail válido.'),

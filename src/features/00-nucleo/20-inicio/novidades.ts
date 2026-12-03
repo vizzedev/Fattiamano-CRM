@@ -16,6 +16,64 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-versoes',
+    data: '2026-12-03',
+    titulo: 'Versões apresentadas e cores do Promob',
+    itens: [
+      'Na mesa, "Marcar R0 como apresentada" guarda a foto da versão; a próxima importação abre a R1',
+      'Importar de novo antes de apresentar continua na mesma versão',
+      'O histórico das versões apresentadas aparece abaixo dos ambientes',
+      'Nova tela Cores do Promob: código, nome, material, fabricante e amostra de cada cor',
+      'Orçamento em PDF com modo detalhado ou compacto e amostra da cor',
+      'Ambientes da mesa: o lápis abre a revisão do nome e dos quatro textos',
+    ],
+  },
+  {
+    id: '2026-12-03-leveza',
+    data: '2026-12-03',
+    titulo: 'App mais leve e com movimento',
+    itens: [
+      'A primeira tela abre com cerca de 80% menos dados: cada página é baixada só quando é aberta',
+      'Listas longas (clientes, histórico, orçamentos, colunas do funil) mostram o começo e carregam o resto ao rolar',
+      'O comercial passa a ler todos os registros do banco, em páginas (antes parava em 1000 por tabela)',
+      'As páginas entram subindo, com os blocos aparecendo em sequência, e a rolagem do mouse ficou suave',
+      'Quem prefere menos movimento no sistema operacional vê tudo sem animação',
+    ],
+  },
+  {
+    id: '2026-12-03-promob',
+    data: '2026-12-03',
+    titulo: 'Importação do Promob peça por peça',
+    itens: [
+      'Na mesa, "Arquivos do Promob" aceita vários .txt ou PDF de uma vez, um por ambiente; dá para arrastar e soltar',
+      'Só os ambientes que vieram são trocados; os textos já revisados ficam',
+      'Cor, puxador, ferragem e "incluso" vêm sugeridos a partir das peças, e a soma é conferida com o total do arquivo',
+      '"Chegar em" calcula o desconto para o valor que o cliente aceita',
+      'A primeira versão do projeto agora é a R0, como no orçamento da loja',
+    ],
+  },
+  {
+    id: '2026-12-03-fila',
+    data: '2026-12-03',
+    titulo: 'Fila de orçamentos e briefing',
+    itens: [
+      'Na página do negócio, o botão "Pedir orçamento" manda o pedido para a fila do projeto',
+      'Comercial › Fila de orçamentos: pegar para si, passar a outra projetista e acompanhar o prazo do cliente',
+      'Briefing do cliente com perguntas gerais e por ambiente, que salva sozinho a cada resposta',
+      'A gestão de projetos muda as perguntas do briefing sem depender de programador',
+    ],
+  },
+  {
+    id: '2026-12-03-usuarios',
+    data: '2026-12-03',
+    titulo: 'Logins da equipe e permissões',
+    itens: [
+      'A diretoria cria os logins em Configurações › Usuários e acessos',
+      'Quem entra com senha provisória cria a própria senha no primeiro acesso',
+      'A diretoria escolhe o que cada perfil vê e edita; telas só de consulta avisam e travam os botões',
+    ],
+  },
+  {
     id: '2026-12-03-login',
     data: '2026-12-03',
     titulo: 'Nova tela de login',

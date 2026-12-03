@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
-import type { Perfil } from '@/features/10-acesso';
+import { pode, type Perfil } from '@/features/10-acesso';
 import { salvarProfissional } from '../../00-base/acoes-cadastro';
 import { ROTULO_PROFISSIONAL, type Profissional, type TipoProfissional } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
@@ -15,7 +15,7 @@ import { FormProfissional } from './FormProfissional';
 const TIPOS = Object.keys(ROTULO_PROFISSIONAL).filter((t): t is TipoProfissional => t in ROTULO_PROFISSIONAL);
 type Edicao = { readonly modo: 'novo' } | { readonly modo: 'editar'; readonly p: Profissional } | null;
 
-function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; readonly negocios: number; readonly aoEditar: () => void; readonly autor: string }) {
+function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; readonly negocios: number; readonly aoEditar: (() => void) | null; readonly autor: string }) {
   return (
     <li className={`flex flex-wrap items-center gap-3 py-3 ${p.ativo ? '' : 'opacity-50'}`}>
       <div className="min-w-0 flex-1">
@@ -23,8 +23,12 @@ function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; rea
         <p className="text-xs text-texto-suave">{[p.escritorio, p.telefone, p.email].filter(Boolean).join(' · ') || 'Sem contato'}</p>
       </div>
       <span className="text-xs text-texto-suave">{negocios} {negocios === 1 ? 'negócio' : 'negócios'}</span>
-      <Botao variante="fantasma" className="h-8" onClick={() => salvarProfissional({ ...p, ativo: !p.ativo }, autor)}>{p.ativo ? 'Desativar' : 'Reativar'}</Botao>
-      <Botao variante="fantasma" className="h-8" onClick={aoEditar} aria-label={`Editar ${p.nome}`}><Pencil size={14} aria-hidden /></Botao>
+      {aoEditar ? (
+        <>
+          <Botao variante="fantasma" className="h-8" onClick={() => salvarProfissional({ ...p, ativo: !p.ativo }, autor)}>{p.ativo ? 'Desativar' : 'Reativar'}</Botao>
+          <Botao variante="fantasma" className="h-8" onClick={aoEditar} aria-label={`Editar ${p.nome}`}><Pencil size={14} aria-hidden /></Botao>
+        </>
+      ) : null}
     </li>
   );
 }
@@ -35,11 +39,12 @@ export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
   const [edicao, setEdicao] = useState<Edicao>(null);
   const contar = (nome: string): number => negocios.filter((n) => [n.captacao, n.arquiteto, n.projetista, n.vendedora].includes(nome)).length;
   const lista = profissionais.filter((p) => p.tipo === tipo);
+  const edita = pode(perfil, 'especificadores', true);
   return (
     <section className="flex w-full min-w-0 flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="sr-only">Profissionais</h1>
-        <Botao className="ml-auto" onClick={() => setEdicao({ modo: 'novo' })}><Plus size={16} aria-hidden /> Cadastrar</Botao>
+        {edita ? <Botao className="ml-auto" onClick={() => setEdicao({ modo: 'novo' })}><Plus size={16} aria-hidden /> Cadastrar</Botao> : <p className="text-sm text-texto-suave">Seu perfil só consulta este cadastro.</p>}
       </header>
       {edicao ? (
         <Painel titulo={edicao.modo === 'novo' ? 'Novo profissional' : `Editar ${edicao.p.nome}`}>
@@ -56,7 +61,7 @@ export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
       <Painel>
         {lista.length === 0 ? <p className="text-sm text-texto-suave">Ninguém cadastrado ainda.</p> : null}
         <ul className="divide-y divide-borda">
-          {lista.map((p) => <Linha key={p.id} p={p} negocios={contar(p.nome)} autor={perfil.nome} aoEditar={() => setEdicao({ modo: 'editar', p })} />)}
+          {lista.map((p) => <Linha key={p.id} p={p} negocios={contar(p.nome)} autor={perfil.nome} aoEditar={edita ? () => setEdicao({ modo: 'editar', p }) : null} />)}
         </ul>
       </Painel>
     </section>

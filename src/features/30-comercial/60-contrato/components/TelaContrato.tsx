@@ -6,11 +6,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
-import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
+import { papelAprovaDesconto, pode, type Perfil } from '@/features/10-acesso';
 import { emitirContrato } from '../../00-base/acoes-negocio';
 import { descontoLiberado } from '../../00-base/logic';
 import type { Cliente, Negocio } from '../../00-base/schemas';
-import { hoje, useComercial, type EstadoComercial } from '../../00-base/store';
+import { clienteDe, hoje, useComercial, type EstadoComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { cronograma } from '../../30-negociacao/pagamento';
 import { pendenciasParaContrato } from '../../40-clientes/logic';
@@ -53,7 +53,7 @@ function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readon
   return (
     <div className="flex flex-wrap items-center gap-3">
       <p className="text-sm text-texto-suave">Prévia. Ao emitir, o contrato recebe o número {proximo} e fica registrado no histórico.</p>
-      <Botao onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao>
+      {pode(perfil, 'orcamentos', true) ? <Botao onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao> : <span className="text-sm text-texto-suave">Seu perfil não emite contratos.</span>}
     </div>
   );
 }
@@ -78,7 +78,7 @@ export function TelaContrato({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const estado = useComercial();
   const negocio = estado.negocios.find((n) => n.id === id);
-  const cliente = estado.clientes.find((c) => c.id === negocio?.clienteId);
+  const cliente = clienteDe(estado.clientes, negocio?.clienteId);
   if (!negocio || !cliente) return <p className="text-texto-suave">Negócio não encontrado.</p>;
   const voltar = `/comercial/negocios/${negocio.id}/proposta`;
   return (

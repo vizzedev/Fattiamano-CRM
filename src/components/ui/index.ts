@@ -8,3 +8,4 @@ export { Campo } from './Campo';
 export { Etiqueta, Painel } from './Etiqueta';
 export { LogoAnimado } from './LogoAnimado';
 export { LogoMenu } from './LogoMenu';
+export { MostrarMais } from './MostrarMais';

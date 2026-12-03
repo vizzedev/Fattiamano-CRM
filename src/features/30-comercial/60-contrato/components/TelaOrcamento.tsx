@@ -3,19 +3,21 @@
  * Título: Comercial › Documentos › Orçamento para o cliente (impressão em PDF)
  * BREX:   FTT-00-00-00-022A
  */
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Botao } from '@/components/ui';
 import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
 import type { Ambiente, Cliente, Configuracao, Negocio } from '../../00-base/schemas';
-import { descontoLiberado } from '../../00-base/logic';
-import { hoje, useComercial } from '../../00-base/store';
+import { descontoLiberado, rotuloVersao } from '../../00-base/logic';
+import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { emDias } from '../../00-base/acoes-agenda';
 import { parametrosDoNegocio, propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import type { Proposta } from '../../30-negociacao/logic';
 import { cronograma } from '../../30-negociacao/pagamento';
 import { corDoAmbiente } from '../cores';
+import { amostrasNoTexto, CORES_DE_PARTIDA, type CorDePlanejados } from '../../90-promob/cores';
 import { dataPorExtenso } from '../logic';
 
 function Cabecalho({ cliente, negocio, config }: { readonly cliente: Cliente; readonly negocio: Negocio; readonly config: Configuracao }) {
@@ -28,16 +30,16 @@ function Cabecalho({ cliente, negocio, config }: { readonly cliente: Cliente; re
   ];
   return (
     <header className="sem-quebra">
-      <div className="flex items-start justify-between gap-6 rounded-t-xl bg-[#383D4B] px-4 sm:px-8 py-6 text-white">
+      <div className="flex flex-col items-start justify-between gap-3 rounded-t-xl bg-[#383D4B] px-4 py-6 text-white sm:flex-row sm:gap-6 sm:px-8 print:flex-row">
         <img src="/marca/logo-branco.png" alt="Fattiamano" className="h-8 shrink-0 sm:h-10" />
-        <p className="min-w-0 text-right text-[11px] leading-snug break-words opacity-90">{config.empresa.razaoSocial}<br />{config.empresa.enderecoLoja}</p>
+        <p className="min-w-0 text-[11px] leading-snug opacity-90 sm:text-right print:text-right">{config.empresa.razaoSocial}<br />{config.empresa.enderecoLoja}</p>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#E7DDD3] bg-[#FFFEF8] px-4 sm:px-8 py-6">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
           {linhas.map(([k, v]) => <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
         </dl>
         <div className="text-right">
-          <p className="text-[11px] tracking-[0.2em] text-[#BB5929] uppercase">Orçamento · R{negocio.versaoProjeto}</p>
+          <p className="text-[11px] tracking-[0.2em] text-[#BB5929] uppercase">Orçamento{negocio.versaoProjeto > 0 ? ` · ${rotuloVersao(negocio.versaoProjeto)}` : ''}</p>
           <p className="text-[12px] text-zinc-500">{dataPorExtenso(hoje())}</p>
         </div>
       </div>
@@ -45,7 +47,18 @@ function Cabecalho({ cliente, negocio, config }: { readonly cliente: Cliente; re
   );
 }
 
-function CartaoAmbiente({ a, valor }: { readonly a: Ambiente; readonly valor: number }) {
+type Modo = 'detalhado' | 'compacto';
+
+function Amostras({ cores }: { readonly cores: readonly CorDePlanejados[] }) {
+  if (cores.length === 0) return null;
+  return (
+    <span className="mr-1.5 inline-flex gap-1 align-[-2px]">
+      {cores.map((c) => <span key={c.codigo} title={c.nome} className="inline-block h-3.5 w-3.5 rounded-sm border border-black/10" style={{ background: c.hex }} />)}
+    </span>
+  );
+}
+
+function CartaoAmbiente({ a, valor, catalogo }: { readonly a: Ambiente; readonly valor: number; readonly catalogo: readonly CorDePlanejados[] }) {
   const linhas = [['Cor', a.cor], ['Puxador', a.puxador], ['Ferragem', a.ferragem], ['Observação', a.observacao]].filter(([, v]) => v && v.trim() !== '' && v.trim() !== '-');
   return (
     <div className="sem-quebra flex overflow-hidden rounded-lg border border-[#E7DDD3]">
@@ -53,9 +66,37 @@ function CartaoAmbiente({ a, valor }: { readonly a: Ambiente; readonly valor: nu
       <div className="flex-1 px-4 py-3">
         <p className="mb-1.5 flex items-baseline justify-between gap-4"><span className="text-[14px] font-semibold">{a.nome}</span><span className="text-[14px] font-semibold tabular-nums">{brl(valor)}</span></p>
         <dl className="grid grid-cols-[90px_1fr] gap-x-3 gap-y-0.5 text-[11.5px] leading-snug">
-          {linhas.map(([k, v]) => <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd>{v}</dd></div>)}
+          {linhas.map(([k, v]) => <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd>{k === 'Cor' ? <Amostras cores={amostrasNoTexto(v ?? '', catalogo)} /> : null}{v}</dd></div>)}
         </dl>
       </div>
+    </div>
+  );
+}
+
+/** Compacto: só o nome e o valor de cada ambiente, numa tabela. */
+function ListaCompacta({ ambientes, markup }: { readonly ambientes: readonly Ambiente[]; readonly markup: number }) {
+  return (
+    <table className="sem-quebra w-full text-[12.5px]">
+      <thead><tr className="border-b border-[#E7DDD3] text-left text-[11px] text-zinc-500"><th className="py-1.5 font-normal">Ambiente</th><th className="py-1.5 text-right font-normal">Valor</th></tr></thead>
+      <tbody>
+        {ambientes.map((a) => (
+          <tr key={a.id} className="border-b border-[#F1EBE4]">
+            <td className="py-1.5"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: corDoAmbiente(a.nome) }} aria-hidden />{a.nome}</td>
+            <td className="py-1.5 text-right tabular-nums">{brl(a.custoFabrica * markup)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function EscolhaModo({ modo, mudar }: { readonly modo: Modo; readonly mudar: (m: Modo) => void }) {
+  const opcoes: readonly (readonly [Modo, string])[] = [['detalhado', 'Detalhado'], ['compacto', 'Compacto']];
+  return (
+    <div role="radiogroup" aria-label="Formato do orçamento" className="clay flex rounded-xl p-1 text-sm">
+      {opcoes.map(([m, r]) => (
+        <button key={m} type="button" role="radio" aria-checked={modo === m} onClick={() => mudar(m)} className={`rounded-lg px-3 py-1.5 ${modo === m ? 'bg-primaria text-white' : 'text-texto-suave hover:text-texto'}`}>{r}</button>
+      ))}
     </div>
   );
 }
@@ -109,7 +150,7 @@ export function TelaOrcamento({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { negocios, clientes, config } = useComercial();
   const negocio = negocios.find((n) => n.id === id);
-  const cliente = clientes.find((c) => c.id === negocio?.clienteId);
+  const cliente = clienteDe(clientes, negocio?.clienteId);
   const p = negocio ? propostaDoNegocio(negocio, config.parametros) : null;
   if (!negocio || !cliente || !p) return <p className="text-texto-suave">Orçamento indisponível: o negócio precisa de ambientes.</p>;
   if (!negocio.contrato && !descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct))) {
@@ -120,17 +161,36 @@ export function TelaOrcamento({ perfil }: { readonly perfil: Perfil }) {
   if (zerados.length > 0) {
     return <Bloqueado negocioId={negocio.id} texto={`Sem valor: ${zerados.join(', ')}. Desmarque ${zerados.length === 1 ? 'esse ambiente' : 'esses ambientes'} na mesa ou importe o PROMOB de novo antes de gerar o orçamento.`} />;
   }
+  return <Orcamento negocio={negocio} cliente={cliente} p={p} config={config} />;
+}
+
+interface PropsOrcamento {
+  readonly negocio: Negocio;
+  readonly cliente: Cliente;
+  readonly p: Proposta;
+  readonly config: Configuracao;
+}
+
+function Orcamento({ negocio, cliente, p, config }: PropsOrcamento) {
+  const [modo, setModo] = useState<Modo>('detalhado');
+  const ativos = negocio.ambientes.filter((a) => a.ativo);
   const markup = parametrosDoNegocio(negocio, config.parametros).markup;
+  const catalogo = config.cores ?? CORES_DE_PARTIDA;
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Mesa de negociação</Link>
-        <Botao onClick={() => window.print()}><Printer size={16} aria-hidden /> Imprimir ou salvar PDF</Botao>
+        <div className="flex flex-wrap items-center gap-2">
+          <EscolhaModo modo={modo} mudar={setModo} />
+          <Botao onClick={() => window.print()}><Printer size={16} aria-hidden /> Imprimir ou salvar PDF</Botao>
+        </div>
       </div>
       <article className="tema-claro area-impressao mx-auto w-full max-w-[210mm] overflow-hidden rounded-xl border border-borda bg-white text-zinc-900">
         <Cabecalho cliente={cliente} negocio={negocio} config={config} />
-        <div className="flex flex-col gap-3 px-4 py-6 sm:px-4 sm:px-8">
-          {ativos.map((a) => <CartaoAmbiente key={a.id} a={a} valor={a.custoFabrica * markup} />)}
+        <div className="flex flex-col gap-3 px-4 py-6 sm:px-8">
+          {modo === 'compacto'
+            ? <ListaCompacta ambientes={ativos} markup={markup} />
+            : ativos.map((a) => <CartaoAmbiente key={a.id} a={a} valor={a.custoFabrica * markup} catalogo={catalogo} />)}
           <Fechamento p={p} negocio={negocio} config={config} />
           <p className="mt-4 text-center text-[10.5px] text-zinc-400">{config.empresa.cabecalho} · {config.empresa.cidade}</p>
         </div>
