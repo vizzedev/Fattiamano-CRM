@@ -36,7 +36,7 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
   const { pathname } = useLocation();
   const decide = perfil.papel === 'diretoria' || perfil.papel === 'gerente_comercial';
   const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente' && (decide || n.aprovacao.pedidoPor === perfil.nome)).length;
-  const abas = abasPara(secaoAtiva(SECOES_COMERCIAL, pathname), perfil.papel);
+  const abas = abasPara(secaoAtiva(SECOES_COMERCIAL, pathname), perfil);
   useEffect(() => {
     if (SO_EXEMPLO) return undefined;
     void iniciarSincronia();

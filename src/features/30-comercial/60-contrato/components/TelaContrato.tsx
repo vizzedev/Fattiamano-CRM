@@ -6,7 +6,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
-import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
+import { papelAprovaDesconto, pode, type Perfil } from '@/features/10-acesso';
 import { emitirContrato } from '../../00-base/acoes-negocio';
 import { descontoLiberado } from '../../00-base/logic';
 import type { Cliente, Negocio } from '../../00-base/schemas';
@@ -53,7 +53,7 @@ function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readon
   return (
     <div className="flex flex-wrap items-center gap-3">
       <p className="text-sm text-texto-suave">Prévia. Ao emitir, o contrato recebe o número {proximo} e fica registrado no histórico.</p>
-      <Botao onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao>
+      {pode(perfil, 'orcamentos', true) ? <Botao onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao> : <span className="text-sm text-texto-suave">Seu perfil não emite contratos.</span>}
     </div>
   );
 }

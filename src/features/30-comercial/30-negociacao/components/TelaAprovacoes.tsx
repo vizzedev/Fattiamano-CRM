@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
-import { alcadaNecessaria, papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
+import { alcadaNecessaria, papelAprovaDesconto, pode, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
 import { decidirAprovacao } from '../../00-base/acoes-negocio';
@@ -14,7 +14,8 @@ import { hoje, useComercial } from '../../00-base/store';
 import { comissaoDaVendedoraNoMes, dreDe } from '../doNegocio';
 
 /** Quem decide: gerência e diretoria. Os demais só acompanham os próprios pedidos. */
-const DECIDEM: ReadonlySet<Perfil['papel']> = new Set<Perfil['papel']>(['gerente_comercial', 'diretoria']);
+/** Decide quem tem "editar" em aprovações na matriz; a alçada (até quanto) continua valendo no banco. */
+const decide = (perfil: Perfil): boolean => pode(perfil, 'aprovacoes', true) && perfil.papel !== 'vendedor';
 
 function textoDeQuemAprova(descontoPct: number): string {
   return alcadaNecessaria(descontoPct) === 'diretoria' ? 'Esperando a diretoria (acima da alçada da gerência)' : 'Esperando a gerência comercial';
@@ -25,7 +26,7 @@ function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; r
   const { negocios, config } = useComercial();
   const dre = dreDe(negocio, config.parametros, comissaoDaVendedoraNoMes(negocio, negocios, config.parametros, hoje().slice(0, 7)));
   const pode = papelAprovaDesconto(perfil.papel, negocio.descontoPct);
-  const verMargem = DECIDEM.has(perfil.papel);
+  const verMargem = decide(perfil);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-borda/70 p-4 md:flex-row md:items-center">
       <div className="flex-1">
@@ -49,12 +50,12 @@ function Pedido({ negocio, nomeCliente, perfil }: { readonly negocio: Negocio; r
 export function TelaAprovacoes({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes } = useComercial();
   const meu = (n: Negocio) => n.aprovacao?.pedidoPor === perfil.nome || n.vendedora === perfil.nome || n.vendedora === perfil.nome.split(' ')[0];
-  const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente' && (DECIDEM.has(perfil.papel) || meu(n)));
+  const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente' && (decide(perfil) || meu(n)));
   return (
     <section className="flex w-full min-w-0 flex-col gap-4">
       <h1 className="sr-only">Aprovações de desconto</h1>
       <Painel>
-        {pendentes.length === 0 ? <p className="text-sm text-texto-suave">{DECIDEM.has(perfil.papel) ? 'Nenhum pedido esperando aprovação.' : 'Nenhum pedido seu esperando aprovação.'}</p> : null}
+        {pendentes.length === 0 ? <p className="text-sm text-texto-suave">{decide(perfil) ? 'Nenhum pedido esperando aprovação.' : 'Nenhum pedido seu esperando aprovação.'}</p> : null}
         <ul className="flex flex-col gap-3">
           {pendentes.map((n) => <Pedido key={n.id} negocio={n} perfil={perfil} nomeCliente={clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo} />)}
         </ul>

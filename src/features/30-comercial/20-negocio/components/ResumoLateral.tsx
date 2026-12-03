@@ -69,7 +69,7 @@ export function ResumoLateral({ negocio, cliente, autor }: { readonly negocio: N
             <EtiquetaAprovacao ap={negocio.aprovacao} />
           </>
         ) : <p className="text-sm text-texto-suave">Ainda sem proposta. Importe a pasta do PROMOB na mesa de negociação.</p>}
-        <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="mt-3 block"><Botao variante="secundario" className="w-full">Abrir mesa de negociação</Botao></Link>
+        <Link to={`/comercial/negocios/${negocio.id}/proposta`} className="clay mt-3 flex h-10 w-full items-center justify-center rounded-full px-5 text-sm font-medium text-texto transition-all hover:text-primaria">Abrir mesa de negociação</Link>
       </Painel>
       <PainelPessoas negocio={negocio} cliente={cliente} autor={autor} />
     </div>

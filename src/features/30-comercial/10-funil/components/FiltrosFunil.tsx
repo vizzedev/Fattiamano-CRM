@@ -18,11 +18,13 @@ interface Props {
   readonly setFunil: (f: Funil) => void;
   readonly carteira: number;
   readonly bloqueados: number;
+  /** Sem "editar" no funil, o botão de novo lead some. */
+  readonly podeCriar: boolean;
 }
 
 const SELECT = 'clay h-10 rounded-full px-4 text-sm font-medium text-texto';
 
-export function BarraFunil({ visao, setVisao, funil, setFunil, carteira, bloqueados }: Props) {
+export function BarraFunil({ visao, setVisao, funil, setFunil, carteira, bloqueados, podeCriar }: Props) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-3">
       <p className="mr-auto leading-tight"><span className="block text-[11px] tracking-wide text-texto-suave uppercase">Em carteira</span><strong className="tabular-nums">{brl(carteira)}</strong></p>
@@ -34,7 +36,7 @@ export function BarraFunil({ visao, setVisao, funil, setFunil, carteira, bloquea
       <select aria-label="Funil" value={funil} onChange={(e) => { const f = FUNIS.find((x) => x === e.currentTarget.value); if (f) setFunil(f); }} className={SELECT}>
         {FUNIS.map((f) => <option key={f} value={f}>{ROTULO_FUNIL[f]}</option>)}
       </select>
-      <Link to="/comercial/novo-lead"><Botao><Plus size={16} aria-hidden /> Novo lead</Botao></Link>
+      {podeCriar ? <Link to="/comercial/novo-lead"><Botao><Plus size={16} aria-hidden /> Novo lead</Botao></Link> : null}
     </div>
   );
 }

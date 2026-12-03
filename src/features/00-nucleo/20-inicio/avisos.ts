@@ -7,7 +7,7 @@
  * No protótipo, os avisos são de exemplo e ficam só na memória.
  */
 import { z } from 'zod';
-import type { Papel } from '@/features/10-acesso';
+import { pode, type QuemAcessa } from '@/features/10-acesso';
 import { lerConfig } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 
@@ -37,8 +37,8 @@ export type NovoAviso = z.infer<typeof novoAviso>;
 
 export class ErroAviso extends Error {}
 
-const PUBLICAM: readonly Papel[] = ['diretoria', 'gerente_comercial', 'coordenacao_pos_venda'];
-export const podePublicarAviso = (papel: Papel): boolean => PUBLICAM.includes(papel);
+/** Publica e arquiva quem tem "editar" em avisos na matriz de permissões (o banco confere o mesmo). */
+export const podePublicarAviso = (quem: QuemAcessa): boolean => pode(quem, 'avisos', true);
 
 const LIMITE = 20;
 /** Códigos do PostgREST e do Postgres para tabela que ainda não existe. */

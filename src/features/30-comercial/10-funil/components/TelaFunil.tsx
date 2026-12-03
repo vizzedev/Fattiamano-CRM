@@ -5,13 +5,14 @@
  */
 import { useMemo, useState } from 'react';
 import { Zap } from 'lucide-react';
-import type { Perfil } from '@/features/10-acesso';
+import { pode, type Perfil } from '@/features/10-acesso';
 import { irPara } from '../../00-base/acoes-agenda';
 import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
 import { AUTOMACAO_ETAPA, doFunil, etapasDoFunil, SLA_ETAPA, type Funil } from '../../00-base/funis';
 import { podeMoverPara } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
+import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { CartaoNegocio } from './CartaoNegocio';
 import { BarraFunil, FiltroPessoas, type Visao } from './FiltrosFunil';
@@ -41,6 +42,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const [funil, setFunil] = useState<Funil>('planejados');
   const [visao, setVisaoEstado] = useState<Visao>(lerVisao);
   const travado = perfil.papel === 'vendedor' || perfil.papel === 'projetista';
+  const edita = pode(perfil, 'funil', true);
   const [pessoa, setPessoa] = useState(travado ? perfil.nome.split(' ')[0] ?? '' : '');
   const [aviso, setAviso] = useState('');
   const visiveis = useMemo(
@@ -53,7 +55,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
 
   function mover(negocioId: string, etapa: Etapa) {
     const n = negocios.find((x) => x.id === negocioId);
-    if (!n || n.etapa === etapa) return;
+    if (!n || n.etapa === etapa || !edita) return;
     const r = podeMoverPara(n, etapa);
     if (!r.ok) { setAviso(r.motivo); return; }
     setAviso('');
@@ -62,10 +64,12 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <BarraFunil visao={visao} setVisao={setVisao} funil={funil} setFunil={setFunil} carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} />
+      <BarraFunil visao={visao} setVisao={setVisao} funil={funil} setFunil={setFunil} carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} podeCriar={edita} />
       <FiltroPessoas pessoa={pessoa} setPessoa={setPessoa} pessoas={pessoas} travado={travado} />
       <ParaHoje negocios={visiveis} clientes={clientes} responsaveis={config.responsaveis} />
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
+      {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}
+      <SoLeitura editar={edita}>
       {visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} /> : (
         <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
           {etapasDoFunil(funil).map((etapa, i) => (
@@ -73,6 +77,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
           ))}
         </div>
       )}
+      </SoLeitura>
     </section>
   );
 }

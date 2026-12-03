@@ -6,7 +6,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Briefcase, Filter, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
 import { Estrutura, PaginaEmConstrucao, PaginaInicio, type MaeMenu } from '@/features/00-nucleo';
-import { TelaLogin, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
+import { TelaLogin, TelaTrocarSenha, TelaUsuarios, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
 import { FILHAS_COMERCIAL, FILHAS_CONFIG_COMERCIAL, RotasComercial } from '@/features/30-comercial';
 
@@ -65,6 +65,7 @@ export function App() {
   }
   const perfil = sessao.data;
   if (!perfil) return <TelaLogin />;
+  if (perfil.trocarSenha) return <TelaTrocarSenha perfil={perfil} />;
 
   return (
     <Routes>
@@ -73,7 +74,7 @@ export function App() {
         <Route path="comercial/*" element={<Protegida perfil={perfil} area="comercial"><RotasComercial perfil={perfil} /></Protegida>} />
         <Route path="pos-venda" element={<Protegida perfil={perfil} area="pos_venda"><PaginaEmConstrucao titulo="Funil do pós-venda" ciclo={2} /></Protegida>} />
         <Route path="financeiro" element={<Protegida perfil={perfil} area="financeiro"><PaginaEmConstrucao titulo="Funil financeiro" ciclo={3} /></Protegida>} />
-        <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><PaginaEmConstrucao titulo="Usuários e acessos" ciclo={1} /></Protegida>} />
+        <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><TelaUsuarios perfil={perfil} /></Protegida>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

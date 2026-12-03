@@ -5,11 +5,12 @@
  */
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, FileSignature, FileText, Lock } from 'lucide-react';
-import { papelAprovaDesconto, type Perfil } from '@/features/10-acesso';
+import { papelAprovaDesconto, pode, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
 import { descontoLiberado } from '../../00-base/logic';
 import type { Negocio } from '../../00-base/schemas';
 import { hoje, useComercial } from '../../00-base/store';
+import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { comissaoDaVendedoraNoMes, dreDe, parametrosDoNegocio } from '../doNegocio';
 import { cronograma, entradaDepoisDoPedido } from '../pagamento';
 import { ControlesProposta } from './ControlesProposta';
@@ -51,6 +52,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const parametros = parametrosDoNegocio(negocio, config.parametros);
   const p = dre.proposta;
   const travada = negocio.contrato !== undefined;
+  const edita = pode(perfil, 'mesa', true);
   const parcelas = cronograma(p, negocio.pagamento, hoje());
   const liberado = descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct));
   return (
@@ -60,6 +62,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
         <h1 className="sr-only">Mesa de negociação</h1>
         <Acoes negocio={negocio} liberado={liberado} />
       </header>
+      <AvisoSoLeitura mostrar={!edita} texto="Seu perfil só vê a mesa: os valores aparecem, mas não dá para mudar desconto, ambientes ou pagamento." />
       {travada ? (
         <p className="flex items-start gap-2 rounded-2xl bg-petroleo/10 p-3 text-sm text-petroleo">
           <Lock size={16} aria-hidden className="mt-0.5 shrink-0" />
@@ -74,15 +77,15 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <ListaAmbientes negocio={negocio} autor={perfil.nome} markup={parametros.markup} travada={travada} />
+          <SoLeitura editar={edita}><ListaAmbientes negocio={negocio} autor={perfil.nome} markup={parametros.markup} travada={travada} /></SoLeitura>
           {p.negociado > 0 ? <Cronograma parcelas={parcelas} contas={config.contas} avisoPedido={entradaDepoisDoPedido(parcelas, negocio.pagamento.dataPedidoFabrica)} /> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <fieldset disabled={travada} className="flex min-w-0 flex-col gap-4">
+          <fieldset disabled={travada || !edita} className="flex min-w-0 flex-col gap-4">
             <ControlesProposta negocio={negocio} perfil={perfil} p={p} />
             <PainelPagamento negocio={negocio} p={p} contas={config.contas} parametros={parametros} autor={perfil.nome} />
           </fieldset>
-          <PainelDre dre={dre} />
+          {pode(perfil, 'dre') ? <PainelDre dre={dre} /> : null}
         </div>
       </div>
     </section>

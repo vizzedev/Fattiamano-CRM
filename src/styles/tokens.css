@@ -588,3 +588,10 @@ body {
     transition: none !important;
   }
 }
+
+/* Modo "só ver" (matriz de permissões): o fieldset desativado trava os controles; aqui eles também parecem travados. */
+fieldset:disabled :is(button, input, select, textarea, label:has(> input[type='file'])) {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}

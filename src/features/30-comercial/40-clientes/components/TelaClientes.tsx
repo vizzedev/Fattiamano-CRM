@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { Etiqueta } from '@/components/ui';
+import { pode, type Perfil } from '@/features/10-acesso';
 import { ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 
@@ -23,7 +24,7 @@ function combina(c: Cliente, busca: string): boolean {
 
 const SITUACAO = { ganho: 'Ganho', perdido: 'Perdido' } as const;
 
-export function TelaClientes() {
+export function TelaClientes({ perfil }: { readonly perfil: Perfil }) {
   const { clientes, negocios } = useComercial();
   const [busca, setBusca] = useState('');
   const lista = clientes.filter((c) => combina(c, busca));
@@ -31,7 +32,7 @@ export function TelaClientes() {
     <section className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-texto-suave">{clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'}</p>
-        <Link to="/comercial/novo-lead" className="clay-primario inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-white hover:brightness-105"><Plus size={16} aria-hidden /> Novo lead</Link>
+        {pode(perfil, 'funil', true) ? <Link to="/comercial/novo-lead" className="clay-primario inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-white hover:brightness-105"><Plus size={16} aria-hidden /> Novo lead</Link> : null}
       </div>
       <label className="relative">
         <Search size={16} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-texto-suave" />

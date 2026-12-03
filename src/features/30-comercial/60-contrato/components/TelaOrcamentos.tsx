@@ -5,7 +5,7 @@
  */
 import { Link } from 'react-router-dom';
 import { DollarSign, FileText, Handshake, ScrollText } from 'lucide-react';
-import type { Perfil } from '@/features/10-acesso';
+import { pode, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
 import { codigoDoNegocio } from '../../00-base/funis';
 import type { Negocio } from '../../00-base/schemas';
@@ -24,7 +24,6 @@ function situacao(n: Negocio): { readonly texto: string; readonly classe: string
   return { texto: 'Em negociação', classe: 'bg-borda/60 text-texto' };
 }
 
-const GESTAO = new Set<Perfil['papel']>(['diretoria', 'gerente_comercial']);
 
 export function TelaOrcamentos({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes, config } = useComercial();
@@ -35,7 +34,7 @@ export function TelaOrcamentos({ perfil }: { readonly perfil: Perfil }) {
     <section className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-[16rem] flex-1 text-sm text-texto-suave">{lista.length} {lista.length === 1 ? 'proposta' : 'propostas'} · {brl(total)}. Para importar um PROMOB novo, abra a mesa do negócio.</p>
-        {GESTAO.has(perfil.papel) ? <Link to="/comercial/comissoes" className={ACAO}><DollarSign size={14} aria-hidden /> Comissões</Link> : null}
+        {pode(perfil, 'gestao') ? <Link to="/comercial/comissoes" className={ACAO}><DollarSign size={14} aria-hidden /> Comissões</Link> : null}
       </header>
       <div className="overflow-x-auto clay rounded-3xl">
         <table className="w-full min-w-[56rem] text-sm">

@@ -1,11 +1,12 @@
 /**
  * DMC:    FTT-90-10-00-500A
- * Título: Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração)
+ * Título: Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração e API de usuários)
  * BREX:   FTT-00-00-00-022A
  */
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { rotasUsuarios } from './usuarios.ts';
 
 const PORTA = Number(process.env['PORT'] ?? '3000');
 const PASTA_DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
@@ -29,6 +30,11 @@ app.get('/health', (_req, res) => {
 
 app.get('/config.js', (_req, res) => {
   res.type('application/javascript').set('Cache-Control', 'no-store').send(configPublica());
+});
+
+app.use('/api/usuarios', rotasUsuarios());
+app.use('/api', (_req, res) => {
+  res.status(404).json({ erro: 'Rota não encontrada.' });
 });
 
 app.use(express.static(PASTA_DIST, { index: false, maxAge: '1h' }));

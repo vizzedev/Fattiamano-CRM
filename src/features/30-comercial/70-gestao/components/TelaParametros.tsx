@@ -10,6 +10,7 @@ import { salvarConfiguracao } from '../../00-base/acoes-cadastro';
 import { CONFIGURACAO_EXEMPLO } from '../../00-base/exemplos';
 import type { Configuracao, Empresa } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
+import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { CAMPOS_PARAMETROS, CAMPOS_PRAZOS, GradeNumeros } from './CamposParametros';
 import { ContasBancarias } from './ContasBancarias';
 import { ResponsaveisEtapas } from './ResponsaveisEtapas';
@@ -53,19 +54,21 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
   const [rascunho, setRascunho] = useState<Configuracao>(config);
   const [salvo, setSalvo] = useState(false);
   const mudar = (c: Configuracao) => { setRascunho(c); setSalvo(false); };
-  if (perfil.papel !== 'diretoria') return <p className="text-texto-suave">Só a diretoria altera os parâmetros.</p>;
+  const edita = perfil.papel === 'diretoria';
   const ok = valido(rascunho);
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="sr-only">Parâmetros da loja</h1>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        {edita ? null : <AvisoSoLeitura texto="Só a diretoria altera os parâmetros. Aqui você consulta os valores em uso." />}
+        {edita ? <div className="ml-auto flex flex-wrap items-center gap-2">
           {salvo ? <span className="text-sm text-sucesso">Salvo.</span> : null}
           <BotaoRestaurar restaurar={() => mudar({ ...rascunho, parametros: CONFIGURACAO_EXEMPLO.parametros, prazos: CONFIGURACAO_EXEMPLO.prazos, responsaveis: CONFIGURACAO_EXEMPLO.responsaveis })} />
           <Botao disabled={!ok} onClick={() => { salvarConfiguracao(rascunho, perfil.nome); setSalvo(true); }}>Salvar</Botao>
-        </div>
+        </div> : null}
       </header>
       {!ok ? <p role="alert" className="text-sm text-erro">Há campos com valor inválido (marcados em vermelho). Corrija para poder salvar.</p> : null}
+      <SoLeitura editar={edita}>
       <Painel titulo="Preço, juros e comissões">
         <GradeNumeros campos={CAMPOS_PARAMETROS} valores={rascunho.parametros} padrao={CONFIGURACAO_EXEMPLO.parametros} aoMudar={(k, v) => mudar({ ...rascunho, parametros: { ...rascunho.parametros, [k]: v } })} erroDe={erroDoParametro} />
         <p className="mt-3 text-xs text-texto-suave">Alçadas de desconto: vendedora até 5%, gerente até 15%, acima disso diretoria.</p>
@@ -84,6 +87,7 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
         </div>
       </Painel>
       <ContasBancarias contas={config.contas} contaFabricaId={config.contaFabricaId} autor={perfil.nome} />
+      </SoLeitura>
     </section>
   );
 }

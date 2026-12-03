@@ -91,8 +91,8 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
   const [menuAberto, setMenuAberto] = useState(false);
   const telaLarga = useTelaLarga();
   const { pathname } = useLocation();
-  const visiveis = maesPara(maes, perfil.papel, areasDoPapel(perfil.papel));
-  const { area, titulo } = tituloDaPagina(visiveis, pathname, perfil.papel);
+  const visiveis = maesPara(maes, perfil, areasDoPapel(perfil.papel));
+  const { area, titulo } = tituloDaPagina(visiveis, pathname, perfil);
   // No celular o menu nunca fica recolhido em ícones: ele inteiro abre e fecha pelo botão.
   const recolhido = escolhaRecolhido && telaLarga;
   const alternar = () => { gravarRecolhido(!escolhaRecolhido); setRecolhido(!escolhaRecolhido); setAnimar(true); };

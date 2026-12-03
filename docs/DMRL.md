@@ -47,13 +47,26 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-10-10-00-600A | Identidade e acesso › Sessão › Perfis de usuário e permissões (RLS) | supabase/migrations/20261202000001_perfis.sql | nao-verificado |
 | FTT-10-10-90-600A | Identidade e acesso › Sessão › Primeiro acesso da diretoria (modelo) | supabase/seed.sql | nao-verificado |
 | FTT-10-10-00-700A | Identidade e acesso › Sessão › Testes das regras de permissão e alçada | src/features/10-acesso/10-sessao/logic.test.ts | nao-verificado |
+| FTT-10-10-00-410A | Identidade e acesso › Sessão › Troca da senha provisória no primeiro acesso | src/features/10-acesso/10-sessao/components/TelaTrocarSenha.tsx | nao-verificado |
+| FTT-10-20-00-200A | Identidade e acesso › Permissões › Recursos, matriz de partida e a regra "pode ver / pode editar" | src/features/10-acesso/20-permissoes/matriz.ts | nao-verificado |
+| FTT-10-20-00-300A | Identidade e acesso › Permissões › Leitura e gravação da matriz no Supabase | src/features/10-acesso/20-permissoes/api.ts | nao-verificado |
+| FTT-10-20-00-400A | Identidade e acesso › Permissões › Editor da matriz (perfil por perfil, recurso por recurso) | src/features/10-acesso/20-permissoes/components/MatrizPermissoes.tsx | nao-verificado |
+| FTT-10-20-00-600A | Identidade e acesso › Usuários e permissões › Dados do login, troca de senha e matriz de ver/editar por perfil | supabase/migrations/20261203000005_usuarios_permissoes.sql | nao-verificado |
+| FTT-10-20-00-700A | Identidade e acesso › Permissões › Testes da matriz (regra e igualdade com o banco) | src/features/10-acesso/20-permissoes/matriz.test.ts | nao-verificado |
+| FTT-10-20-00-720A | Identidade e acesso › Usuários e permissões › Testes da matriz de permissões e da troca de senha | supabase/testes/50_usuarios_permissoes.sql | nao-verificado |
+| FTT-10-30-00-300A | Identidade e acesso › Usuários › Chamadas à API de logins (servidor do app) e modo protótipo | src/features/10-acesso/30-usuarios/api.ts | nao-verificado |
+| FTT-10-30-00-400A | Identidade e acesso › Usuários › Tela "Usuários e acessos" (só diretoria) | src/features/10-acesso/30-usuarios/components/TelaUsuarios.tsx | nao-verificado |
+| FTT-10-30-00-410A | Identidade e acesso › Usuários › Formulário de novo login e cartão da senha provisória | src/features/10-acesso/30-usuarios/components/FormNovoUsuario.tsx | nao-verificado |
+| FTT-10-30-00-420A | Identidade e acesso › Usuários › Lista da equipe com perfil, nova senha e desativação | src/features/10-acesso/30-usuarios/components/ListaUsuarios.tsx | nao-verificado |
+| FTT-10-30-00-500A | Identidade e acesso › Usuários › API do servidor para os logins da equipe (só diretoria) | server/usuarios.ts | nao-verificado |
 | FTT-90-00-00-900A | Infraestrutura › Configuração do Vite | vite.config.ts | nao-verificado |
-| FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração) | server/index.ts | nao-verificado |
+| FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração e API de usuários) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
 | FTT-00-10-40-400A | Núcleo › Design system › Logo animado (o "F/" abre e a barra revela o nome) | src/components/ui/LogoAnimado.tsx | nao-verificado |
 | FTT-00-10-50-400A | Núcleo › Design system › Logo do menu lateral (o nome se recolhe em "F/" e volta, com animação) | src/components/ui/LogoMenu.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
+| FTT-30-00-20-410A | Comercial › Base › Modo "só ver" (matriz de permissões): trava os controles e avisa | src/features/30-comercial/00-base/components/SoLeitura.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |

@@ -4,7 +4,10 @@
  * BREX:   FTT-00-00-00-022A
  */
 export { TelaLogin } from './10-sessao/components/TelaLogin';
+export { TelaTrocarSenha } from './10-sessao/components/TelaTrocarSenha';
+export { TelaUsuarios } from './30-usuarios/components/TelaUsuarios';
+export { pode, nivelDe, RECURSOS, type QuemAcessa, type Recurso } from './20-permissoes/matriz';
 export { useSessao } from './10-sessao/useSessao';
 export { sair, ErroAcesso } from './10-sessao/api';
 export { podeAcessarArea, areasDoPapel, alcadaNecessaria, papelAprovaDesconto } from './10-sessao/logic';
-export { ROTULO_PAPEL, AREAS, PAPEIS, type Area, type Papel, type Perfil } from './10-sessao/schemas';
+export { ROTULO_PAPEL, AREAS, PAPEIS, type Acessos, type Area, type Nivel, type Papel, type Perfil } from './10-sessao/schemas';
