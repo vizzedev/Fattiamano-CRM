@@ -16,6 +16,12 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-login',
+    data: '2026-12-03',
+    titulo: 'Nova tela de login',
+    itens: ['Abertura com o logo animado', 'Botão de olho para ver a senha enquanto digita'],
+  },
+  {
     id: '2026-12-03-tema',
     data: '2026-12-03',
     titulo: 'Tema escuro e escala da tela',
