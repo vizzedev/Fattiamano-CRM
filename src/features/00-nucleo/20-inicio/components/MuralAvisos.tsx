@@ -3,7 +3,7 @@
  * Título: Núcleo › Início › Mural de avisos gerais (leitura para todos, publicação pela gestão)
  * BREX:   FTT-00-00-00-022A
  */
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Megaphone, Pin, X } from 'lucide-react';
 import { Botao, Campo } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
@@ -15,7 +15,34 @@ const COR_TOM: Readonly<Record<TomAviso, string>> = {
   comemoracao: 'bg-[var(--clay-lilas)]',
 };
 const texto = (v: FormDataEntryValue | null): string => (typeof v === 'string' ? v : '');
-const DATA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** Horário da loja (Campo Grande), igual ao relógio, mesmo com o computador em outro fuso. */
+const DATA = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Campo_Grande', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** Tempo para desfazer o arquivamento antes de gravar. */
+const ESPERA_DESFAZER_MS = 6000;
+
+interface Pendente { readonly id: string; readonly titulo: string }
+
+/** Arquiva só depois de alguns segundos, com a chance de desfazer. */
+function useDesfazer(gravar: (id: string) => void) {
+  const [pendente, setPendente] = useState<Pendente | null>(null);
+  const espera = useRef<number | undefined>(undefined);
+  const atual = useRef<Pendente | null>(null);
+  const concluir = useCallback(() => {
+    window.clearTimeout(espera.current);
+    if (atual.current) gravar(atual.current.id);
+    atual.current = null;
+    setPendente(null);
+  }, [gravar]);
+  useEffect(() => () => { window.clearTimeout(espera.current); if (atual.current) gravar(atual.current.id); }, [gravar]);
+  const agendar = (p: Pendente) => {
+    if (atual.current) concluir();
+    atual.current = p;
+    setPendente(p);
+    espera.current = window.setTimeout(concluir, ESPERA_DESFAZER_MS);
+  };
+  const cancelar = () => { window.clearTimeout(espera.current); atual.current = null; setPendente(null); };
+  return { pendente, agendar, cancelar };
+}
 
 function ItemAviso({ a, podeArquivar, arquivar }: { readonly a: Aviso; readonly podeArquivar: boolean; readonly arquivar: (id: string) => void }) {
   return (
@@ -68,15 +95,23 @@ export function MuralAvisos({ perfil }: { readonly perfil: Perfil }) {
     if (!r.success) return r.error.issues[0]?.message ?? 'Aviso inválido.';
     try { await publicarAviso(r.data, perfil.nome); recarregar(); return ''; } catch (e) { return e instanceof Error ? e.message : 'Erro ao publicar.'; }
   }
-  const arquivar = (id: string) => { arquivarAviso(id).then(recarregar, (e: unknown) => setFalha(e instanceof Error ? e.message : 'Erro ao arquivar.')); };
+  const gravarArquivo = useCallback((id: string) => { arquivarAviso(id).then(recarregar, (e: unknown) => setFalha(e instanceof Error ? e.message : 'Erro ao arquivar.')); }, [recarregar]);
+  const desfazer = useDesfazer(gravarArquivo);
+  const visiveis = avisos?.filter((a) => a.id !== desfazer.pendente?.id);
 
   return (
     <section aria-label="Avisos" className="clay flex h-full flex-col gap-3 rounded-[2rem] p-5">
       <h2 className="flex items-center gap-2 font-semibold"><Megaphone size={18} aria-hidden className="text-primaria" /> Avisos</h2>
       {falha ? <p role="alert" className="text-sm text-erro">{falha}</p> : null}
       {avisos === null ? <p className="text-sm text-texto-suave">Carregando…</p> : null}
-      {avisos?.length === 0 && !falha ? <p className="text-sm text-texto-suave">Nenhum aviso no momento.</p> : null}
-      <ul className="-mx-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-1 py-1">{avisos?.map((a) => <ItemAviso key={a.id} a={a} podeArquivar={gestao} arquivar={arquivar} />)}</ul>
+      {visiveis?.length === 0 && !falha ? <p className="text-sm text-texto-suave">Nenhum aviso no momento.</p> : null}
+      <ul className="-mx-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-1 py-1">{visiveis?.map((a) => <ItemAviso key={a.id} a={a} podeArquivar={gestao} arquivar={(id) => desfazer.agendar({ id, titulo: a.titulo })} />)}</ul>
+      {desfazer.pendente ? (
+        <p role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-chumbo px-3 py-2 text-sm text-white">
+          <span className="min-w-0 truncate">Aviso “{desfazer.pendente.titulo}” arquivado.</span>
+          <button type="button" onClick={desfazer.cancelar} className="shrink-0 font-semibold text-primaria-suave underline">Desfazer</button>
+        </p>
+      ) : null}
       {gestao ? <FormAviso publicar={publicar} /> : null}
     </section>
   );

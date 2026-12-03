@@ -13,7 +13,14 @@ const GESTAO: readonly Papel[] = ['diretoria', 'gerente_comercial'];
 
 /** Filhas da mãe "Comercial · até o fechamento". */
 export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
-  { area: 'comercial', rota: '/comercial', rotulo: 'Funil comercial', subtitulo: 'Planejados, soltos e nutrição', icone: Filter, prefixos: ['/comercial/negocios', '/comercial/novo-lead'] },
+  { area: 'comercial', rota: '/comercial', rotulo: 'Funil comercial', subtitulo: 'Planejados, soltos e nutrição', icone: Filter, prefixos: ['/comercial/negocios', '/comercial/novo-lead'],
+    subpaginas: [
+      { padrao: /\/proposta$/, titulo: 'Mesa de negociação' },
+      { padrao: /\/contrato$/, titulo: 'Contrato' },
+      { padrao: /\/orcamento$/, titulo: 'Orçamento' },
+      { padrao: /^\/comercial\/negocios\/[^/]+$/, titulo: 'Negócio' },
+      { padrao: /^\/comercial\/novo-lead$/, titulo: 'Novo lead' },
+    ] },
   { area: 'comercial', rota: '/comercial/rotina', rotulo: 'Rotina & Tarefas', subtitulo: 'Fila do dia e pauta da reunião', icone: ListTodo },
   {
     area: 'comercial', rota: '/comercial/agenda', rotulo: 'Agenda', subtitulo: 'Visitas, briefings e projetistas', icone: CalendarDays,
@@ -21,6 +28,7 @@ export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
   },
   {
     area: 'comercial', rota: '/comercial/clientes', rotulo: 'Cadastros', subtitulo: 'Clientes e especificadores', icone: FolderOpen,
+    subpaginas: [{ padrao: /^\/comercial\/clientes\/[^/]+$/, titulo: 'Ficha do cliente' }],
     abas: [{ rota: '/comercial/clientes', rotulo: 'Clientes' }, { rota: '/comercial/profissionais', rotulo: 'Especificadores e equipe' }],
   },
   {
@@ -36,7 +44,7 @@ export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
 /** Filha da mãe "Configurações": parâmetros e as regras que o sistema aplica, num lugar só. */
 export const FILHAS_CONFIG_COMERCIAL: readonly SecaoMenu[] = [
   {
-    area: 'comercial', rota: '/comercial/regras', rotulo: 'Parâmetros e regras', subtitulo: 'Regras & Automações, etapas, taxas e contas', icone: SlidersHorizontal,
+    area: 'comercial', rota: '/comercial/regras', rotulo: 'Parâmetros e regras', subtitulo: 'Regras & Automações, etapas, taxas e contas', icone: SlidersHorizontal, papeis: GESTAO,
     abas: [{ rota: '/comercial/regras', rotulo: 'Regras & Automações' }, { rota: '/comercial/parametros', rotulo: 'Parâmetros', papeis: ['diretoria'] }],
   },
 ];

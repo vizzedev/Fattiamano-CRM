@@ -46,9 +46,12 @@ export function SeletorCaptacao({ valor, profissionais, vendedora, aoMudar }: Pr
         ))}
       </div>
       {valor.captacaoTipo === 'vendedora' ? null : (
-        <select aria-label="Nome de quem trouxe" value={valor.captacao} onChange={(e) => trocarNome(e.currentTarget.value)} className={SELECT}>
-          {nomesDo(valor.captacaoTipo, profissionais).map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {valor.captacaoTipo === 'arquiteto' ? 'Arquiteto(a) que trouxe (também é o arquiteto do projeto)' : 'Quem indicou'}
+          <select value={valor.captacao} onChange={(e) => trocarNome(e.currentTarget.value)} className={`${SELECT} font-normal`}>
+            {nomesDo(valor.captacaoTipo, profissionais).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
       )}
       {valor.captacaoTipo === 'arquiteto' ? null : (
         <label className="mt-1 flex flex-col gap-1 text-sm font-medium">

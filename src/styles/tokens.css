@@ -90,6 +90,19 @@ html {
   zoom: var(--escala);
 }
 
+/* Os pontos de quebra (sm, md, lg, xl, 2xl) medem a largura útil do app, já com o zoom
+ * da escala: em 150% numa tela de 1440 px o layout se comporta como numa de 960 px
+ * (vira menos colunas e o menu vira barra), em vez de só aumentar e estourar. */
+body {
+  container: app / inline-size;
+}
+
+@custom-variant sm (@container app (width >= 40rem));
+@custom-variant md (@container app (width >= 48rem));
+@custom-variant lg (@container app (width >= 64rem));
+@custom-variant xl (@container app (width >= 80rem));
+@custom-variant 2xl (@container app (width >= 96rem));
+
 @theme inline {
   --color-primaria: var(--cor-primaria);
   --color-primaria-escura: var(--cor-primaria-escura);
@@ -327,5 +340,251 @@ body {
   }
   .logo-animado-barra {
     display: none;
+  }
+}
+
+/* Logo do menu lateral (FTT-00-10-50-400A). Recolher: as letras ganham um respiro, a barra
+ * sobe no fim do nome e varre para a esquerda; cada letra sai com peso quando a barra passa
+ * (--lm-atraso, calculado com a mesma curva), o F/ desliza para o centro (sem mudar de altura) e a barra acende rapidamente em
+ * terracota com um brilho que corre pelo F/ como sinal de fim. Abrir faz o caminho inverso. */
+.lm {
+  --lm-momento: cubic-bezier(0.55, 0, 0.2, 1);
+  /* Recolhido, o menu tem 80 px e o logo começa a 20 px: o F/ (12,2% de 160 px) fica no meio. */
+  --lm-centro: 10.25px;
+}
+
+.lm-caixa {
+  transform-origin: 0 50%;
+}
+
+.lm-brilho {
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 38%, rgb(236 168 136 / 0.95) 50%, transparent 62%) 130% 0 / 300% 100% no-repeat;
+  mask: url('/marca/logo-branco.png') 0 0 / 100% 100% no-repeat;
+}
+
+.lm-extenso .lm-barra {
+  opacity: 0;
+}
+
+.lm-reduzido .lm-letra {
+  opacity: 0;
+}
+
+.lm-reduzido .lm-caixa {
+  translate: var(--lm-centro, 0px) 0;
+}
+
+.lm-reduzido .lm-brilho {
+  clip-path: inset(0 87.8% 0 0);
+}
+
+.lm-animar.lm-reduzido .lm-caixa {
+  animation: lm-caixa-recolher 0.72s linear both;
+}
+
+.lm-animar.lm-reduzido .lm-espaco {
+  animation: lm-espacar 0.72s linear both;
+}
+
+.lm-animar.lm-reduzido .lm-letra {
+  animation: lm-letra-sair 0.24s var(--lm-momento) var(--lm-atraso) both;
+}
+
+.lm-animar.lm-reduzido .lm-barra {
+  animation: lm-barra-recolher 0.72s linear both;
+}
+
+.lm-animar.lm-extenso .lm-caixa {
+  animation: lm-caixa-abrir 0.72s linear both;
+}
+
+.lm-animar.lm-extenso .lm-espaco {
+  animation: lm-juntar 0.72s linear both;
+}
+
+.lm-animar.lm-extenso .lm-letra {
+  animation: lm-letra-entrar 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) var(--lm-atraso) both;
+}
+
+.lm-animar.lm-extenso .lm-barra {
+  animation: lm-barra-abrir 0.72s linear both;
+}
+
+.lm-animar .lm-brilho {
+  animation: lm-brilho 0.82s linear both;
+}
+
+@keyframes lm-espacar {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  14% {
+    translate: calc(var(--i) * 1.5px) 0;
+  }
+  100% {
+    translate: calc(var(--i) * 1.5px) 0;
+  }
+}
+
+@keyframes lm-juntar {
+  0% {
+    translate: calc(var(--i) * 1.5px) 0;
+  }
+  72% {
+    translate: calc(var(--i) * 1.5px) 0;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  86% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* Antes de cair, a letra ergue um fio, como se tivesse peso. */
+@keyframes lm-letra-sair {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: blur(0);
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -8%;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 45%;
+    scale: 0.9;
+    filter: blur(1.5px);
+  }
+}
+
+@keyframes lm-letra-entrar {
+  0% {
+    opacity: 0;
+    translate: 0 45%;
+    scale: 0.9;
+    filter: blur(1.5px);
+  }
+  60% {
+    opacity: 1;
+    translate: 0 -6%;
+    scale: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Em 0,72 s: a barra sobe no fim do nome (0–14,5%), varre até o F, passa um fio e assenta
+ * (14,5–72%) e acende em terracota antes de voltar ao branco (72–100%). */
+@keyframes lm-barra-recolher {
+  0% {
+    opacity: 0;
+    translate: calc(94% + 15px) 60%;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  14.5% {
+    opacity: 1;
+    translate: calc(94% + 15px) 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
+  }
+  65.5% {
+    translate: -1% 0;
+    animation-timing-function: ease-out;
+  }
+  72% {
+    translate: 0 0;
+    background-color: #fff;
+  }
+  86% {
+    background-color: #d0683f;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    background-color: #fff;
+  }
+}
+
+@keyframes lm-barra-abrir {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  20% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
+  }
+  70% {
+    translate: calc(94% + 17px) 0;
+    animation-timing-function: ease-out;
+  }
+  74% {
+    opacity: 1;
+    translate: calc(94% + 15px) 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  84% {
+    opacity: 0;
+    translate: calc(94% + 15px) 60%;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(94% + 15px) 60%;
+  }
+}
+
+@keyframes lm-caixa-recolher {
+  0%,
+  62% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
+  }
+  84%,
+  100% {
+    translate: var(--lm-centro, 0px) 0;
+  }
+}
+
+@keyframes lm-caixa-abrir {
+  0% {
+    translate: var(--lm-centro, 0px) 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
+  }
+  20%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* O sinal de fim: um brilho terracota atravessa o logo uma vez. */
+@keyframes lm-brilho {
+  0%,
+  66% {
+    opacity: 0;
+    background-position: 130% 0;
+  }
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -30% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm *,
+  .lm-menu {
+    animation: none !important;
+    transition: none !important;
   }
 }

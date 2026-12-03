@@ -34,7 +34,8 @@ function AvisoDados() {
 export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
   const { negocios } = useComercial();
   const { pathname } = useLocation();
-  const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente').length;
+  const decide = perfil.papel === 'diretoria' || perfil.papel === 'gerente_comercial';
+  const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente' && (decide || n.aprovacao.pedidoPor === perfil.nome)).length;
   const abas = abasPara(secaoAtiva(SECOES_COMERCIAL, pathname), perfil.papel);
   useEffect(() => {
     if (SO_EXEMPLO) return undefined;

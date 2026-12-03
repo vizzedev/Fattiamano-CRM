@@ -44,11 +44,14 @@ export function formaDePagamento(parcelas: readonly Parcela[], contas: readonly 
   const primeira = saldo[0];
   const ultima = saldo[saldo.length - 1];
   if (primeira && ultima) {
-    const forma = modalidade === 'cartao' ? 'no cartão de crédito' : 'por Pix ou transferência';
     const iguais = saldo.slice(0, -1).every((p) => p.valor === primeira.valor);
     const ultimaDiferente = ultima.valor !== primeira.valor ? `, sendo a última de ${valorComExtenso(ultima.valor)}` : '';
-    const valor = iguais ? `${saldo.length} parcela(s) mensal(is) de ${valorComExtenso(primeira.valor)}${ultimaDiferente}` : `${saldo.length} parcela(s) mensal(is) totalizando ${valorComExtenso(arred(saldo.reduce((s, p) => s + p.valor, 0)))}`;
-    linhas.push(`**Saldo** - ${valor}, ${forma}, de ${data(primeira.vencimento)} a ${data(ultima.vencimento)}, na seguinte conta:`, ...dadosConta(conta(primeira.contaId)));
+    const qtd = saldo.length === 1 ? '1 parcela' : `${saldo.length} parcelas mensais`;
+    const valor = iguais ? `${qtd} de ${valorComExtenso(primeira.valor)}${ultimaDiferente}` : `${qtd} totalizando ${valorComExtenso(arred(saldo.reduce((s, p) => s + p.valor, 0)))}`;
+    const periodo = saldo.length === 1 ? `em ${data(primeira.vencimento)}` : `de ${data(primeira.vencimento)} a ${data(ultima.vencimento)}`;
+    // No cartão o pagamento passa pela maquininha da loja: não há conta bancária para informar.
+    if (modalidade === 'cartao') linhas.push(`**Saldo** - ${valor}, no cartão de crédito, ${periodo}.`);
+    else linhas.push(`**Saldo** - ${valor}, por Pix ou transferência, ${periodo}, na seguinte conta:`, ...dadosConta(conta(primeira.contaId)));
   }
   return linhas;
 }

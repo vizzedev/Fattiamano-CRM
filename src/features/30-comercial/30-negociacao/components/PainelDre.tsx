@@ -12,7 +12,7 @@ import type { Dre } from '../dre';
 function Indicador({ rotulo, valor, nota, tom = '' }: { readonly rotulo: string; readonly valor: string; readonly nota: string; readonly tom?: string }) {
   return (
     <div className="rounded-lg bg-fundo p-2.5">
-      <p className="text-xs text-texto-suave">{rotulo}</p>
+      <p className="text-xs leading-tight text-texto-suave">{rotulo}</p>
       <p className={`text-base font-semibold tabular-nums ${tom}`}>{valor}</p>
       <p className="text-[11px] text-texto-suave">{nota}</p>
     </div>
@@ -24,22 +24,21 @@ function Conteudo({ d }: { readonly d: Dre }) {
   const tomCobertura = d.coberturaFabricaPct < 90 ? 'text-erro' : 'text-sucesso';
   return (
     <>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2">
         <Indicador rotulo="Cobertura da fábrica" valor={`${num(d.coberturaFabricaPct)}%`} nota="meta 90% a 100%" tom={tomCobertura} />
         <Indicador rotulo="Markup efetivo" valor={`${d.markupEfetivo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×`} nota={`juros ${brl(d.proposta.juros)}`} />
         <Indicador rotulo="Margem líquida" valor={`${num(d.margemPct)}%`} nota={brl(d.lucro)} tom={tomMargem} />
       </div>
       <table className="mt-3 w-full text-sm">
         <tbody>
-          <tr className="font-semibold"><td className="py-1">Receita (valor negociado)</td><td /><td className="text-right tabular-nums">{brl(d.proposta.negociado)}</td></tr>
+          <tr className="font-semibold"><td className="py-1">Receita (valor negociado)</td><td className="text-right tabular-nums whitespace-nowrap">{brl(d.proposta.negociado)}</td></tr>
           {d.linhas.map((l) => (
             <tr key={l.rotulo} className="border-t border-borda">
-              <td className="py-1">(−) {l.rotulo}</td>
-              <td className="text-xs text-texto-suave">{l.base}</td>
-              <td className="text-right tabular-nums">{brl(l.valor)}</td>
+              <td className="py-1 pr-2">(−) {l.rotulo}<span className="block text-xs text-texto-suave">{l.base === 'custo' ? 'custo do PROMOB' : l.base}</span></td>
+              <td className="text-right tabular-nums whitespace-nowrap">{brl(l.valor)}</td>
             </tr>
           ))}
-          <tr className="border-t-2 border-borda font-semibold"><td className="py-1">Resultado</td><td className="text-xs text-texto-suave">{num(d.margemPct)}% da venda</td><td className={`text-right tabular-nums ${tomMargem}`}>{brl(d.lucro)}</td></tr>
+          <tr className="border-t-2 border-borda font-semibold"><td className="py-1 pr-2">Resultado<span className="block text-xs font-normal text-texto-suave">{num(d.margemPct)}% da venda</span></td><td className={`text-right tabular-nums whitespace-nowrap ${tomMargem}`}>{brl(d.lucro)}</td></tr>
         </tbody>
       </table>
     </>

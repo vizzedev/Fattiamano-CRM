@@ -5,21 +5,34 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { Etiqueta } from '@/components/ui';
-import { ROTULO_ETAPA, ROTULO_ORIGEM } from '../../00-base/schemas';
+import { ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 
 const normal = (s: string): string => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const digitos = (s: string): string => s.replace(/\D/g, '');
+
+/** Acha por nome, telefone ou documento, com ou sem pontuação ("52998224725" acha "529.982.247-25"). */
+function combina(c: Cliente, busca: string): boolean {
+  if (busca.trim() === '') return true;
+  if (normal(`${c.nome} ${c.telefone} ${c.documento}`).includes(normal(busca.trim()))) return true;
+  const d = digitos(busca);
+  return d.length >= 3 && digitos(`${c.telefone} ${c.documento}`).includes(d);
+}
+
+const SITUACAO = { ganho: 'Ganho', perdido: 'Perdido' } as const;
 
 export function TelaClientes() {
   const { clientes, negocios } = useComercial();
   const [busca, setBusca] = useState('');
-  const termo = normal(busca);
-  const lista = clientes.filter((c) => termo === '' || normal(`${c.nome} ${c.telefone} ${c.documento}`).includes(termo));
+  const lista = clientes.filter((c) => combina(c, busca));
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Clientes</h1>
+    <section className="flex w-full flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-texto-suave">{clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'}</p>
+        <Link to="/comercial/novo-lead" className="clay-primario inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-white hover:brightness-105"><Plus size={16} aria-hidden /> Novo lead</Link>
+      </div>
       <label className="relative">
         <Search size={16} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-texto-suave" />
         <input value={busca} onChange={(e) => setBusca(e.currentTarget.value)} placeholder="Buscar por nome, telefone ou CPF/CNPJ" aria-label="Buscar cliente" className="h-10 w-full clay-campo rounded-xl pr-3 pl-9 text-sm" />
@@ -34,7 +47,7 @@ export function TelaClientes() {
               </div>
               <span className="flex flex-wrap gap-1">
                 {negocios.filter((n) => n.clienteId === c.id).map((n) => (
-                  <Etiqueta key={n.id} tom={n.tipo === 'planejados' ? 'primaria' : 'petroleo'}>{n.tipo === 'planejados' ? 'Planejados' : 'Soltos'}: {n.situacao === 'aberto' ? ROTULO_ETAPA[n.etapa] : n.situacao}</Etiqueta>
+                  <Etiqueta key={n.id} tom={n.tipo === 'planejados' ? 'primaria' : 'petroleo'}>{n.tipo === 'planejados' ? 'Planejados' : 'Soltos'}: {n.situacao === 'aberto' ? ROTULO_ETAPA[n.etapa] : SITUACAO[n.situacao]}</Etiqueta>
                 ))}
               </span>
             </Link>

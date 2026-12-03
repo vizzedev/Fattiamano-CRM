@@ -26,3 +26,32 @@ export function dataRelativa(iso: string, hoje = new Date()): string {
   if (dias === -1) return 'ontem';
   return dias > 0 ? `em ${dias} dias` : `há ${-dias} dias`;
 }
+
+/** Fuso da loja (Campo Grande/MS): horários do sistema seguem o relógio da loja, não o do computador. */
+export const FUSO_LOJA = 'America/Campo_Grande';
+
+const partesLoja = new Intl.DateTimeFormat('en-CA', {
+  timeZone: FUSO_LOJA, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+/** Instante no horário da loja, como 'AAAA-MM-DDTHH:mm'. */
+export function horarioDaLoja(instante: Date = new Date()): string {
+  const p = Object.fromEntries(partesLoja.formatToParts(instante).map((x) => [x.type, x.value]));
+  return `${p['year'] ?? ''}-${p['month'] ?? ''}-${p['day'] ?? ''}T${p['hour'] ?? ''}:${p['minute'] ?? ''}`;
+}
+
+/**
+ * "Agora" para as contas de dia do funil: o relógio da loja escrito como ISO.
+ * Assim o dia de hoje é o dia em Campo Grande, mesmo à noite (quando em UTC já é amanhã).
+ */
+export function agoraNaLoja(): string {
+  return `${horarioDaLoja()}:00.000Z`;
+}
+
+/** Carimbo ISO (UTC) → "03/12/2026 às 11:16" no horário da loja. */
+export function dataHora(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const h = horarioDaLoja(d);
+  return `${data(h)} às ${h.slice(11, 16)}`;
+}

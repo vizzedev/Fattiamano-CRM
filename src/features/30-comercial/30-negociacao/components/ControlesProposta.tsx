@@ -29,8 +29,8 @@ function SituacaoAlcada({ negocio, perfil }: { readonly negocio: Negocio; readon
 
 function CampoRt({ negocio, perfil }: { readonly negocio: Negocio; readonly perfil: Perfil }) {
   return (
-    <label className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-fundo p-3 text-sm">
-      <span>RT de {negocio.arquiteto} <span className="text-xs text-texto-suave">(reserva técnica)</span></span>
+    <label className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-fundo p-3 text-sm">
+      <span className="min-w-0">RT de {negocio.arquiteto} <span className="text-xs text-texto-suave">(reserva técnica)</span></span>
       <span className="flex items-center gap-1">
         <input type="number" min={0} max={MAX_RT} step={0.5} value={negocio.rtPct} aria-label="RT do arquiteto em %"
           onChange={(e) => ajustarProposta(negocio.id, perfil.nome, { rtPct: Math.min(MAX_RT, Math.max(0, Number(e.currentTarget.value))) })}
@@ -44,9 +44,12 @@ export function ControlesProposta({ negocio, perfil, p }: { readonly negocio: Ne
   return (
     <Painel titulo="Desconto">
       <label className="flex flex-col gap-2 text-sm">
-        <span className="flex items-center justify-between"><span>Desconto sobre a tabela</span><strong className="tabular-nums">{negocio.descontoPct.toLocaleString('pt-BR')}% · {brl(p.desconto)}</strong></span>
+        <span className="flex flex-wrap items-center justify-between gap-x-3"><span>Desconto sobre a tabela</span><strong className="tabular-nums">{negocio.descontoPct.toLocaleString('pt-BR')}% · {brl(p.desconto)}</strong></span>
         <input type="range" min={0} max={MAX_DESCONTO} step={0.5} value={negocio.descontoPct} onChange={(e) => ajustarProposta(negocio.id, perfil.nome, { descontoPct: Number(e.currentTarget.value) })} className="accent-primaria" />
-        <span className="flex justify-between text-xs text-texto-suave"><span>0%</span><span>vendedora até 5%</span><span>gerente até 15%</span><span>{MAX_DESCONTO}%</span></span>
+        <span aria-hidden className="relative h-2">
+          {[0, 5, 15, MAX_DESCONTO].map((v) => <span key={v} className="absolute top-0 h-2 w-px bg-borda" style={{ left: `${(v / MAX_DESCONTO) * 100}%` }} />)}
+        </span>
+        <span className="text-xs text-texto-suave">Alçadas: vendas até 5%, gerente até 15%, acima disso diretoria (máximo {MAX_DESCONTO}%).</span>
       </label>
       <div className="mt-3"><SituacaoAlcada negocio={negocio} perfil={perfil} /></div>
       {negocio.arquiteto ? <CampoRt negocio={negocio} perfil={perfil} /> : null}

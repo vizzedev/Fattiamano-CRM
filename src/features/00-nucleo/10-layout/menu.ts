@@ -26,6 +26,13 @@ export interface SecaoMenu {
   readonly prefixos?: readonly string[];
   readonly papeis?: readonly Papel[];
   readonly abas?: readonly AbaMenu[];
+  /** Título de páginas internas da seção (ex.: a mesa de um negócio), pelo padrão do caminho. */
+  readonly subpaginas?: readonly SubpaginaMenu[];
+}
+
+export interface SubpaginaMenu {
+  readonly padrao: RegExp;
+  readonly titulo: string;
 }
 
 export interface MaeMenu {
@@ -69,11 +76,20 @@ export function maeAtiva(maes: readonly MaeMenu[], caminho: string): MaeMenu | u
   return maes.find((m) => m.filhas.some((f) => pertence(f, caminho)));
 }
 
-/** Área (mãe) e título (seção • aba) da página aberta, para o topo. */
+/** Título em destaque: a página interna, a aba (se não for a primeira) ou a própria seção. */
+function tituloDaSecao(atual: SecaoMenu, caminho: string, papel: Papel): string {
+  const interna = (atual.subpaginas ?? []).find((sp) => sp.padrao.test(caminho));
+  if (interna) return interna.titulo;
+  const aba = abasPara(atual, papel).find((a) => dentro(caminho, a.rota));
+  return aba && aba.rota !== atual.rota ? aba.rotulo : atual.rotulo;
+}
+
+/** Caminho pequeno do topo ("Comercial › Agenda") e título grande (aba ou página interna). */
 export function tituloDaPagina(maes: readonly MaeMenu[], caminho: string, papel: Papel): { readonly area: string; readonly titulo: string } {
   const mae = maeAtiva(maes, caminho);
   const atual = secaoAtiva(mae?.filhas ?? [], caminho);
-  const aba = abasPara(atual, papel).find((a) => caminho === a.rota || caminho.startsWith(`${a.rota}/`));
-  const sufixo = aba && aba.rota !== atual?.rota ? ` • ${aba.rotulo}` : '';
-  return { area: mae && mae.filhas.length > 1 ? mae.rotulo : '', titulo: `${atual?.rotulo ?? 'Início'}${sufixo}` };
+  if (!mae || !atual) return { area: '', titulo: 'Início' };
+  const titulo = tituloDaSecao(atual, caminho, papel);
+  const trilha = [mae.filhas.length > 1 ? mae.rotulo : '', titulo !== atual.rotulo ? atual.rotulo : ''].filter(Boolean);
+  return { area: trilha.join(' › '), titulo };
 }

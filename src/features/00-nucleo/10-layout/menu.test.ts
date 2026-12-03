@@ -28,8 +28,9 @@ describe('menu em mães e filhas', () => {
     expect(maeAtiva(MAES, '/comercial/comissoes')?.id).toBe('comercial');
     expect(maeAtiva(MAES, '/financeiro')?.id).toBe('financeiro');
   });
-  it('o topo mostra área, seção e aba', () => {
-    expect(tituloDaPagina(MAES, '/comercial/comissoes', 'diretoria')).toEqual({ area: 'Comercial', titulo: 'Gestão comercial • Comissões' });
+  it('o topo mostra área › seção e, em destaque, a aba ou a página interna', () => {
+    expect(tituloDaPagina(MAES, '/comercial/comissoes', 'diretoria')).toEqual({ area: 'Comercial › Gestão comercial', titulo: 'Comissões' });
+    expect(tituloDaPagina(MAES, '/comercial', 'diretoria')).toEqual({ area: 'Comercial', titulo: 'Funil comercial' });
     expect(tituloDaPagina(MAES, '/', 'diretoria')).toEqual({ area: '', titulo: 'Início' });
   });
 });

@@ -8,6 +8,7 @@ import { compromissoDaEtapa, responsavelDaEtapa } from '../../00-base/etapas';
 import { alertaDoNegocio, textoDoAlerta } from '../../00-base/logic';
 import { tarefasDoDia } from '../../00-base/proxima-acao';
 import type { Cliente, Negocio, ResponsaveisEtapa } from '../../00-base/schemas';
+import { agoraNaLoja } from '@/lib/formato';
 
 const MAX_VISIVEIS = 8;
 
@@ -24,7 +25,7 @@ function quem(n: Negocio | undefined, r: ResponsaveisEtapa): string {
 }
 
 export function ParaHoje({ negocios, clientes, responsaveis }: Props) {
-  const agora = new Date().toISOString();
+  const agora = agoraNaLoja();
   const tarefas = tarefasDoDia(negocios, agora, (n) => { const a = alertaDoNegocio(n, agora); return a ? textoDoAlerta(a) : null; });
   const nome = (id: string): string => {
     const n = negocios.find((x) => x.id === id);

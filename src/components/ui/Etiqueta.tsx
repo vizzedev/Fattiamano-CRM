@@ -22,7 +22,7 @@ export function Etiqueta({ tom = 'neutro', children }: { readonly tom?: Tom; rea
 
 export function Painel({ titulo, acao, children, className = '' }: { readonly titulo?: string; readonly acao?: ReactNode; readonly children: ReactNode; readonly className?: string }) {
   return (
-    <section className={`clay rounded-3xl p-4 ${className}`}>
+    <section className={`clay min-w-0 rounded-3xl p-4 ${className}`}>
       {titulo ? (
         <header className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-texto-suave">{titulo}</h2>

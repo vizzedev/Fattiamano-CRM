@@ -41,7 +41,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="clientes/:id" element={<FichaCliente perfil={perfil} />} />
         <Route path="novo-lead" element={<NovoLead perfil={perfil} />} />
         <Route path="negocios/:id/contrato" element={<TelaContrato perfil={perfil} />} />
-        <Route path="negocios/:id/orcamento" element={<TelaOrcamento />} />
+        <Route path="negocios/:id/orcamento" element={<TelaOrcamento perfil={perfil} />} />
         <Route path="orcamentos" element={<TelaOrcamentos perfil={perfil} />} />
         <Route path="profissionais" element={<TelaProfissionais perfil={perfil} />} />
         <Route path="projetistas" element={<TelaProjetistas />} />

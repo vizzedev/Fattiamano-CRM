@@ -15,17 +15,26 @@ import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { pendenciasParaContrato } from '../logic';
 import { FormCliente } from './FormCliente';
 
+const SITUACAO = { ganho: 'Ganho', perdido: 'Perdido' } as const;
+
+/** Quem trouxe e o arquiteto, sem repetir o nome quando é a mesma pessoa. */
+export function textoCaptacao(n: Negocio): string {
+  if (n.captacaoTipo === 'arquiteto' && n.captacao === n.arquiteto) return `Arquiteto(a) ${n.arquiteto}, que trouxe o cliente`;
+  const trouxe = n.captacaoTipo === 'vendedora' ? `Trouxe: ${n.captacao} (vendas)` : `Trouxe: ${n.captacao}, ${ROTULO_CAPTACAO[n.captacaoTipo].toLowerCase()}`;
+  return n.arquiteto ? `${trouxe} · Arquiteto(a): ${n.arquiteto}` : trouxe;
+}
+
 function CartaoNegocioCliente({ n }: { readonly n: Negocio }) {
-  const p = propostaDoNegocio(n);
+  const p = propostaDoNegocio(n, useComercial().config.parametros);
   return (
     <Link to={`/comercial/negocios/${n.id}`} className="block clay rounded-3xl p-4 hover:border-primaria">
       <p className="flex items-center justify-between gap-2">
         <Etiqueta tom={n.tipo === 'planejados' ? 'primaria' : 'petroleo'}>{n.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</Etiqueta>
         <span className="text-xs text-texto-suave">{n.contrato ? `Contrato ${n.contrato.numero}` : 'contrato próprio'}</span>
       </p>
-      <p className="mt-2 font-medium">{n.titulo}</p>
-      <p className="text-sm text-texto-suave">{n.situacao === 'aberto' ? ROTULO_ETAPA[n.etapa] : n.situacao} · {n.vendedora}</p>
-      <p className="mt-1 text-xs text-texto-suave">Trouxe: {n.captacao} ({ROTULO_CAPTACAO[n.captacaoTipo].toLowerCase()}){n.arquiteto ? ` · Arquiteto: ${n.arquiteto}` : ''}</p>
+      <p className="mt-2 font-medium">{n.situacao === 'aberto' ? ROTULO_ETAPA[n.etapa] : SITUACAO[n.situacao]}</p>
+      <p className="text-sm text-texto-suave">Vendedor(a): {n.vendedora || '—'}</p>
+      <p className="mt-1 text-xs text-texto-suave">{textoCaptacao(n)}</p>
       <p className="mt-2 text-sm tabular-nums">{p ? `Negociado ${brl(p.negociado)}` : 'Sem proposta ainda'}</p>
       <p className="text-xs text-texto-suave">Próximo contato {data(n.proximoContato)}</p>
     </Link>
@@ -57,7 +66,7 @@ export function FichaCliente({ perfil }: { readonly perfil: Perfil }) {
   if (!cliente) return <p className="text-texto-suave">Cliente não encontrado.</p>;
   const acao = editando ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+    <section className="flex w-full flex-col gap-4">
       <Link to="/comercial/clientes" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Clientes</Link>
       <h1 className="text-2xl font-semibold">{cliente.nome}</h1>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">

@@ -22,7 +22,7 @@ function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; rea
         <p className="font-medium">{p.nome} {p.percentualPadrao !== undefined ? <Etiqueta tom="petroleo">{p.tipo === 'arquiteto' ? 'RT' : 'Comissão'} {p.percentualPadrao}%</Etiqueta> : null}</p>
         <p className="text-xs text-texto-suave">{[p.escritorio, p.telefone, p.email].filter(Boolean).join(' · ') || 'Sem contato'}</p>
       </div>
-      <span className="text-xs text-texto-suave">{negocios} negócio(s)</span>
+      <span className="text-xs text-texto-suave">{negocios} {negocios === 1 ? 'negócio' : 'negócios'}</span>
       <Botao variante="fantasma" className="h-8" onClick={() => salvarProfissional({ ...p, ativo: !p.ativo }, autor)}>{p.ativo ? 'Desativar' : 'Reativar'}</Botao>
       <Botao variante="fantasma" className="h-8" onClick={aoEditar} aria-label={`Editar ${p.nome}`}><Pencil size={14} aria-hidden /></Botao>
     </li>
@@ -36,10 +36,10 @@ export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
   const contar = (nome: string): number => negocios.filter((n) => [n.captacao, n.arquiteto, n.projetista, n.vendedora].includes(nome)).length;
   const lista = profissionais.filter((p) => p.tipo === tipo);
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+    <section className="flex w-full min-w-0 flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Profissionais</h1>
-        <Botao onClick={() => setEdicao({ modo: 'novo' })}><Plus size={16} aria-hidden /> Cadastrar</Botao>
+        <h1 className="sr-only">Profissionais</h1>
+        <Botao className="ml-auto" onClick={() => setEdicao({ modo: 'novo' })}><Plus size={16} aria-hidden /> Cadastrar</Botao>
       </header>
       {edicao ? (
         <Painel titulo={edicao.modo === 'novo' ? 'Novo profissional' : `Editar ${edicao.p.nome}`}>

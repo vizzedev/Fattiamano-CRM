@@ -34,8 +34,8 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-40-40-400A | Núcleo › Início › Notificações com as atualizações do app | src/features/00-nucleo/20-inicio/components/Novidades.tsx | nao-verificado |
 | FTT-00-50-00-200A | Núcleo › Preferências › Tema (claro ou escuro) e escala da tela, lembrados no navegador | src/features/00-nucleo/30-preferencias/preferencias.ts | nao-verificado |
 | FTT-00-50-00-700A | Núcleo › Preferências › Testes da leitura do tema e da escala | src/features/00-nucleo/30-preferencias/preferencias.test.ts | nao-verificado |
-| FTT-00-50-10-400A | Núcleo › Preferências › Botão flutuante de tema e escala (abre após 1,5 s com o mouse em cima) | src/features/00-nucleo/30-preferencias/components/ControlesTela.tsx | nao-verificado |
-| FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (sanfona: filhas surgem empurrando as outras áreas) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
+| FTT-00-50-10-400A | Núcleo › Preferências › Tema e escala: botão flutuante no computador, dentro do menu no celular | src/features/00-nucleo/30-preferencias/components/ControlesTela.tsx | nao-verificado |
+| FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (sanfona aberta no clique: filhas surgem empurrando as outras áreas) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |
 | FTT-10-00-00-000A | Identidade e acesso › Interface pública | src/features/10-acesso/index.ts | nao-verificado |
@@ -52,6 +52,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
 | FTT-00-10-40-400A | Núcleo › Design system › Logo animado (o "F/" abre e a barra revela o nome) | src/components/ui/LogoAnimado.tsx | nao-verificado |
+| FTT-00-10-50-400A | Núcleo › Design system › Logo do menu lateral (o nome se recolhe em "F/" e volta, com animação) | src/components/ui/LogoMenu.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
@@ -92,7 +93,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-40-40-400A | Comercial › Clientes › Formulário do cadastro do cliente | src/features/30-comercial/40-clientes/components/FormCliente.tsx | nao-verificado |
 | FTT-30-40-30-400A | Comercial › Clientes › Quem trouxe o contato e arquiteto do projeto | src/features/30-comercial/40-clientes/components/SeletorCaptacao.tsx | nao-verificado |
 | FTT-30-40-00-700A | Comercial › Clientes › Testes de validação do cadastro | src/features/30-comercial/40-clientes/logic.test.ts | nao-verificado |
-| FTT-30-40-00-200A | Comercial › Clientes › Validação de CPF, CNPJ e dados para contrato | src/features/30-comercial/40-clientes/logic.ts | nao-verificado |
+| FTT-30-40-00-200A | Comercial › Clientes › Validação de CPF, CNPJ, telefone e e-mail (clientes e profissionais) e dados para contrato | src/features/30-comercial/40-clientes/logic.ts | nao-verificado |
 | FTT-30-50-10-400A | Comercial › Cadastros › Formulário de profissional | src/features/30-comercial/50-cadastros/components/FormProfissional.tsx | nao-verificado |
 | FTT-30-50-00-400A | Comercial › Cadastros › Profissionais (arquitetos, indicadores, projetistas, vendedoras) | src/features/30-comercial/50-cadastros/components/TelaProfissionais.tsx | nao-verificado |
 | FTT-30-60-20-400A | Comercial › Contrato › Documento do contrato e Anexo 01 (impressão) | src/features/30-comercial/60-contrato/components/DocumentoContrato.tsx | nao-verificado |
@@ -116,7 +117,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-30-400A | Comercial › Funil › Status da etapa trocado direto no card | src/features/30-comercial/10-funil/components/SeletorStatus.tsx | nao-verificado |
 | FTT-30-10-40-400A | Comercial › Funil › Botão principal do card (próximo passo) | src/features/30-comercial/10-funil/components/BotaoAcao.tsx | nao-verificado |
 | FTT-30-10-50-400A | Comercial › Funil › Agendar ou remarcar visita, briefing e apresentação | src/features/30-comercial/10-funil/components/DialogoAgendar.tsx | nao-verificado |
-| FTT-30-10-55-400A | Comercial › Funil › Registrar contato, qualificar e classificar | src/features/30-comercial/10-funil/components/DialogosEtapa.tsx | nao-verificado |
+| FTT-30-10-55-400A | Comercial › Funil › Registrar contato, qualificar, classificar, pedir ajustes e avisar status que ainda não pode | src/features/30-comercial/10-funil/components/DialogosEtapa.tsx | nao-verificado |
 | FTT-30-10-60-400A | Comercial › Funil › Menu "⋯" do card (remarcar, agenda, nutrição, perdido) | src/features/30-comercial/10-funil/components/MenuCartao.tsx | nao-verificado |
 | FTT-30-10-70-400A | Comercial › Funil › Lista "Para fazer hoje" | src/features/30-comercial/10-funil/components/ParaHoje.tsx | nao-verificado |
 | FTT-30-10-80-400A | Comercial › Agenda › Visitas, briefings e apresentações da semana | src/features/30-comercial/10-funil/components/TelaAgenda.tsx | nao-verificado |

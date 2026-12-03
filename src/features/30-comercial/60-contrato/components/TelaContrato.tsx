@@ -63,6 +63,8 @@ function Conteudo({ negocio, cliente, estado, perfil, voltar }: { readonly negoc
   const liberado = negocio.contrato !== undefined || descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct));
   const proximo = `${String(estado.config.proximoContrato).padStart(5, '0')}/${new Date().getFullYear()}`;
   if (!liberado) return <Bloqueio titulo="Desconto ainda não aprovado" voltar={voltar}>O desconto de {negocio.descontoPct}% precisa de aprovação antes do contrato.</Bloqueio>;
+  const zerados = negocio.contrato ? [] : negocio.ambientes.filter((a) => a.ativo && a.custoFabrica <= 0).map((a) => a.nome);
+  if (zerados.length > 0) return <Bloqueio titulo="Ambiente sem valor" voltar={voltar}>Sem valor: {zerados.join(', ')}. Desmarque ou importe o PROMOB de novo antes de emitir.</Bloqueio>;
   if (faltas.length > 0) return <Bloqueio titulo="Cadastro do cliente incompleto" voltar={`/comercial/clientes/${cliente.id}`}>Falta: {faltas.join(', ')}.</Bloqueio>;
   return (
     <>
@@ -80,7 +82,7 @@ export function TelaContrato({ perfil }: { readonly perfil: Perfil }) {
   if (!negocio || !cliente) return <p className="text-texto-suave">Negócio não encontrado.</p>;
   const voltar = `/comercial/negocios/${negocio.id}/proposta`;
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+    <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4">
       <Link to={voltar} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Mesa de negociação</Link>
       <h1 className="text-2xl font-semibold">Contrato · {negocio.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</h1>
       <Conteudo negocio={negocio} cliente={cliente} estado={estado} perfil={perfil} voltar={voltar} />

@@ -23,7 +23,7 @@ interface Props {
 function TabelaGarantia() {
   return (
     <div className="sem-quebra my-3">
-      <table className="w-full border-collapse text-[12px]">
+      <table className="w-full border-collapse text-[12px] [overflow-wrap:anywhere]">
         <thead><tr>{['Item', 'Garantia Legal', 'Tempo total de Garantia', 'Responsabilidade'].map((h) => <th key={h} className="border border-zinc-400 px-2 py-1 text-left">{h}</th>)}</tr></thead>
         <tbody>{GARANTIA.map((l) => <tr key={l[0]}>{l.map((c, i) => <td key={i} className={`border border-zinc-400 px-2 py-0.5 ${i > 0 ? 'text-center' : ''}`}>{c}</td>)}</tr>)}</tbody>
       </table>
@@ -51,18 +51,17 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
     <section className="quebra-pagina mt-10">
       <header className="flex items-end justify-between border-t-2 border-zinc-900 pt-3">
         <div>
-          <h2 className="text-sm font-bold">ANEXO 01 — MEMORIAL DESCRITIVO DOS AMBIENTES CONTRATADOS</h2>
+          <h2 className="text-sm font-bold">ANEXO 01 — MEMORIAL DESCRITIVO DOS {negocio.tipo === 'soltos' ? 'ITENS' : 'AMBIENTES'} CONTRATADOS</h2>
           <p className="text-[11px] text-zinc-600">Contrato {numero} | Cliente: {cliente.nome.toUpperCase()} | Projetista: {negocio.projetista || '—'}</p>
         </div>
-        <p className="text-right text-[11px]">Valor Base dos Ambientes<br /><strong className="text-sm">{brl(negociado)}</strong></p>
+        <p className="text-right text-[11px]">{negocio.tipo === 'soltos' ? 'Valor base dos itens' : 'Valor base dos ambientes'}<br /><strong className="text-sm">{brl(negociado)}</strong></p>
       </header>
       {memorial.map(({ ambiente: a, valor }) => (
         <div key={a.id} className="sem-quebra mt-3 rounded border border-zinc-300 p-3 text-[11.5px]">
           <p className="mb-1 flex justify-between font-bold"><span>{a.nome}</span><span>{brl(valor)}</span></p>
-          <p><strong>Cor / Acabamento:</strong> {a.cor || '-'}</p>
-          <p><strong>Puxadores:</strong> {a.puxador || '-'}</p>
-          <p><strong>Ferragens:</strong> {a.ferragem || '-'}</p>
-          <p><strong>Observações / Itens:</strong> {a.observacao || '-'}</p>
+          {([['Cor / Acabamento', a.cor], ['Puxadores', a.puxador], ['Ferragens', a.ferragem], ['Observações / Itens', a.observacao]] as const)
+            .filter(([, v]) => v.trim() !== '' && v.trim() !== '-')
+            .map(([k, v]) => <p key={k}><strong>{k}:</strong> {v}</p>)}
         </div>
       ))}
     </section>
@@ -72,7 +71,7 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
 export function DocumentoContrato(props: Props) {
   const { numero, dataExtenso, secoes, cliente, empresa, negocio } = props;
   return (
-    <article className="tema-claro area-impressao mx-auto max-w-[210mm] rounded-xl border border-borda bg-white p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
+    <article className="tema-claro area-impressao mx-auto w-full max-w-[210mm] rounded-xl border border-borda bg-white p-4 break-words sm:p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
       <header className="mb-6 border-b-2 border-zinc-900 pb-3 text-center">
         <p className="text-xs font-semibold tracking-widest">{empresa.cabecalho}</p>
         <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>

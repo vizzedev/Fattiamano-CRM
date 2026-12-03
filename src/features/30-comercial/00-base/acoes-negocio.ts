@@ -7,19 +7,42 @@ import type { PlanoPagamento } from '../30-negociacao/pagamento';
 import { entrarNaEtapa } from './acoes-agenda';
 import { planoPadrao } from './exemplos';
 import type { Ambiente, Atividade, Cliente, Negocio, Origem, TipoCaptacao, TipoNegocio } from './schemas';
-import { alterarNegocio, auditar, definir, hoje, lerEstado, novaAtividade, novoId } from './store';
+import { alterarNegocio, auditar, auditarDepois, definir, hoje, lerEstado, nomeDoNegocio, novaAtividade, novoId } from './store';
 
 export function registrar(id: string, texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): void {
   alterarNegocio(id, (n) => ({ ...n, ultimoContato: tipo === 'sistema' ? n.ultimoContato : hoje(), atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] }));
+}
+
+export interface RegistroManual {
+  readonly texto: string;
+  readonly tipo: Atividade['tipo'];
+  /** Dia em que o contato aconteceu (AAAA-MM-DD); pode ser anterior a hoje. */
+  readonly dia: string;
+  /** Próximo contato combinado; vazio mantém o atual. */
+  readonly proximoContato: string;
+}
+
+/** Registro feito à mão no histórico, com o dia do contato e o próximo contato. */
+export function registrarContato(id: string, r: RegistroManual, autor: string): void {
+  const quando = r.dia === hoje() ? new Date().toISOString() : `${r.dia}T15:00:00.000Z`;
+  alterarNegocio(id, (n) => {
+    const atividades = [{ ...novaAtividade(r.texto, autor, r.tipo), data: quando }, ...n.atividades].sort((x, y) => y.data.localeCompare(x.data));
+    const ultimoContato = r.dia > n.ultimoContato ? r.dia : n.ultimoContato;
+    return { ...n, atividades, ultimoContato, proximoContato: r.proximoContato || n.proximoContato };
+  });
 }
 
 export function marcarPerdido(id: string, motivo: string, autor: string): void {
   alterarNegocio(id, (n) => ({ ...n, situacao: 'perdido', motivoPerda: motivo, atividades: [novaAtividade(`Marcado como perdido: ${motivo}.`, autor), ...n.atividades] }));
 }
 
-export function trocarAmbientes(id: string, ambientes: readonly Ambiente[], autor: string): void {
-  alterarNegocio(id, (n) => ({ ...n, ambientes, versaoProjeto: n.versaoProjeto + 1, aprovacao: undefined, atividades: [novaAtividade(`Projeto R${n.versaoProjeto + 1} importado do PROMOB, ${ambientes.length} ambientes.`, autor, 'projeto'), ...n.atividades] }));
-  auditar(autor, 'Importação PROMOB', `${ambientes.length} ambientes no negócio ${id}.`);
+/** Troca os ambientes (importação do PROMOB) ou a lista de itens soltos lançados à mão. */
+export function trocarAmbientes(id: string, ambientes: readonly Ambiente[], autor: string, origem: 'promob' | 'manual' = 'promob'): void {
+  const texto = (versao: number) => (origem === 'promob'
+    ? `Projeto R${versao} importado do PROMOB, ${ambientes.length} ambientes.`
+    : `Itens atualizados: ${ambientes.length} ${ambientes.length === 1 ? 'item' : 'itens'}.`);
+  alterarNegocio(id, (n) => ({ ...n, ambientes, versaoProjeto: n.versaoProjeto + 1, aprovacao: undefined, atividades: [novaAtividade(texto(n.versaoProjeto + 1), autor, 'projeto'), ...n.atividades] }));
+  auditar(autor, 'Importação PROMOB', `${nomeDoNegocio(id)}: ${ambientes.length} ${origem === 'promob' ? 'ambientes' : 'itens lançados'}.`);
 }
 
 export interface DadosNovoLead {
@@ -54,11 +77,20 @@ export function ajustarProposta(id: string, autor: string, mudanca: Partial<Pick
     const aprovacao = n.aprovacao && novoDesconto > n.aprovacao.descontoPct ? undefined : n.aprovacao;
     return { ...n, ...mudanca, aprovacao };
   });
-  if (mudanca.rtPct !== undefined) auditar(autor, 'RT alterada', `Negócio ${id}: RT ${mudanca.rtPct}%.`);
+  const final = () => lerEstado().negocios.find((n) => n.id === id);
+  if (mudanca.rtPct !== undefined) auditarDepois(`rt-${id}`, autor, 'RT alterada', () => `${nomeDoNegocio(id)}: RT ${(final()?.rtPct ?? 0).toLocaleString('pt-BR')}%.`);
+  if (mudanca.descontoPct !== undefined) auditarDepois(`desconto-${id}`, autor, 'Desconto alterado', () => `${nomeDoNegocio(id)}: desconto ${(final()?.descontoPct ?? 0).toLocaleString('pt-BR')}%.`);
 }
 
-export function ajustarPagamento(id: string, mudanca: Partial<PlanoPagamento>): void {
+const ROTULO_PAGAMENTO: Readonly<Partial<Record<keyof PlanoPagamento, string>>> = {
+  entradaValor: 'entrada', entradaVezes: 'divisão da entrada', dataPedidoFabrica: 'data do pedido à fábrica', contaEntradaId: 'conta da entrada',
+  modalidade: 'modalidade do saldo', parcelasSaldo: 'parcelas do saldo', diaVencimento: 'dia do vencimento', contaSaldoId: 'conta das parcelas',
+};
+
+export function ajustarPagamento(id: string, mudanca: Partial<PlanoPagamento>, autor = ''): void {
   alterarNegocio(id, (n) => ({ ...n, pagamento: { ...n.pagamento, ...mudanca } }));
+  const campos = Object.entries(ROTULO_PAGAMENTO).filter(([k]) => k in mudanca).map(([, r]) => r).join(', ');
+  if (autor && campos) auditarDepois(`pagamento-${id}-${campos}`, autor, 'Pagamento alterado', () => `${nomeDoNegocio(id)}: ${campos}.`);
 }
 
 export function alternarAmbiente(id: string, ambienteId: string): void {
@@ -72,7 +104,7 @@ export function pedirAprovacao(id: string, autor: string): void {
     aprovacao: { descontoPct: n.descontoPct, situacao: 'pendente', pedidoPor: autor },
     atividades: [novaAtividade(`Pedido de aprovação de ${n.descontoPct.toLocaleString('pt-BR')}% de desconto.`, autor), ...n.atividades],
   }));
-  auditar(autor, 'Pedido de aprovação', `Negócio ${id}: ${pct}% de desconto.`);
+  auditar(autor, 'Pedido de aprovação', `${nomeDoNegocio(id)}: ${pct.toLocaleString('pt-BR')}% de desconto.`);
 }
 
 export function decidirAprovacao(id: string, aprovar: boolean, autor: string, motivo = ''): void {
@@ -81,11 +113,23 @@ export function decidirAprovacao(id: string, aprovar: boolean, autor: string, mo
     const texto = aprovar ? `Desconto de ${n.aprovacao.descontoPct}% aprovado.` : `Desconto recusado: ${motivo}`;
     return { ...n, aprovacao: { ...n.aprovacao, situacao: aprovar ? 'aprovada' : 'recusada', decididoPor: autor, motivo }, atividades: [novaAtividade(texto, autor), ...n.atividades] };
   });
-  auditar(autor, aprovar ? 'Desconto aprovado' : 'Desconto recusado', `Negócio ${id}${motivo ? `: ${motivo}` : ''}.`);
+  auditar(autor, aprovar ? 'Desconto aprovado' : 'Desconto recusado', `${nomeDoNegocio(id)}${motivo ? `: ${motivo}` : ''}.`);
 }
 
-export function definirCaptacao(id: string, autor: string, mudanca: Pick<Negocio, 'captacaoTipo' | 'captacao' | 'arquiteto'>): void {
-  alterarNegocio(id, (n) => ({ ...n, ...mudanca, atividades: [novaAtividade(`Captação: ${mudanca.captacao}.`, autor), ...n.atividades] }));
+export type Pessoas = Pick<Negocio, 'captacaoTipo' | 'captacao' | 'arquiteto' | 'vendedora' | 'projetista' | 'rtPct' | 'proximoContato'>;
+
+const ROTULO_PESSOA: Readonly<Record<keyof Pessoas, string>> = {
+  captacaoTipo: 'quem trouxe', captacao: 'quem trouxe', arquiteto: 'arquiteto', vendedora: 'vendedor(a)', projetista: 'projetista', rtPct: 'RT', proximoContato: 'próximo contato',
+};
+
+/** Troca as pessoas do negócio (quem trouxe, arquiteto, vendedor(a), projetista), a RT e o próximo contato. */
+export function definirPessoas(id: string, autor: string, mudanca: Pessoas): void {
+  const antes = lerEstado().negocios.find((n) => n.id === id);
+  if (!antes) return;
+  const mudou = [...new Set(Object.entries(ROTULO_PESSOA).filter(([k]) => k in mudanca && JSON.stringify(Reflect.get(antes, k)) !== JSON.stringify(Reflect.get(mudanca, k))).map(([, r]) => r))];
+  if (mudou.length === 0) return;
+  alterarNegocio(id, (n) => ({ ...n, ...mudanca, atividades: [novaAtividade(`Pessoas atualizadas: ${mudou.join(', ')}.`, autor), ...n.atividades] }));
+  auditar(autor, 'Pessoas do negócio', `${nomeDoNegocio(id)}: ${mudou.join(', ')}.`);
 }
 
 /** Emite o contrato com o próximo número; devolve o número. */
@@ -95,8 +139,9 @@ export function emitirContrato(id: string, autor: string): string {
   definir((e) => ({ ...e, config: { ...e.config, proximoContrato: e.config.proximoContrato + 1 } }));
   alterarNegocio(id, (n0) => {
     const n = entrarNaEtapa(n0, 'contrato', autor);
-    return { ...n, contrato: { numero, emitidoEm: new Date().toISOString(), emitidoPor: autor }, atividades: [novaAtividade(`Contrato ${numero} emitido.`, autor), ...n.atividades] };
+    // Congela os parâmetros de cálculo junto com o pagamento (o banco trava o pagamento depois da emissão).
+    return { ...n, pagamento: { ...n.pagamento, parametros: config.parametros }, contrato: { numero, emitidoEm: new Date().toISOString(), emitidoPor: autor }, atividades: [novaAtividade(`Contrato ${numero} emitido.`, autor), ...n.atividades] };
   });
-  auditar(autor, 'Contrato emitido', `Contrato ${numero}, negócio ${id}.`);
+  auditar(autor, 'Contrato emitido', `Contrato ${numero}, ${nomeDoNegocio(id)}.`);
   return numero;
 }

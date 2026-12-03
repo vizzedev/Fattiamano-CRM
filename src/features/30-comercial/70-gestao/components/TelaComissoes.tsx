@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Painel } from '@/components/ui';
-import { brl } from '@/lib/formato';
+import { brl, agoraNaLoja } from '@/lib/formato';
 import type { Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
@@ -35,33 +35,33 @@ function TabelaFaixas() {
 
 export function TelaComissoes() {
   const { negocios, clientes, config } = useComercial();
-  const [mes, setMes] = useState(new Date().toISOString().slice(0, 7));
+  const [mes, setMes] = useState(agoraNaLoja().slice(0, 7));
   const nomeDe = (n: Negocio): string => clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
   const vendas = vendasDoMes(negocios, mes, nomeDe, config.parametros);
   const linhas = comissoesPorVendedora(vendas);
   const rts = rtDosArquitetos(vendas);
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
+    <section className="flex w-full min-w-0 flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Comissões e RT</h1>
-        <label className="flex items-center gap-2 text-sm text-texto-suave">Mês
+        <h1 className="sr-only">Comissões e RT</h1>
+        <label className="ml-auto flex items-center gap-2 text-sm text-texto-suave">Mês
           <input type="month" value={mes} onChange={(e) => setMes(e.currentTarget.value)} className="h-10 clay-campo rounded-xl px-2 text-sm text-texto" />
         </label>
       </header>
       <Painel titulo="Vendedoras">
         {linhas.length === 0 ? <p className="text-sm text-texto-suave">Nenhum contrato emitido neste mês.</p> : (
-          <table className="w-full text-sm tabular-nums">
+          <div className="-mx-4 overflow-x-auto px-4"><table className="w-full min-w-[30rem] text-sm tabular-nums">
             <thead><tr><th className={TH}>Vendedora</th><th className={TH}>Contratos</th><th className={TH}>Total vendido</th><th className={TH}>Faixa</th><th className={`${TH} text-right`}>Comissão</th></tr></thead>
             <tbody>{linhas.map((l) => <tr key={l.vendedora} className="border-t border-borda"><td className={`${TD} font-medium`}>{l.vendedora}</td><td className={TD}>{l.contratos}</td><td className={TD}>{brl(l.total)}</td><td className={TD}>{l.faixa.rotulo}</td><td className={`${TD} text-right font-semibold`}>{brl(l.comissao)}</td></tr>)}</tbody>
-          </table>
+          </table></div>
         )}
       </Painel>
       <Painel titulo="RT dos arquitetos">
         {rts.length === 0 ? <p className="text-sm text-texto-suave">Nenhum contrato com arquiteto neste mês.</p> : (
-          <table className="w-full text-sm tabular-nums">
+          <div className="-mx-4 overflow-x-auto px-4"><table className="w-full min-w-[30rem] text-sm tabular-nums">
             <thead><tr><th className={TH}>Arquiteto</th><th className={TH}>Cliente</th><th className={TH}>Base</th><th className={TH}>RT</th><th className={`${TH} text-right`}>A pagar</th></tr></thead>
             <tbody>{rts.map((r) => <tr key={r.negocioId} className="border-t border-borda"><td className={`${TD} font-medium`}>{r.arquiteto}</td><td className={TD}><Link className="hover:underline" to={`/comercial/negocios/${r.negocioId}`}>{r.cliente}</Link></td><td className={TD}>{brl(r.base)}</td><td className={TD}>{r.rtPct.toLocaleString('pt-BR')}%</td><td className={`${TD} text-right font-semibold`}>{brl(r.valor)}</td></tr>)}</tbody>
-          </table>
+          </table></div>
         )}
       </Painel>
       <TabelaFaixas />
