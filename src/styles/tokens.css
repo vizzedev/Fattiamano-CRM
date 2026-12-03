@@ -608,31 +608,17 @@ body {
   }
 }
 
+/* Abrir: a barra do F/ não varre o nome; sai logo no começo (desce e some) e as letras entram sozinhas. */
 @keyframes lm-barra-abrir {
   0% {
     opacity: 1;
     translate: 0 0;
-  }
-  20% {
-    translate: 0 0;
-    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
-  }
-  70% {
-    translate: calc(94% + 17px) 0;
-    animation-timing-function: ease-out;
-  }
-  74% {
-    opacity: 1;
-    translate: calc(94% + 15px) 0;
     animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
   }
-  84% {
-    opacity: 0;
-    translate: calc(94% + 15px) 60%;
-  }
+  22%,
   100% {
     opacity: 0;
-    translate: calc(94% + 15px) 60%;
+    translate: 0 45%;
   }
 }
 
