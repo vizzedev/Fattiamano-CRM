@@ -380,39 +380,127 @@ body {
 }
 
 .lm-animar.lm-reduzido .lm-caixa {
-  animation: lm-caixa-recolher 0.72s linear both;
+  animation: lm-caixa-recolher 0.36s linear both;
 }
 
 .lm-animar.lm-reduzido .lm-espaco {
-  animation: lm-espacar 0.72s linear both;
+  animation: lm-espacar 0.36s linear both;
 }
 
 .lm-animar.lm-reduzido .lm-letra {
-  animation: lm-letra-sair 0.24s var(--lm-momento) var(--lm-atraso) both;
+  animation: lm-letra-sair 0.14s var(--lm-momento) var(--lm-atraso) both;
 }
 
 .lm-animar.lm-reduzido .lm-barra {
-  animation: lm-barra-recolher 0.72s linear both;
+  animation: lm-barra-recolher 0.36s linear both;
 }
 
 .lm-animar.lm-extenso .lm-caixa {
-  animation: lm-caixa-abrir 0.72s linear both;
+  animation: lm-caixa-abrir 0.36s linear both;
 }
 
 .lm-animar.lm-extenso .lm-espaco {
-  animation: lm-juntar 0.72s linear both;
+  animation: lm-juntar 0.36s linear both;
 }
 
 .lm-animar.lm-extenso .lm-letra {
-  animation: lm-letra-entrar 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) var(--lm-atraso) both;
+  animation: lm-letra-entrar 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) var(--lm-atraso) both;
 }
 
 .lm-animar.lm-extenso .lm-barra {
-  animation: lm-barra-abrir 0.72s linear both;
+  animation: lm-barra-abrir 0.36s linear both;
 }
 
 .lm-animar .lm-brilho {
-  animation: lm-brilho 0.82s linear both;
+  animation: lm-brilho 0.42s linear both;
+}
+
+/* Hover no logo: uma onda terracota corre pelas letras, cada uma sobe um fio e volta
+ * (só uma letra colorida por vez). Clique: o logo desliza um pouco para a direita e volta. */
+.lm-cor {
+  opacity: 0;
+  background-color: #e07a45;
+  mask: url('/marca/logo-branco.png') 0 0 / 100% 100% no-repeat;
+}
+
+.lm-onda-0 .lm-onda-alvo {
+  animation: lm-onda-subir-0 0.24s cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 40ms) both;
+}
+
+.lm-onda-1 .lm-onda-alvo {
+  animation: lm-onda-subir-1 0.24s cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 40ms) both;
+}
+
+.lm-onda-0 .lm-cor {
+  animation: lm-onda-cor-0 0.2s linear calc(var(--i) * 40ms) both;
+}
+
+.lm-onda-1 .lm-cor {
+  animation: lm-onda-cor-1 0.2s linear calc(var(--i) * 40ms) both;
+}
+
+@keyframes lm-onda-subir-0 {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-9%);
+  }
+}
+
+@keyframes lm-onda-subir-1 {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-9%);
+  }
+}
+
+@keyframes lm-onda-cor-0 {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  38% {
+    opacity: 1;
+  }
+}
+
+@keyframes lm-onda-cor-1 {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  38% {
+    opacity: 1;
+  }
+}
+
+.lm-pulso-0 {
+  animation: lm-pulso-0 0.32s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+}
+
+.lm-pulso-1 {
+  animation: lm-pulso-1 0.32s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+}
+
+@keyframes lm-pulso-0 {
+  45% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes lm-pulso-1 {
+  45% {
+    transform: translateX(5px);
+  }
 }
 
 @keyframes lm-espacar {
@@ -604,8 +692,8 @@ fieldset:disabled :is(button, input, select, textarea, label:has(> input[type='f
  * Na camada base: utilitários do Tailwind (animate-spin, animate-pulse) continuam valendo. */
 :root {
   --mov-momento: cubic-bezier(0.16, 1, 0.3, 1);
-  --mov-pagina: 0.68s;
-  --mov-bloco: 0.6s;
+  --mov-pagina: 0.5s;
+  --mov-bloco: 0.45s;
 }
 
 @keyframes mov-pagina {
@@ -629,6 +717,19 @@ fieldset:disabled :is(button, input, select, textarea, label:has(> input[type='f
   :where(.entrada-pagina > * > *, .entrada-pagina > :not(:only-child)) {
     animation: mov-subir var(--mov-bloco) var(--mov-momento) backwards;
     animation-delay: calc(70ms + var(--mov-ordem, 0) * 60ms);
+  }
+  /* Blocos que cuidam da própria entrada (colunas do funil) não sobem juntos como um bloco só. */
+  .entrada-pagina > * > .sem-entrada {
+    animation: none;
+  }
+  /* Funil: as colunas entram uma depois da outra, rápido; os cartões de cada coluna vêm logo atrás dela. */
+  .colunas-entram > * {
+    animation: mov-subir 0.38s var(--mov-momento) backwards;
+    animation-delay: calc(60ms + var(--col, 0) * 45ms);
+  }
+  .colunas-entram .cascata > * {
+    animation-duration: 0.36s;
+    animation-delay: calc(140ms + var(--col, 0) * 45ms + var(--mov-ordem, 0) * 28ms);
   }
   :where(.cascata > *) {
     animation: mov-subir 0.5s var(--mov-momento) backwards;
@@ -698,6 +799,11 @@ html.lenis body {
   .entrada-pagina > * > *,
   .entrada-pagina > :not(:only-child),
   .cascata > *,
+  .colunas-entram > *,
+  .lm-onda-alvo,
+  .lm-cor,
+  .lm-pulso-0,
+  .lm-pulso-1,
   .esqueleto > *,
   .esqueleto > * > * {
     animation: none !important;

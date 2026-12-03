@@ -3,7 +3,7 @@
  * Título: Comercial › Funil › Quadro do funil
  * BREX:   FTT-00-00-00-022A
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Zap } from 'lucide-react';
 import { usePaginacaoLocal } from '@/lib/usePaginacao';
 import { MostrarMais } from '@/components/ui';
@@ -24,6 +24,11 @@ import { TabelaFunil } from './TabelaFunil';
 const CHAVE_VISAO = 'ftt-visao-funil';
 /** Cartões desenhados por coluna antes do "Mostrar mais": coluna cheia não pesa na abertura do funil. */
 const CARTOES_POR_VEZ = 20;
+
+/** Estilo com variável CSS (--col: ordem da coluna, usada na entrada em sequência). */
+interface EstiloColuna extends CSSProperties {
+  readonly '--col': number;
+}
 
 type Pastel = 'lilas' | 'ceu' | 'pessego' | 'menta' | 'coral' | 'areia';
 
@@ -75,7 +80,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}
       <SoLeitura editar={edita}>
       {visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} /> : (
-        <div className="deslizar-x -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+        <div className="deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
           {etapasDoFunil(funil).map((etapa, i) => (
             <Coluna key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={visiveis.filter((n) => n.etapa === etapa)} clientes={clientes} soltar={mover} autor={perfil.nome} />
           ))}
@@ -100,11 +105,12 @@ function Coluna({ numero, etapa, papel, negocios, clientes, soltar, autor }: Pro
   const automacao = AUTOMACAO_ETAPA[etapa];
   const pastel = PASTEL_ETAPA[etapa];
   const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, CARTOES_POR_VEZ);
+  const estilo: EstiloColuna = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1 };
   return (
     <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), etapa)}
-      style={{ backgroundColor: `var(--clay-${pastel})` }}
+      style={estilo}
       className="flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
     >
       <h2 style={{ backgroundColor: `var(--clay-${pastel}-forte)` }} className="flex items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3 text-sm font-semibold shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]">
