@@ -68,14 +68,14 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
   return (
     <div className="flex altura-tela flex-col gap-0 md:flex-row md:gap-2 md:p-3">
       <aside
-        style={{ transitionDelay: recolhido ? '160ms' : '0ms' }}
-        className={`lm-menu sticky top-0 z-30 flex max-h-[100dvh] shrink-0 flex-col bg-menu text-white shadow-[0_16px_32px_-12px_rgb(56_61_75/0.55),inset_0_2px_4px_rgb(255_255_255/0.10),inset_0_-4px_8px_rgb(0_0_0/0.25)] transition-[width] duration-[600ms] ease-[cubic-bezier(0.55,0,0.2,1)] md:top-3 md:z-20 md:max-h-[calc(100dvh/var(--escala)-1.5rem)] md:overflow-x-hidden md:overflow-y-auto md:rounded-[2rem] ${recolhido ? 'md:w-20' : 'md:w-64'}`}
+        style={{ transitionDelay: recolhido ? '105ms' : '0ms' }}
+        className={`lm-menu sticky top-0 z-30 flex max-h-[100dvh] shrink-0 flex-col bg-menu text-white shadow-[0_16px_32px_-12px_rgb(56_61_75/0.55),inset_0_2px_4px_rgb(255_255_255/0.10),inset_0_-4px_8px_rgb(0_0_0/0.25)] transition-[width] duration-[400ms] ease-[cubic-bezier(0.55,0,0.2,1)] md:top-3 md:z-20 md:max-h-[calc(100dvh/var(--escala)-1.5rem)] md:overflow-x-hidden md:overflow-y-auto md:rounded-[2rem] ${recolhido ? 'md:w-20' : 'md:w-64'}`}
       >
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 md:flex-col md:items-start md:px-5 md:pt-5 md:pb-1">
           <Link to="/" onClick={() => setMenuAberto(false)} aria-label="Fattiamano: ir para o Início" title="Início" className="-mx-1 flex h-11 items-center overflow-hidden rounded-xl pr-6 pl-1 md:self-stretch md:pr-1 focus-visible:outline-2 focus-visible:outline-white/60">
             <LogoMenu reduzido={recolhido} animar={animar} />
           </Link>
-          <button type="button" onClick={alternar} aria-label={rotuloRecolher} title={rotuloRecolher} className={`hidden h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-white/20 hover:text-white md:flex ${recolhido ? 'ml-[6px]' : ''}`}>
+          <button type="button" onClick={alternar} aria-label={rotuloRecolher} title={rotuloRecolher} className={`hidden h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-white/20 hover:text-white md:flex ${recolhido ? 'md:self-center' : 'md:self-end'}`}>
             {recolhido ? <ChevronRight size={14} aria-hidden /> : <ChevronLeft size={14} aria-hidden />}
           </button>
           <button type="button" onClick={() => setMenuAberto(!menuAberto)} aria-expanded={menuAberto} aria-controls="menu-principal" aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white md:hidden">

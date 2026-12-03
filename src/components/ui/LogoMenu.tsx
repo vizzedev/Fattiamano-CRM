@@ -13,6 +13,8 @@ const CORTES = [0, 47, 108, 160, 214, 245, 320, 423, 495, 569, 636] as const;
 /** Instante (ms) em que a barra passa por cima de cada letra, da 1 (A) à 9 (O). */
 const PASSA_RECOLHER = [605, 507, 462, 437, 414, 384, 358, 331, 289] as const;
 const PASSA_ABRIR = [296, 359, 388, 404, 421, 447, 478, 516, 580] as const;
+/** A animação roda em 65% do tempo em que os instantes acima foram medidos (tokens.css usa o mesmo ritmo). */
+const RITMO = 0.65;
 const BARRA = 'polygon(10.74% 0, 12.2% 0, 8.48% 100%, 7.01% 100%)';
 
 /** Estilo com variáveis CSS próprias (--i, --lm-atraso) lidas em tokens.css. */
@@ -35,7 +37,7 @@ function Letra({ i, reduzido }: PropsLetra) {
   const passa = (reduzido ? PASSA_RECOLHER : PASSA_ABRIR)[i - 1] ?? 0;
   const estilo: EstiloComVariaveis = {
     '--i': i,
-    '--lm-atraso': `${reduzido ? passa - 90 : passa - 10}ms`,
+    '--lm-atraso': `${Math.round((reduzido ? passa - 90 : passa - 10) * RITMO)}ms`,
     clipPath: `inset(0 calc(100% - ${pct(dir)}) 0 ${pct(esq)})`,
     transformOrigin: `${pct((esq + dir) / 2)} 70%`,
   };
@@ -56,7 +58,7 @@ interface Props {
 
 export function LogoMenu({ reduzido, animar }: Props) {
   return (
-    <span aria-hidden className={`lm ${reduzido ? 'lm-reduzido' : 'lm-extenso'} ${animar ? 'lm-animar' : ''} relative block aspect-[636/92] w-36 shrink-0`}>
+    <span aria-hidden className={`lm ${reduzido ? 'lm-reduzido' : 'lm-extenso'} ${animar ? 'lm-animar' : ''} relative block aspect-[636/92] w-40 shrink-0`}>
       <span className="lm-caixa absolute inset-0">
         {CORTES.slice(0, -1).map((_, i) => <Letra key={i} i={i} reduzido={reduzido} />)}
         <span className="lm-barra absolute inset-0 bg-white" style={{ clipPath: BARRA }} />
