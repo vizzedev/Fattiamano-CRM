@@ -9,7 +9,8 @@ import { trocarAmbientes } from '../../00-base/acoes-negocio';
 import type { Negocio } from '../../00-base/schemas';
 import { novoId } from '../../00-base/store';
 import { lerPastaPromob } from '../../30-negociacao/promob';
-import { CORES_DE_PARTIDA } from '../cores';
+import { CORES_DE_PARTIDA, type CorDePlanejados } from '../cores';
+import { useComercial } from '../../00-base/store';
 import { importarLeituras, MAX_AMBIENTES } from '../importar';
 import { decodificar, lerTxtDoPromob, type LeituraDoPromob } from '../leitura';
 import { lerPdfDoPromob } from '../leituraPdf';
@@ -33,22 +34,23 @@ export interface Resumo {
   readonly leituras: readonly LeituraDoPromob[];
   readonly novos: readonly string[];
   readonly substituidos: readonly string[];
+  readonly catalogo: readonly CorDePlanejados[];
 }
 
 /** Lê os arquivos soltos e junta ao negócio. Devolve o resumo para a tela. */
-export async function importarArquivos(negocio: Negocio, arquivos: readonly File[], autor: string): Promise<Resumo> {
+export async function importarArquivos(negocio: Negocio, arquivos: readonly File[], autor: string, catalogo: readonly CorDePlanejados[]): Promise<Resumo> {
   const validos = arquivos.filter((f) => /\.(txt|pdf)$/i.test(f.name));
   if (validos.length === 0) throw new RangeError('Solte arquivos .txt ou .pdf exportados do Promob (um por ambiente).');
   if (validos.length > MAX_AMBIENTES) throw new RangeError(`No máximo ${MAX_AMBIENTES} arquivos de uma vez.`);
   const leituras: LeituraDoPromob[] = [];
   for (const f of validos) leituras.push(await lerArquivo(f));
-  const r = importarLeituras(negocio.ambientes, leituras, { catalogo: CORES_DE_PARTIDA, novoId });
+  const r = importarLeituras(negocio.ambientes, leituras, { catalogo, novoId });
   if (r.novos.length + r.substituidos.length > 0) trocarAmbientes(negocio.id, r.ambientes, autor);
-  return { leituras, novos: r.novos, substituidos: r.substituidos };
+  return { leituras, novos: r.novos, substituidos: r.substituidos, catalogo };
 }
 
-function LinhaResumo({ l }: { readonly l: LeituraDoPromob }) {
-  const semCadastro = sugerirTextos(l.pecas, CORES_DE_PARTIDA).semCadastro;
+function LinhaResumo({ l, catalogo }: { readonly l: LeituraDoPromob; readonly catalogo: readonly CorDePlanejados[] }) {
+  const semCadastro = sugerirTextos(l.pecas, catalogo).semCadastro;
   const avisos = [...l.avisos.slice(0, 4), ...(l.avisos.length > 4 ? [`e mais ${l.avisos.length - 4} avisos.`] : []), ...(semCadastro.length ? [`Códigos de cor sem cadastro: ${semCadastro.join(', ')}.`] : [])];
   const ok = l.pecas.length > 0 && l.avisos.length === 0;
   return (
@@ -71,7 +73,7 @@ export function PainelResumo({ resumo, fechar }: { readonly resumo: Resumo; read
         <p className="min-w-0 flex-1 text-sm font-semibold">{partes.length ? `${partes.join(' e ')}.` : 'Nenhum ambiente entrou.'} <span className="font-normal text-texto-suave">Os textos que já estavam escritos ficaram; os vazios receberam a sugestão tirada das peças.</span></p>
         <button type="button" onClick={fechar} aria-label="Fechar o resumo" className="-m-1 rounded-full p-1.5 text-texto-suave hover:bg-superficie hover:text-texto"><X size={14} aria-hidden /></button>
       </div>
-      <ul className="mt-1 divide-y divide-borda">{resumo.leituras.map((l, i) => <LinhaResumo key={`${l.ambiente}-${i}`} l={l} />)}</ul>
+      <ul className="mt-1 divide-y divide-borda">{resumo.leituras.map((l, i) => <LinhaResumo key={`${l.ambiente}-${i}`} l={l} catalogo={resumo.catalogo} />)}</ul>
     </div>
   );
 }
@@ -85,15 +87,16 @@ interface Estado {
 /** Estado e ações da importação, usados pelos botões e pela área de soltar. */
 export function useImportacao(negocio: Negocio, autor: string) {
   const [estado, setEstado] = useState<Estado>({ lendo: false, erro: '', resumo: null });
+  const catalogo = useComercial().config.cores ?? CORES_DE_PARTIDA;
   async function arquivos(lista: readonly File[]) {
     setEstado({ lendo: true, erro: '', resumo: null });
-    try { setEstado({ lendo: false, erro: '', resumo: await importarArquivos(negocio, lista, autor) }); }
+    try { setEstado({ lendo: false, erro: '', resumo: await importarArquivos(negocio, lista, autor, catalogo) }); }
     catch (falha) { setEstado({ lendo: false, erro: falha instanceof Error ? falha.message : 'Não foi possível ler os arquivos.', resumo: null }); }
   }
   async function pasta(lista: readonly File[]) {
     setEstado({ lendo: true, erro: '', resumo: null });
     try {
-      const r = await lerPastaPromob(lista);
+      const r = await lerPastaPromob(lista, catalogo);
       if (r.ambientes.length === 0) throw new RangeError('Nenhum ambiente encontrado. Escolha a pasta que tem as subpastas dados, descrição e detalhes.');
       trocarAmbientes(negocio.id, r.ambientes, autor);
       setEstado({ lendo: false, erro: '', resumo: null });

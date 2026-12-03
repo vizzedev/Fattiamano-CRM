@@ -17,7 +17,7 @@ export type Operacao =
   | { readonly tipo: 'funcao'; readonly nome: string; readonly args: Record<string, unknown> };
 
 /** Ações cujo histórico e auditoria o próprio banco escreve. */
-const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido', 'Modelo do briefing']);
+const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido', 'Modelo do briefing', 'Versão apresentada', 'Catálogo de cores']);
 const ROTULOS_DE_COMPROMISSO = ['Visita', 'Briefing', 'Apresentação'];
 
 const igual = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -46,14 +46,20 @@ function operacoesDeConfiguracao(antes: EstadoComercial, depois: EstadoComercial
   if (!igual(campos, antigos)) ops.push({ tipo: 'alterar', tabela: 'configuracao', id: 1, campos });
   // O modelo do briefing é da gestão de projetos, que não altera a configuração: vai pela função do banco.
   if (!igual(a.modeloBriefing, d.modeloBriefing)) ops.push({ tipo: 'funcao', nome: 'salvar_modelo_briefing', args: { p_modelo: d.modeloBriefing ?? null } });
+  if (!igual(a.cores, d.cores)) ops.push({ tipo: 'funcao', nome: 'salvar_cores', args: { p_cores: d.cores ?? null } });
   return ops;
 }
 
-/** Mudança de aprovação, PROMOB ou contrato: a função do banco correspondente, ou nada. */
+/** Importação: entrou, saiu ou mudou o custo de algum ambiente (texto e "ativo" vão pela gravação direta). */
+const projetoDe = (n: Negocio): string => n.ambientes.map((x) => `${x.id}:${x.custoFabrica}`).join('|');
+
+/** Mudança de aprovação, PROMOB, versão apresentada ou contrato: a função do banco correspondente, ou nada. */
 function funcaoDoBanco(a: Negocio, d: Negocio): Operacao | null {
   if (!a.contrato && d.contrato) return { tipo: 'funcao', nome: 'emitir_contrato', args: { p_negocio: d.id } };
-  if (d.versaoProjeto > a.versaoProjeto) {
-    const ambientes = d.ambientes.map((x) => ({ ordem: x.ordem, nome: x.nome, custoFabrica: x.custoFabrica, cor: x.cor, puxador: x.puxador, ferragem: x.ferragem, observacao: x.observacao }));
+  const nova = d.versoes?.at(-1);
+  if (nova && !igual(a.versoes, d.versoes)) return { tipo: 'funcao', nome: 'apresentar_versao', args: { p_negocio: d.id, p_total: nova.total } };
+  if (d.versaoProjeto > a.versaoProjeto || projetoDe(a) !== projetoDe(d)) {
+    const ambientes = d.ambientes.map((x) => ({ ordem: x.ordem, nome: x.nome, custoFabrica: x.custoFabrica, cor: x.cor, puxador: x.puxador, ferragem: x.ferragem, observacao: x.observacao, ativo: x.ativo }));
     return { tipo: 'funcao', nome: 'importar_ambientes', args: { p_negocio: d.id, p_ambientes: ambientes } };
   }
   return funcaoDeAprovacao(a.aprovacao, d);

@@ -109,7 +109,12 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-90-00-240A | Comercial › Promob › Sugestões de cor, puxador, ferragem e "incluso" a partir das peças | src/features/30-comercial/90-promob/sugestoes.ts | nao-verificado |
 | FTT-30-90-00-250A | Comercial › Promob › Junta os arquivos lidos aos ambientes do negócio (substitui só os que vieram) | src/features/30-comercial/90-promob/importar.ts | nao-verificado |
 | FTT-30-90-00-400A | Comercial › Promob › Soltar os arquivos do Promob (.txt e PDF, um por ambiente) e o resumo da leitura | src/features/30-comercial/90-promob/components/ImportarPromob.tsx | nao-verificado |
+| FTT-30-90-00-260A | Comercial › Promob › Versões apresentadas (R0, R1…): foto, regra da versão em aberto e leitura do banco | src/features/30-comercial/90-promob/versoes.ts | nao-verificado |
+| FTT-30-90-00-410A | Comercial › Promob › Botão "Apresentado" e histórico das versões (R0, R1…) na mesa | src/features/30-comercial/90-promob/components/Versoes.tsx | nao-verificado |
+| FTT-30-90-00-420A | Comercial › Promob › Catálogo de cores (código do Promob, nome, material, fabricante, amostra) | src/features/30-comercial/90-promob/components/EditorCores.tsx | nao-verificado |
 | FTT-30-90-00-700A | Comercial › Promob › Testes da leitura (.txt e PDF), das sugestões e da importação | src/features/30-comercial/90-promob/promob.test.ts | nao-verificado |
+| FTT-30-90-00-600A | Comercial › Promob › Versões apresentadas e catálogo de cores (banco) | supabase/migrations/20261203000007_versoes_cores.sql | nao-verificado |
+| FTT-30-90-00-720A | Comercial › Promob › Testes das versões apresentadas e do catálogo de cores (banco) | supabase/testes/70_versoes_cores.sql | nao-verificado |
 | FTT-30-00-00-000A | Comercial › Interface pública | src/features/30-comercial/index.ts | nao-verificado |
 | FTT-00-00-20-200A | Núcleo › Formatação › Moeda, número e data no padrão brasileiro | src/lib/formato.ts | nao-verificado |
 | FTT-00-00-30-200A | Núcleo › Utilidades › Leitura de campos de formulário | src/lib/formulario.ts | nao-verificado |
