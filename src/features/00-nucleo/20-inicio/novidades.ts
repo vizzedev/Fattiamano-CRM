@@ -16,6 +16,19 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-versoes',
+    data: '2026-12-03',
+    titulo: 'Versões apresentadas e cores do Promob',
+    itens: [
+      'Na mesa, "Marcar R0 como apresentada" guarda a foto da versão; a próxima importação abre a R1',
+      'Importar de novo antes de apresentar continua na mesma versão',
+      'O histórico das versões apresentadas aparece abaixo dos ambientes',
+      'Nova tela Cores do Promob: código, nome, material, fabricante e amostra de cada cor',
+      'Orçamento em PDF com modo detalhado ou compacto e amostra da cor',
+      'Ambientes da mesa: o lápis abre a revisão do nome e dos quatro textos',
+    ],
+  },
+  {
     id: '2026-12-03-leveza',
     data: '2026-12-03',
     titulo: 'App mais leve e com movimento',
