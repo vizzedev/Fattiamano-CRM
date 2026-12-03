@@ -16,6 +16,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-usuarios',
+    data: '2026-12-03',
+    titulo: 'Logins da equipe e permissões',
+    itens: [
+      'A diretoria cria os logins em Configurações › Usuários e acessos',
+      'Quem entra com senha provisória cria a própria senha no primeiro acesso',
+      'A diretoria escolhe o que cada perfil vê e edita; telas só de consulta avisam e travam os botões',
+    ],
+  },
+  {
     id: '2026-12-03-login',
     data: '2026-12-03',
     titulo: 'Nova tela de login',
