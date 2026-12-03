@@ -47,10 +47,10 @@ export function Estrutura({ perfil, maes }: { readonly perfil: Perfil; readonly 
   const alternar = () => { gravarRecolhido(!recolhido); setRecolhido(!recolhido); };
   return (
     <div className="flex min-h-dvh flex-col gap-0 md:flex-row md:gap-2 md:p-3">
-      <aside className={`relative z-20 flex shrink-0 flex-col bg-[var(--clay-menu)] shadow-[0_14px_30px_-12px_rgb(42_145_158/0.35),inset_0_2px_4px_rgb(255_255_255/0.8),inset_0_-4px_8px_rgb(42_145_158/0.10)] transition-[width] duration-300 md:sticky md:top-3 md:max-h-[calc(100dvh-1.5rem)] md:overflow-y-auto md:rounded-[2rem] ${recolhido ? 'md:w-20' : 'md:w-64'}`}>
+      <aside className={`relative z-20 flex shrink-0 flex-col bg-chumbo text-white shadow-[0_16px_32px_-12px_rgb(56_61_75/0.55),inset_0_2px_4px_rgb(255_255_255/0.10),inset_0_-4px_8px_rgb(0_0_0/0.25)] transition-[width] duration-300 md:sticky md:top-3 md:max-h-[calc(100dvh-1.5rem)] md:overflow-y-auto md:rounded-[2rem] ${recolhido ? 'md:w-20' : 'md:w-64'}`}>
         <div className="flex items-center justify-between gap-2 px-5 py-5">
-          {recolhido ? <img src="/marca/simbolo.png" alt="Fattiamano" className="h-9 w-9" /> : <img src="/marca/logo-terracota.png" alt="Fattiamano" className="w-36" />}
-          <button type="button" onClick={alternar} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'} className="clay hidden rounded-full p-1.5 text-texto-suave hover:text-primaria md:block">
+          {recolhido ? <img src="/marca/simbolo.png" alt="Fattiamano" className="h-9 w-9" /> : <img src="/marca/logo-branco.png" alt="Fattiamano" className="w-36" />}
+          <button type="button" onClick={alternar} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'} className="hidden rounded-full bg-white/10 p-1.5 text-white/70 hover:bg-white/20 hover:text-white md:block">
             {recolhido ? <ChevronRight size={14} aria-hidden /> : <ChevronLeft size={14} aria-hidden />}
           </button>
         </div>
