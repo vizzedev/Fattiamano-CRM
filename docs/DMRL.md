@@ -16,9 +16,10 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-10-10-400A | Núcleo › Design system › Botão | src/components/ui/Botao.tsx | nao-verificado |
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
-| FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral recolhível e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
+| FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
 | FTT-00-20-20-400A | Núcleo › Layout › Página inicial | src/features/00-nucleo/10-layout/components/PaginaInicio.tsx | nao-verificado |
+| FTT-00-20-30-400A | Núcleo › Layout › Menu lateral em mães e filhas (filhas abrem ao passar o mouse ou ao tocar) | src/features/00-nucleo/10-layout/components/MenuMaes.tsx | nao-verificado |
 | FTT-00-30-00-400A | Núcleo › App › Ponto de entrada | src/app/main.tsx | nao-verificado |
 | FTT-00-30-10-400A | Núcleo › App › Rotas e controle de sessão | src/app/App.tsx | nao-verificado |
 | FTT-10-00-00-000A | Identidade e acesso › Interface pública | src/features/10-acesso/index.ts | nao-verificado |
@@ -34,7 +35,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
 | FTT-00-10-30-400A | Núcleo › Design system › Etiqueta e painel | src/components/ui/Etiqueta.tsx | nao-verificado |
-| FTT-30-00-20-400A | Comercial › Base › Abas da seção atual e aviso de protótipo | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
+| FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
@@ -129,8 +130,9 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-70-95-200A | Comercial › Gestão › Catálogo das regras e automações que o sistema aplica, e matriz de permissões | src/features/30-comercial/70-gestao/regras.ts | nao-verificado |
 | FTT-30-70-95-400A | Comercial › Gestão › Regras & Automações (catálogo das regras e matriz de permissões) | src/features/30-comercial/70-gestao/components/TelaRegras.tsx | nao-verificado |
 | FTT-30-70-95-700A | Comercial › Gestão › Testes do catálogo de regras e da matriz de permissões | src/features/30-comercial/70-gestao/regras.test.ts | nao-verificado |
-| FTT-00-20-10-200A | Núcleo › Layout › Seções do menu lateral e seção ativa | src/features/00-nucleo/10-layout/menu.ts | nao-verificado |
-| FTT-30-00-50-200A | Comercial › Seções do menu (Pipeline, Cadastros, Orçamentos, Gerencial, Parâmetros) | src/features/30-comercial/menu.ts | nao-verificado |
+| FTT-00-20-10-200A | Núcleo › Layout › Menu em mães e filhas (área, seções da área e abas) | src/features/00-nucleo/10-layout/menu.ts | nao-verificado |
+| FTT-00-20-10-700A | Núcleo › Layout › Testes do menu em mães e filhas | src/features/00-nucleo/10-layout/menu.test.ts | nao-verificado |
+| FTT-30-00-50-200A | Comercial › Filhas da área comercial (até o fechamento) e da configuração do comercial | src/features/30-comercial/menu.ts | nao-verificado |
 | FTT-30-00-60-200A | Comercial › Base › Funis do pipeline, SLA e automação de cada etapa, recuar e avançar | src/features/30-comercial/00-base/funis.ts | nao-verificado |
 | FTT-30-00-60-700A | Comercial › Base › Testes dos funis, recuar e avançar | src/features/30-comercial/00-base/funis.test.ts | nao-verificado |
 | FTT-30-10-85-400A | Comercial › Funil › Visão em tabela do pipeline | src/features/30-comercial/10-funil/components/TabelaFunil.tsx | nao-verificado |

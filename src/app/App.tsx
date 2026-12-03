@@ -4,18 +4,28 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Home, Settings, Truck, Wallet } from 'lucide-react';
-import { Estrutura, PaginaEmConstrucao, PaginaInicio, type SecaoMenu } from '@/features/00-nucleo';
+import { Briefcase, Filter, Home, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { Estrutura, PaginaEmConstrucao, PaginaInicio, type MaeMenu } from '@/features/00-nucleo';
 import { TelaLogin, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
-import { RotasComercial, SECOES_COMERCIAL } from '@/features/30-comercial';
+import { FILHAS_COMERCIAL, FILHAS_CONFIG_COMERCIAL, RotasComercial } from '@/features/30-comercial';
 
-const SECOES: readonly SecaoMenu[] = [
-  { area: null, rota: '/', rotulo: 'Início', subtitulo: 'Resumo do dia', icone: Home },
-  ...SECOES_COMERCIAL,
-  { area: 'pos_venda', rota: '/pos-venda', rotulo: 'Pós-venda', subtitulo: 'Próximo ciclo', icone: Truck, grupo: 'Outras áreas' },
-  { area: 'financeiro', rota: '/financeiro', rotulo: 'Financeiro', subtitulo: 'Próximo ciclo', icone: Wallet },
-  { area: 'administracao', rota: '/administracao', rotulo: 'Administração', subtitulo: 'Usuários e acessos', icone: Settings },
+/** Mães do menu: as três fases do negócio (até o fechamento, pós-venda, financeiro) e as configurações. */
+const MAES: readonly MaeMenu[] = [
+  { id: 'inicio', rotulo: 'Início', subtitulo: 'Resumo do dia', icone: Home, filhas: [{ area: null, rota: '/', rotulo: 'Início', subtitulo: 'Resumo do dia', icone: Home }] },
+  { id: 'comercial', rotulo: 'Comercial', subtitulo: 'Até o fechamento', icone: Briefcase, filhas: FILHAS_COMERCIAL },
+  {
+    id: 'pos-venda', rotulo: 'Pós-venda', subtitulo: 'Obra, fábrica e montagem', icone: Truck,
+    filhas: [{ area: 'pos_venda', rota: '/pos-venda', rotulo: 'Funil do pós-venda', subtitulo: 'Próximo ciclo', icone: Filter }],
+  },
+  {
+    id: 'financeiro', rotulo: 'Financeiro', subtitulo: 'Recebimentos e pagamentos', icone: Wallet,
+    filhas: [{ area: 'financeiro', rota: '/financeiro', rotulo: 'Funil financeiro', subtitulo: 'Próximo ciclo', icone: Filter }],
+  },
+  {
+    id: 'configuracoes', rotulo: 'Configurações', subtitulo: 'Parâmetros, regras e acessos', icone: Settings,
+    filhas: [...FILHAS_CONFIG_COMERCIAL, { area: 'administracao', rota: '/administracao', rotulo: 'Usuários e acessos', subtitulo: 'Logins e perfis', icone: ShieldCheck }],
+  },
 ];
 
 function Protegida({ perfil, area, children }: { readonly perfil: Perfil; readonly area: Area; readonly children: React.ReactNode }) {
@@ -59,12 +69,12 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<Estrutura perfil={perfil} secoes={SECOES} />}>
+      <Route element={<Estrutura perfil={perfil} maes={MAES} />}>
         <Route index element={<PaginaInicio perfil={perfil} />} />
         <Route path="comercial/*" element={<Protegida perfil={perfil} area="comercial"><RotasComercial perfil={perfil} /></Protegida>} />
-        <Route path="pos-venda" element={<Protegida perfil={perfil} area="pos_venda"><PaginaEmConstrucao titulo="Pós-venda" ciclo={2} /></Protegida>} />
-        <Route path="financeiro" element={<Protegida perfil={perfil} area="financeiro"><PaginaEmConstrucao titulo="Financeiro" ciclo={3} /></Protegida>} />
-        <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><PaginaEmConstrucao titulo="Administração" ciclo={1} /></Protegida>} />
+        <Route path="pos-venda" element={<Protegida perfil={perfil} area="pos_venda"><PaginaEmConstrucao titulo="Funil do pós-venda" ciclo={2} /></Protegida>} />
+        <Route path="financeiro" element={<Protegida perfil={perfil} area="financeiro"><PaginaEmConstrucao titulo="Funil financeiro" ciclo={3} /></Protegida>} />
+        <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><PaginaEmConstrucao titulo="Usuários e acessos" ciclo={1} /></Protegida>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
