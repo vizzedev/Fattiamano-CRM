@@ -16,6 +16,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-03-senhas',
+    data: '2026-12-03',
+    titulo: 'Senhas da equipe',
+    itens: [
+      'Ao criar um login, a diretoria pode digitar a senha inicial (pelo menos 6 caracteres) ou deixar o sistema gerar uma',
+      'Em Usuários e acessos, "Alterar senha" define uma senha nova para qualquer pessoa, com a opção de pedir a troca no próximo acesso',
+      'Clicando no seu nome no topo, Minha conta mostra os seus dados e troca a sua própria senha',
+    ],
+  },
+  {
     id: '2026-12-03-versoes',
     data: '2026-12-03',
     titulo: 'Versões apresentadas e cores do Promob',
