@@ -71,12 +71,12 @@ export function MuralAvisos({ perfil }: { readonly perfil: Perfil }) {
   const arquivar = (id: string) => { arquivarAviso(id).then(recarregar, (e: unknown) => setFalha(e instanceof Error ? e.message : 'Erro ao arquivar.')); };
 
   return (
-    <section aria-label="Avisos" className="clay flex flex-col gap-3 rounded-[2rem] p-5">
+    <section aria-label="Avisos" className="clay flex h-full flex-col gap-3 rounded-[2rem] p-5">
       <h2 className="flex items-center gap-2 font-semibold"><Megaphone size={18} aria-hidden className="text-primaria" /> Avisos</h2>
       {falha ? <p role="alert" className="text-sm text-erro">{falha}</p> : null}
       {avisos === null ? <p className="text-sm text-texto-suave">Carregando…</p> : null}
       {avisos?.length === 0 && !falha ? <p className="text-sm text-texto-suave">Nenhum aviso no momento.</p> : null}
-      <ul className="flex flex-col gap-2.5">{avisos?.map((a) => <ItemAviso key={a.id} a={a} podeArquivar={gestao} arquivar={arquivar} />)}</ul>
+      <ul className="-mx-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-1 py-1">{avisos?.map((a) => <ItemAviso key={a.id} a={a} podeArquivar={gestao} arquivar={arquivar} />)}</ul>
       {gestao ? <FormAviso publicar={publicar} /> : null}
     </section>
   );

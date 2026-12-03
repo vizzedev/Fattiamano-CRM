@@ -18,7 +18,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
 | FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |
-| FTT-00-20-20-400A | Núcleo › Início › Página inicial com relógio, calendário, dicas, avisos e atualizações | src/features/00-nucleo/20-inicio/components/PaginaInicio.tsx | nao-verificado |
+| FTT-00-20-20-400A | Núcleo › Início › Página inicial: relógio e calendário com avisos ao lado; dicas e atualizações em faixas inteiras | src/features/00-nucleo/20-inicio/components/PaginaInicio.tsx | nao-verificado |
 | FTT-00-40-00-200A | Núcleo › Início › Feriados nacionais, de Mato Grosso do Sul e de Campo Grande | src/features/00-nucleo/20-inicio/feriados.ts | nao-verificado |
 | FTT-00-40-00-700A | Núcleo › Início › Testes dos feriados e do calendário | src/features/00-nucleo/20-inicio/feriados.test.ts | nao-verificado |
 | FTT-00-40-10-200A | Núcleo › Início › Grade do calendário do mês e data de hoje em Campo Grande | src/features/00-nucleo/20-inicio/calendario.ts | nao-verificado |

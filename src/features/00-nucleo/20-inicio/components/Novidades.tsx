@@ -33,7 +33,7 @@ export function Novidades() {
         </h2>
         {novas > 0 ? <button type="button" onClick={marcar} className="text-xs font-medium whitespace-nowrap text-texto-suave hover:text-primaria">Marcar como vistas</button> : null}
       </header>
-      <ol className="flex flex-col gap-3">
+      <ol className="grid gap-4 md:grid-cols-3">
         {NOVIDADES.slice(0, todas ? NOVIDADES.length : VISIVEIS).map((n, i) => (
           <li key={n.id} className="flex gap-3">
             <span aria-hidden className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${i < novas ? 'clay-primario text-white' : 'clay-afundado text-texto-suave'}`}><Sparkles size={13} /></span>
