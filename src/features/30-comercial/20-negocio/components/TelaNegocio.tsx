@@ -4,14 +4,14 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Botao, Etiqueta } from '@/components/ui';
 import { pode, type Perfil } from '@/features/10-acesso';
-import { etapasDoTipo, podeMoverPara } from '../../00-base/logic';
+import { checarMudancaDeEtapa } from '../../00-base/logic';
 import { acaoPrincipal } from '../../00-base/proxima-acao';
 import { BotaoAcao } from '../../10-funil/components/BotaoAcao';
-import { ROTULO_ETAPA, type Etapa, type Negocio } from '../../00-base/schemas';
+import { ETAPAS_PLANEJADOS, ROTULO_ETAPA, type Etapa, type Negocio } from '../../00-base/schemas';
 import { irPara } from '../../00-base/acoes-agenda';
 import { marcarPerdido } from '../../00-base/acoes-negocio';
 import { clienteDe, useComercial } from '../../00-base/store';
@@ -23,15 +23,14 @@ import { ResumoLateral } from './ResumoLateral';
 import { agoraNaLoja } from '@/lib/formato';
 
 const MOTIVOS = ['Preço', 'Prazo', 'Fechou com concorrente', 'Desistiu da obra', 'Sem retorno'] as const;
-const GESTAO: ReadonlySet<string> = new Set(['gerente_comercial', 'diretoria']);
 
-/** Pular etapas para a frente é coisa da gestão; voltar ou avançar uma é de qualquer um, com confirmação. */
-function checarMudanca(n: Negocio, etapa: Etapa, papel: string): string {
-  const etapas = etapasDoTipo(n.tipo);
-  const salto = etapas.indexOf(etapa) - etapas.indexOf(n.etapa);
-  if (salto > 1 && !GESTAO.has(papel)) return `Para ir de ${ROTULO_ETAPA[n.etapa]} direto para ${ROTULO_ETAPA[etapa]}, use o próximo passo de cada etapa ou peça à gestão.`;
-  const r = podeMoverPara(n, etapa);
-  return r.ok ? '' : r.motivo;
+/** "← Funil" volta para de onde a pessoa veio (Funil com filtros, ou o workspace da etapa). */
+function origemDaVolta(estado: unknown): { readonly para: string; readonly rotulo: string } {
+  const de: unknown = typeof estado === 'object' && estado !== null ? Reflect.get(estado, 'de') : undefined;
+  if (typeof de !== 'string' || !de.startsWith('/comercial')) return { para: '/comercial', rotulo: 'Funil' };
+  const etapa = /^\/comercial\/etapa\/([a-z]+)/.exec(de)?.[1];
+  const rotulo = etapa ? ETAPAS_PLANEJADOS.find((e) => e === etapa) : undefined;
+  return { para: de, rotulo: rotulo ? ROTULO_ETAPA[rotulo] : 'Funil' };
 }
 
 function ConfirmarEtapa({ n, etapa, aoConfirmar, aoCancelar }: { readonly n: Negocio; readonly etapa: Etapa; readonly aoConfirmar: () => void; readonly aoCancelar: () => void }) {
@@ -69,6 +68,7 @@ function Cabecalho({ negocio, nome, autor, aoPerder }: { readonly negocio: Negoc
 
 export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
+  const volta = origemDaVolta(useLocation().state);
   const { negocios, clientes } = useComercial();
   const [aviso, setAviso] = useState('');
   const [perdendo, setPerdendo] = useState(false);
@@ -79,7 +79,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
 
   function escolher(etapa: Etapa) {
     if (!negocio || etapa === negocio.etapa) { setDestino(null); return; }
-    const motivo = checarMudanca(negocio, etapa, perfil.papel);
+    const motivo = checarMudancaDeEtapa(negocio, etapa, perfil.papel);
     setAviso(motivo);
     setDestino(motivo ? null : etapa);
   }
@@ -88,7 +88,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
 
   return (
     <section className="flex w-full flex-col gap-4">
-      <Link to="/comercial" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Funil</Link>
+      <Link to={volta.para} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {volta.rotulo}</Link>
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados." />}
       <PedidoNoNegocio negocio={negocio} perfil={perfil} />
       <SoLeitura editar={edita}>

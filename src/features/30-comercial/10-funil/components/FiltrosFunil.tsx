@@ -9,7 +9,9 @@ import { Botao } from '@/components/ui';
 import { brl } from '@/lib/formato';
 import { FUNIS, ROTULO_FUNIL, type Funil } from '../../00-base/funis';
 
-export type Visao = 'kanban' | 'tabela';
+import type { Visao } from '../logic';
+
+export type { Visao };
 
 interface Props {
   readonly visao: Visao;
@@ -46,19 +48,21 @@ interface PropsPessoas {
   readonly setPessoa: (v: string) => void;
   readonly pessoas: readonly string[];
   readonly travado: boolean;
+  /** Texto do chip quando a pessoa não escolhe (vendedor e projetista). */
+  readonly rotuloTravado?: string;
 }
 
 const CHIP = 'rounded-full px-3.5 py-1 text-sm transition-all duration-200';
 
-export function FiltroPessoas({ pessoa, setPessoa, pessoas, travado }: PropsPessoas) {
+export function FiltroPessoas({ pessoa, setPessoa, pessoas, travado, rotuloTravado = '' }: PropsPessoas) {
   const lista = travado ? [pessoa] : ['', ...pessoas];
   return (
     <div className="flex flex-wrap items-center gap-2 px-1">
       <span className="text-sm text-texto-suave">Pessoas no funil:</span>
       {lista.map((p) => (
-        <button key={p || 'todos'} type="button" disabled={travado} aria-pressed={pessoa === p} onClick={() => setPessoa(p)}
-          className={`${CHIP} ${pessoa === p ? 'bg-[var(--clay-menta-forte)] font-medium text-texto shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-4px_rgb(56_61_75/0.3)]' : 'bg-[var(--clay-menta)] text-texto-suave hover:text-texto'}`}>
-          {p || 'Todos'}
+        <button key={p || 'todos'} type="button" disabled={travado} aria-pressed={travado || pessoa === p} onClick={() => setPessoa(p)}
+          className={`${CHIP} ${travado || pessoa === p ? 'bg-[var(--clay-menta-forte)] font-medium text-texto shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-4px_rgb(56_61_75/0.3)]' : 'bg-[var(--clay-menta)] text-texto-suave hover:text-texto'}`}>
+          {travado ? rotuloTravado || p : p || 'Todos'}
         </button>
       ))}
     </div>

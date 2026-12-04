@@ -804,3 +804,100 @@ html.lenis body {
     scroll-behavior: auto;
   }
 }
+
+/* ── Funil › workspaces por etapa (FTT-30-10-07-300A) ───────────────────────
+ * Cabeçalho da coluna clicável: ganha um pouco de altura ao passar o mouse e afunda no clique.
+ * Transição funil ⇄ etapa: a pílula vira o título do workspace e cada card viaja até a coluna
+ * de status dele (só durante a transição: html[data-vt]). Movimento reduzido: só esmaece. */
+.cabeca-etapa {
+  transition: transform 0.2s var(--mov-momento), box-shadow 0.3s var(--mov-momento), filter 0.2s ease;
+}
+.cabeca-etapa:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.cabeca-etapa:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.12s;
+}
+.cabeca-etapa:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vt] .vt {
+    view-transition-name: var(--vt);
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--mov-momento);
+}
+
+::view-transition-old(root) {
+  animation: vt-sair 0.22s ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: vt-entrar 0.45s var(--mov-momento) 0.08s both;
+}
+
+@keyframes vt-sair {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-entrar {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tela que entrou pela transição não repete a entrada em cascata (ela já chegou se movendo). */
+.entrada-pagina:has(> .sem-entrada-dupla),
+.sem-entrada-dupla,
+.sem-entrada-dupla * {
+  animation: none !important;
+}
+
+/* Painel lateral do negócio: entra deslizando da direita, o fundo escurece junto. */
+.painel-lateral {
+  animation: painel-entrar 0.42s var(--mov-momento) both;
+}
+
+.painel-fundo {
+  animation: painel-fundo 0.3s ease-out both;
+}
+
+@keyframes painel-entrar {
+  from {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0);
+  }
+}
+
+@keyframes painel-fundo {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.15s !important;
+    animation-delay: 0s !important;
+  }
+  .cabeca-etapa,
+  .cabeca-etapa:hover,
+  .cabeca-etapa:active {
+    transform: none;
+  }
+  .painel-lateral {
+    animation: painel-fundo 0.15s ease-out both;
+  }
+}
