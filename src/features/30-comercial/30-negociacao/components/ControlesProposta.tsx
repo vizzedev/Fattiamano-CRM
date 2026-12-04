@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-30-30-30-400A
- * Título: Comercial › Negociação › Desconto, alçada e RT
+ * Título: Comercial › Negociação › Desconto (barra, % ou valor), alçada e RT
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
@@ -67,17 +67,58 @@ function ChegarEm({ negocio, perfil, p }: { readonly negocio: Negocio; readonly 
   );
 }
 
+const SEM_CONTORNO = { outline: 'none' } as const;
+const MOLDURA = 'clay-campo flex h-9 min-w-0 items-center gap-1 rounded-xl px-3 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-petroleo';
+
+/** % do desconto: digita à vontade e vale ao sair do campo ou apertar Enter. */
+function CampoPercentual({ valor, aoConfirmar }: { readonly valor: number; readonly aoConfirmar: (pct: number) => void }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  const mostrado = texto ?? valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  const sair = () => {
+    if (texto !== null && texto.trim() !== '') aoConfirmar(Number(texto.replace(',', '.')));
+    setTexto(null);
+  };
+  return (
+    <span className={MOLDURA}>
+      <input inputMode="decimal" aria-label="Desconto em %" value={mostrado} onFocus={() => setTexto(mostrado)} onBlur={sair}
+        onChange={(e) => setTexto(e.currentTarget.value.replace(/[^\d,]/g, '').replace(/,(?=.*,)/g, ''))}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+        className="min-w-0 flex-1 bg-transparent text-right text-texto tabular-nums" style={SEM_CONTORNO} />
+      <span aria-hidden className="text-xs text-texto-suave">%</span>
+    </span>
+  );
+}
+
+/** Desconto pela barra, pelo % ou pelo valor em reais (o % sai arredondado para baixo, para não passar da alçada). */
+function Desconto({ negocio, perfil, p }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly p: Proposta }) {
+  const definir = (pct: number) => {
+    if (!Number.isFinite(pct)) return;
+    const limitado = Math.min(MAX_DESCONTO, Math.max(0, Math.floor(pct * 100 + 1e-9) / 100));
+    if (limitado !== negocio.descontoPct) ajustarProposta(negocio.id, perfil.nome, { descontoPct: limitado });
+  };
+  const porValor = (v: number) => { if (!Number.isNaN(v) && p.tabela > 0) definir((v / p.tabela) * 100); };
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span>Desconto sobre a tabela</span>
+        <span className="grid w-full grid-cols-[6.5rem_minmax(0,1fr)] gap-2 sm:w-auto sm:grid-cols-[6.5rem_10rem]">
+          <CampoPercentual valor={negocio.descontoPct} aoConfirmar={definir} />
+          <CampoMoeda aria-label="Desconto em reais" valor={p.desconto} aoConfirmar={porValor} className="h-9 text-sm" />
+        </span>
+      </span>
+      <input type="range" aria-label="Desconto sobre a tabela" min={0} max={MAX_DESCONTO} step={0.5} value={negocio.descontoPct} onChange={(e) => definir(Number(e.currentTarget.value))} className="accent-primaria" />
+      <span aria-hidden className="relative h-2">
+        {[0, 5, 15, MAX_DESCONTO].map((v) => <span key={v} className="absolute top-0 h-2 w-px bg-borda" style={{ left: `${(v / MAX_DESCONTO) * 100}%` }} />)}
+      </span>
+      <span className="text-xs text-texto-suave">Alçadas: vendas até 5%, gerente até 15%, acima disso diretoria (máximo {MAX_DESCONTO}%). Pelo valor, o % fica arredondado para baixo.</span>
+    </div>
+  );
+}
+
 export function ControlesProposta({ negocio, perfil, p }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly p: Proposta }) {
   return (
     <Painel titulo="Desconto">
-      <label className="flex flex-col gap-2 text-sm">
-        <span className="flex flex-wrap items-center justify-between gap-x-3"><span>Desconto sobre a tabela</span><strong className="tabular-nums">{negocio.descontoPct.toLocaleString('pt-BR')}% · {brl(p.desconto)}</strong></span>
-        <input type="range" min={0} max={MAX_DESCONTO} step={0.5} value={negocio.descontoPct} onChange={(e) => ajustarProposta(negocio.id, perfil.nome, { descontoPct: Number(e.currentTarget.value) })} className="accent-primaria" />
-        <span aria-hidden className="relative h-2">
-          {[0, 5, 15, MAX_DESCONTO].map((v) => <span key={v} className="absolute top-0 h-2 w-px bg-borda" style={{ left: `${(v / MAX_DESCONTO) * 100}%` }} />)}
-        </span>
-        <span className="text-xs text-texto-suave">Alçadas: vendas até 5%, gerente até 15%, acima disso diretoria (máximo {MAX_DESCONTO}%).</span>
-      </label>
+      <Desconto negocio={negocio} perfil={perfil} p={p} />
       {p.tabela > 0 ? <ChegarEm negocio={negocio} perfil={perfil} p={p} /> : null}
       <div className="mt-3"><SituacaoAlcada negocio={negocio} perfil={perfil} /></div>
       {negocio.arquiteto ? <CampoRt negocio={negocio} perfil={perfil} /> : null}

@@ -3,8 +3,8 @@
  * Título: Núcleo › Utilidades › Máscaras de digitação (moeda, CPF/CNPJ, telefone) e leitura dos valores
  * BREX:   FTT-00-00-00-022A
  *
- * Moeda: a pessoa digita livre ("400000" ou "400000,5") e o campo mostra "400.000" / "400.000,5";
- * o ponto é sempre separador de milhar e a vírgula separa os centavos (até 2 casas).
+ * Moeda: os dígitos entram pela direita, como nos apps de banco, e o campo sempre mostra os centavos
+ * ("400000" vira "4.000,00"); o ponto é separador de milhar e a vírgula separa os centavos.
  */
 
 export const soDigitos = (texto: string): string => texto.replace(/\D/g, '');
@@ -27,14 +27,11 @@ export function mascararDocumento(texto: string, tipo?: 'pf' | 'pj'): string {
   return tipo === 'pj' || (tipo === undefined && d.length > 11) ? cnpj(d) : cpf(d);
 }
 
-/** Agrupa a parte inteira com ponto e deixa até 2 casas depois da vírgula. */
+/** Como nos apps de banco: os dígitos entram pela direita e a vírgula dos centavos fica sempre lá ("4" → "0,04", "400000" → "4.000,00"). */
 export function mascararMoeda(texto: string): string {
-  const limpo = texto.replace(/[^\d,]/g, '');
-  const [inteiro = '', ...resto] = limpo.split(',');
-  const semZeros = inteiro.replace(/^0+(?=\d)/, '');
-  const grupos = semZeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  if (!limpo.includes(',')) return grupos;
-  return `${grupos || '0'},${resto.join('').slice(0, 2)}`;
+  const d = soDigitos(texto).replace(/^0+/, '').slice(0, 15);
+  if (d === '') return '';
+  return (Number(d) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** "400.000,50" → 400000.5; vazio ou inválido → NaN. */
@@ -43,11 +40,10 @@ export function lerMoeda(texto: string): number {
   return /^\d+(\.\d*)?$/.test(normal) ? Number(normal) : Number.NaN;
 }
 
-/** Número para o campo de moeda: "1.250" ou "1.250,50". */
+/** Número para o campo de moeda: "1.250,00". */
 export function moedaNoCampo(valor: number): string {
   if (!Number.isFinite(valor)) return '';
-  const inteiro = Number.isInteger(Math.round(valor * 100) / 100);
-  return valor.toLocaleString('pt-BR', { minimumFractionDigits: inteiro ? 0 : 2, maximumFractionDigits: 2 });
+  return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** (67) 99999-9999 ou (67) 3333-4444. */
@@ -58,16 +54,16 @@ export function mascararTelefone(texto: string): string {
   return d.length <= meio ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, meio)}-${d.slice(meio)}`;
 }
 
-/** Posição do cursor depois de mascarar: mantém o mesmo número de dígitos (e vírgula) à esquerda. */
+/** Posição do cursor depois de mascarar: mantém o mesmo número de dígitos à direita dele (vale para máscara que cresce pela esquerda ou pela direita). */
 export function cursorDepois(antes: string, posicao: number, depois: string): number {
-  const conta = antes.slice(0, posicao).replace(/[^\d,]/g, '').length;
-  if (conta === 0) return depois.search(/[\d,]/) === -1 ? depois.length : depois.search(/[\d,]/);
+  const aDireita = soDigitos(antes.slice(posicao)).length;
+  if (aDireita === 0) return depois.length;
   let vistos = 0;
-  for (let i = 0; i < depois.length; i++) {
-    if (/[\d,]/.test(depois[i] ?? '')) vistos++;
-    if (vistos === conta) return i + 1;
+  for (let i = depois.length - 1; i >= 0; i--) {
+    if (/\d/.test(depois[i] ?? '')) vistos++;
+    if (vistos === aDireita) return i;
   }
-  return depois.length;
+  return 0;
 }
 
 /** Texto mascarado e onde fica o cursor, a partir do que está no campo. */

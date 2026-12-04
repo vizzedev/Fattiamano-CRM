@@ -16,6 +16,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-04-desconto-por-valor',
+    data: '2026-12-04',
+    titulo: 'Desconto pelo % ou pelo valor',
+    itens: [
+      'Campos de valor mostram os centavos sempre, como no app do banco: digite 400000 e aparece 4.000,00',
+      'Na mesa, o desconto muda pela barra, pelo campo de % ou pelo campo em reais; os três andam juntos',
+      'Pelo valor em reais, o % fica arredondado para baixo em duas casas, para nunca passar da alçada',
+    ],
+  },
+  {
     id: '2026-12-04-mesa-mascaras',
     data: '2026-12-04',
     titulo: 'Mesa mais limpa e campos formatados',
