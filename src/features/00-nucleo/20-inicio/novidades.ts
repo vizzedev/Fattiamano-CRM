@@ -16,6 +16,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-04-ordem-dos-ambientes',
+    data: '2026-12-04',
+    titulo: 'Ordem dos ambientes na mesa',
+    itens: [
+      'Na mesa, as setas ao lado de cada ambiente sobem ou descem o ambiente; no computador também dá para arrastar',
+      'O orçamento em PDF e o contrato seguem a ordem escolhida',
+      'Ao importar de novo do Promob, a ordem que você montou continua e o ambiente novo entra no fim',
+    ],
+  },
+  {
     id: '2026-12-04-desconto-por-valor',
     data: '2026-12-04',
     titulo: 'Desconto pelo % ou pelo valor',

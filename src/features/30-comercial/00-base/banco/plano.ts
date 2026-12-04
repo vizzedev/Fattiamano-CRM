@@ -50,8 +50,8 @@ function operacoesDeConfiguracao(antes: EstadoComercial, depois: EstadoComercial
   return ops;
 }
 
-/** Importação: entrou, saiu ou mudou o custo de algum ambiente (texto e "ativo" vão pela gravação direta). */
-const projetoDe = (n: Negocio): string => n.ambientes.map((x) => `${x.id}:${x.custoFabrica}`).join('|');
+/** Importação: entrou, saiu ou mudou o custo de algum ambiente (texto, ordem e "ativo" vão pela gravação direta). */
+const projetoDe = (n: Negocio): string => n.ambientes.map((x) => `${x.id}:${x.custoFabrica}`).sort().join('|');
 
 /** Mudança de aprovação, PROMOB, versão apresentada ou contrato: a função do banco correspondente, ou nada. */
 function funcaoDoBanco(a: Negocio, d: Negocio): Operacao | null {
@@ -97,7 +97,7 @@ function operacoesDoNegocio(a: Negocio, d: Negocio, equipe: Equipe): Operacao[] 
   if (comp.length > 0) ops.push({ tipo: 'gravar', tabela: 'compromissos', linhas: comp.map((c) => linhaDoCompromisso(d.id, c)) });
   if (!funcao) {
     mudados(a.ambientes, d.ambientes).forEach((x) => ops.push({
-      tipo: 'alterar', tabela: 'ambientes', id: x.id, campos: { ativo: x.ativo, nome: x.nome, cor: x.cor, puxador: x.puxador, ferragem: x.ferragem, observacao: x.observacao },
+      tipo: 'alterar', tabela: 'ambientes', id: x.id, campos: { ordem: x.ordem, ativo: x.ativo, nome: x.nome, cor: x.cor, puxador: x.puxador, ferragem: x.ferragem, observacao: x.observacao },
     }));
   }
   if (funcao) ops.push(funcao);

@@ -53,7 +53,13 @@ describe('plano de gravação: PROMOB e versões', () => {
     const [a0, ...resto] = n0.ambientes;
     if (!a0) throw new Error('sem ambiente');
     const ops = plano({ ...n0, ambientes: [{ ...a0, cor: 'MDP Freijó.' }, ...resto] });
-    expect(ops).toEqual([{ tipo: 'alterar', tabela: 'ambientes', id: a0.id, campos: { ativo: a0.ativo, nome: a0.nome, cor: 'MDP Freijó.', puxador: a0.puxador, ferragem: a0.ferragem, observacao: a0.observacao } }]);
+    expect(ops).toEqual([{ tipo: 'alterar', tabela: 'ambientes', id: a0.id, campos: { ordem: a0.ordem, ativo: a0.ativo, nome: a0.nome, cor: 'MDP Freijó.', puxador: a0.puxador, ferragem: a0.ferragem, observacao: a0.observacao } }]);
+  });
+  it('mudar a ordem grava só a ordem dos ambientes, sem reimportar', () => {
+    const [a0, a1, ...resto] = n0.ambientes;
+    if (!a0 || !a1) throw new Error('sem ambientes');
+    const ops = plano({ ...n0, ambientes: [{ ...a1, ordem: a0.ordem }, { ...a0, ordem: a1.ordem }, ...resto] });
+    expect(ops.map((o) => (o.tipo === 'alterar' ? `${o.tabela}:${o.id}:${String(o.campos['ordem'])}` : o.tipo))).toEqual([`ambientes:${a1.id}:${a0.ordem}`, `ambientes:${a0.id}:${a1.ordem}`]);
   });
   it('apresentar a versão chama apresentar_versao com o valor', () => {
     const v = { versao: n0.versaoProjeto, situacao: 'apresentada' as const, em: '', por: 'T', total: 1234.5, descontoPct: 0, ambientes: [] };

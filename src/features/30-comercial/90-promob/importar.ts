@@ -57,8 +57,25 @@ export function ordenarAmbientes(lista: readonly Ambiente[]): Ambiente[] {
   return comChave.map(({ a }, i) => ({ ...a, ordem: i + 1 }));
 }
 
-/** Um ambiente por arquivo: o que já existe (mesmo nome) é substituído e mantém id, nome e textos revisados; o resto entra novo. */
+const numerar = (lista: readonly Ambiente[]): Ambiente[] => lista.map((a, i) => (a.ordem === i + 1 ? a : { ...a, ordem: i + 1 }));
+
+/** A pessoa mudou a ordem na mesa (a lista não está mais na numeração do Promob). */
+export function ordemFoiMudada(lista: readonly Ambiente[]): boolean {
+  const pelaNumeracao = ordenarAmbientes(lista);
+  return lista.some((a, i) => a.id !== pelaNumeracao[i]?.id);
+}
+
+/** Leva o ambiente da posição "de" para a posição "para" e renumera; posição fora da lista não muda nada. */
+export function reposicionarAmbiente(lista: readonly Ambiente[], de: number, para: number): Ambiente[] {
+  const item = lista[de];
+  if (item === undefined || para < 0 || para >= lista.length || de === para) return [...lista];
+  const sem = lista.filter((_, i) => i !== de);
+  return numerar([...sem.slice(0, para), item, ...sem.slice(para)]);
+}
+
+/** Um ambiente por arquivo: o que já existe (mesmo nome) é substituído e mantém id, nome, textos revisados e lugar na lista; o resto entra novo. */
 export function importarLeituras(atuais: readonly Ambiente[], leituras: readonly LeituraDoPromob[], ctx: Contexto): ResultadoImportacao {
+  const manual = ordemFoiMudada(atuais);
   const lista = [...atuais];
   const novos: string[] = [];
   const substituidos: string[] = [];
@@ -79,5 +96,6 @@ export function importarLeituras(atuais: readonly Ambiente[], leituras: readonly
     }
   }
   if (lista.length > MAX_AMBIENTES) throw new RangeError(`Mais de ${MAX_AMBIENTES} ambientes no negócio.`);
-  return { ambientes: ordenarAmbientes(lista), novos, substituidos };
+  // Ordem mudada à mão na mesa: fica como está e o que é novo entra no fim; senão, segue a numeração do Promob.
+  return { ambientes: manual ? numerar(lista) : ordenarAmbientes(lista), novos, substituidos };
 }

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ambiente } from '../00-base/schemas';
 import { descontoParaChegarEm } from '../30-negociacao/logic';
 import { amostrasNoTexto, CORES_DE_PARTIDA, problemasDoCatalogo } from './cores';
-import { chaveDoAmbiente, importarLeituras, nomeLegivel } from './importar';
+import { chaveDoAmbiente, importarLeituras, nomeLegivel, ordemFoiMudada, reposicionarAmbiente } from './importar';
 import { decodificar, lerTxtDoPromob, numero, type PecaDoPromob } from './leitura';
 import { lerPdfDoPromob, type PedacoPdf } from './leituraPdf';
 import { codigoDaCor, coresQuePesam, nomeDoPuxador, pesosDasCores, sugerirTextos, textoDeFerragem } from './sugestoes';
@@ -158,7 +158,7 @@ describe('importação no negócio', () => {
   const ctx = { catalogo: CORES_DE_PARTIDA, novoId: () => `novo-${++n}` };
 
   it('substitui o ambiente de mesmo nome e mantém id, nome e textos revisados', () => {
-    const r = importarLeituras([ambiente('a1', '03. Cozinha', { cor: 'MDP Freijó.', ativo: false }), ambiente('a2', '01. Living')], [leitura], ctx);
+    const r = importarLeituras([ambiente('a2', '01. Living'), ambiente('a1', '03. Cozinha', { cor: 'MDP Freijó.', ativo: false })], [leitura], ctx);
     expect(r.substituidos).toEqual(['03. Cozinha']);
     expect(r.novos).toEqual([]);
     const coz = r.ambientes.find((a) => a.id === 'a1');
@@ -172,6 +172,23 @@ describe('importação no negócio', () => {
     expect(r.novos).toEqual(['Sala de TV']);
     expect(r.ambientes.map((a) => a.nome)).toEqual(['01. Living', 'Sala de TV']);
     expect(r.ambientes[1]?.cor).toBe('MDP Cinamomo.');
+  });
+
+  it('respeita a ordem mudada à mão: o novo entra no fim', () => {
+    const atuais = [ambiente('a3', '03. Cozinha', { ordem: 1 }), ambiente('a1', '01. Living', { ordem: 2 })];
+    expect(ordemFoiMudada(atuais)).toBe(true);
+    const r = importarLeituras(atuais, [leitura, { ...leitura, ambiente: '02. JANTAR' }], ctx);
+    expect(r.ambientes.map((a) => [a.nome, a.ordem])).toEqual([['03. Cozinha', 1], ['01. Living', 2], ['02. Jantar', 3]]);
+  });
+
+  it('move um ambiente para cima, para baixo ou para o fim e renumera', () => {
+    const lista = [ambiente('a', 'A', { ordem: 1 }), ambiente('b', 'B', { ordem: 2 }), ambiente('c', 'C', { ordem: 3 })];
+    const ids = (l: readonly Ambiente[]) => l.map((a) => `${a.id}${a.ordem}`).join(' ');
+    expect(ids(reposicionarAmbiente(lista, 2, 0))).toBe('c1 a2 b3');
+    expect(ids(reposicionarAmbiente(lista, 0, 1))).toBe('b1 a2 c3');
+    expect(ids(reposicionarAmbiente(lista, 0, 2))).toBe('b1 c2 a3');
+    expect(ids(reposicionarAmbiente(lista, 0, 3))).toBe('a1 b2 c3');
+    expect(ids(reposicionarAmbiente(lista, -1, 0))).toBe('a1 b2 c3');
   });
 
   it('reconhece o mesmo ambiente sem número, acento ou maiúsculas', () => {
