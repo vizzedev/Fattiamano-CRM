@@ -45,7 +45,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
     if (!motivo) irPara(n.id, etapa, perfil.nome);
   }
   const endereco = (etapa: Etapa) => `/comercial/etapa/${etapa}${ctx.busca}`;
-  const abrir = (etapa: Etapa) => transicionar(() => void navegar(endereco(etapa)), '[data-workspace]');
+  const abrir = (etapa: Etapa) => transicionar(() => void navegar(endereco(etapa)), '[data-workspace]', { etapa, abrindo: true });
 
   return (
     <section data-funil className={`flex flex-col gap-4 ${semEntrada ? 'sem-entrada-dupla' : ''}`}>

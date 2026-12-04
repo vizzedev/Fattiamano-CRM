@@ -6,7 +6,7 @@
  * Os mesmos negócios do funil, só os da etapa aberta, espalhados pelos status dela. Mover um card
  * aqui muda o mesmo negócio que aparece no funil e na tela do negócio (não há cópia).
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useNavigate, useParams } from 'react-router-dom';
 import { Zap } from 'lucide-react';
 import { Botao } from '@/components/ui';
@@ -31,6 +31,13 @@ import { TabelaFunil } from './TabelaFunil';
 import { TrilhaEtapa } from './TrilhaEtapa';
 
 const SELECT = 'clay h-10 rounded-full px-4 text-sm font-medium text-texto';
+
+interface EstiloArea extends CSSProperties {
+  readonly '--vt': string;
+}
+
+/** Nome da área na transição: a coluna do funil cresce até virar este quadro (tokens.css). */
+const areaVt = (etapa: Etapa): EstiloArea => ({ '--vt': `area-${etapa}` });
 
 /** Esc volta ao funil quando nada mais está aberto (diálogo, painel, campo em edição). */
 function useEscVolta(voltar: () => void, ativo: boolean): void {
@@ -143,7 +150,7 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
   const daEtapa = negocios.filter((n) => n.etapa === etapa && doFunil(n, ctx.funil) && ctx.filtrar(n));
   const acoes = useAcoesDoWorkspace(perfil, daEtapa, hoje);
   const enderecoFunil = `/comercial${ctx.busca}`;
-  const voltar = () => transicionar(() => void navegar(enderecoFunil), '[data-funil]');
+  const voltar = () => transicionar(() => void navegar(enderecoFunil), '[data-funil]', etapa ? { etapa, abrindo: false } : undefined);
   useEscVolta(voltar, params.id === undefined);
   if (!etapa) return <Navigate to="/comercial" replace />;
   if (!etapas.includes(etapa)) return <ForaDoFunil etapa={etapa} funil={ROTULO_FUNIL[ctx.funil]} endereco={enderecoFunil} />;
@@ -164,7 +171,7 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}
       <SoLeitura editar={edita}>
         {ctx.visao === 'tabela' ? <TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /> : (
-          <div className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(16.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+          <div data-area style={areaVt(etapa)} className="vt deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(16.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
             {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
               <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} soltar={acoes.soltar} abrir={abrir} />
             ))}

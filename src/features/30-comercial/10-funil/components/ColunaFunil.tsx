@@ -58,14 +58,15 @@ export function ColunaFunil({ numero, etapa, papel, negocios, clientes, soltar, 
   const automacao = AUTOMACAO_ETAPA[etapa];
   const pastel = PASTEL_ETAPA[etapa];
   const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, CARTOES_POR_VEZ);
-  const estilo: EstiloComVars = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1 };
+  const estilo: EstiloComVars = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1, '--vt': `area-${etapa}` };
   const pilula: EstiloComVars = { backgroundColor: `var(--clay-${pastel}-forte)`, '--vt': `etapa-${etapa}` };
   return (
     <div
+      data-coluna={etapa}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), etapa)}
       style={estilo}
-      className="flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
+      className="vt flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
     >
       <h2 className="text-sm font-semibold">
         <Link

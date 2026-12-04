@@ -21,3 +21,4 @@
 | 2026-12-04 | Workspaces por etapa do Funil: clicar no cabeçalho abre a etapa em /comercial/etapa/:etapa, com colunas por status e painel lateral do negócio; funil, pessoa e visão ficam na URL | Lista dedicada (A); cada negócio como coluna (B) | Resposta do usuário ao plano (Alternativa C, aprovada por enquanto) |
 | 2026-12-04 | Pular etapas para a frente é só da gestão também ao arrastar (Kanban, Tabela, workspace) | Arraste livre | Resposta do usuário (pergunta 7 do plano) |
 | 2026-12-04 | Vendedor e projetista com cadastro ligado ao login veem o que o banco devolve, sem filtro por primeiro nome | Filtro pelo primeiro nome | Resposta do usuário (pergunta 11); nome completo no cadastro deixava a tela vazia |
+| 2026-12-04 | Transição funil ⇄ etapa: a coluna aberta cresce até virar o workspace e as outras saem pelos lados (voltar faz o inverso) | Mergulho com zoom; deslizar como página | Escolha do usuário depois de ver a fase 1 no teste |
