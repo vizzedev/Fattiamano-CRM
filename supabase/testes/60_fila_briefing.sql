@@ -21,10 +21,22 @@ do $$ begin
     raise exception 'FALHA: pedido não gravou'; end if;
 end $$;
 
--- Léo (projetista) pega para si, mas não passa para outra pessoa
+-- Léo (projetista) não vê o pedido sem dono: quem distribui é a gerente de projetos
 select pg_temp.como('00000000-0000-4000-8000-000000000007');
-update public.negocios set projetista_id = '00000000-0000-4000-8000-0000000000e1' where id = '00000000-0000-4000-8000-0000000000d2';
 do $$ begin
+  if exists (select 1 from public.negocios where id = '00000000-0000-4000-8000-0000000000d2') then
+    raise exception 'FALHA: projetista viu negócio que não foi passado para ele'; end if;
+end $$;
+
+-- Supervisão passa para o Léo; aí ele vê o negócio e o cliente, mas não repassa
+select pg_temp.como('00000000-0000-4000-8000-000000000006');
+update public.negocios set projetista_id = '00000000-0000-4000-8000-0000000000e1' where id = '00000000-0000-4000-8000-0000000000d2';
+select pg_temp.como('00000000-0000-4000-8000-000000000007');
+do $$ begin
+  if (select count(*) from public.negocios) <> 1 then raise exception 'FALHA: projetista vê negócios que não são dele'; end if;
+  if not exists (select 1 from public.clientes c join public.negocios n on n.cliente_id = c.id) then
+    raise exception 'FALHA: projetista não vê o cliente do próprio negócio'; end if;
+  if (select count(*) from public.clientes) <> 1 then raise exception 'FALHA: projetista vê clientes de outros negócios'; end if;
   begin
     update public.negocios set projetista_id = '00000000-0000-4000-8000-0000000000e2' where id = '00000000-0000-4000-8000-0000000000d2';
     raise exception 'FALHA: projetista passou o pedido para outra pessoa';
@@ -40,6 +52,9 @@ update public.negocios set projetista_id = '00000000-0000-4000-8000-0000000000e2
 do $$ begin
   if (select projetista_id from public.negocios where id = '00000000-0000-4000-8000-0000000000d2') <> '00000000-0000-4000-8000-0000000000e2' then
     raise exception 'FALHA: supervisão não passou o pedido'; end if;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000007', false);
+  if exists (select 1 from public.negocios) then raise exception 'FALHA: projetista ainda vê o negócio repassado'; end if;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000006', false);
   begin
     update public.negocios set briefing = '{}', desconto_pct = 1 where id = '00000000-0000-4000-8000-0000000000d2';
     raise exception 'FALHA: supervisão mudou o desconto junto com o briefing';

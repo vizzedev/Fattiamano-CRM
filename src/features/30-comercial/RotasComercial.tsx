@@ -5,9 +5,9 @@
  *
  * Cada tela é um arquivo à parte, baixado ao abrir (e pré-carregado no ocioso).
  */
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { pode, type Perfil } from '@/features/10-acesso';
+import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { sobDemanda } from '@/lib/sobDemanda';
 
 /** Moldura do comercial (abas, banco e avisos): também à parte, para o login e o Início não baixarem o comercial. */
@@ -58,7 +58,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="aprovacoes" element={<Exige perfil={perfil} recurso="aprovacoes"><TelaAprovacoes perfil={perfil} /></Exige>} />
         <Route path="clientes" element={<Exige perfil={perfil} recurso="clientes"><TelaClientes perfil={perfil} /></Exige>} />
         <Route path="clientes/:id" element={<Exige perfil={perfil} recurso="clientes"><FichaCliente perfil={perfil} /></Exige>} />
-        <Route path="novo-lead" element={<Exige perfil={perfil} recurso="funil" editar><NovoLead perfil={perfil} /></Exige>} />
+        <Route path="novo-lead" element={criaLead(perfil) ? <NovoLead perfil={perfil} /> : <Navigate to="/comercial" replace />} />
         <Route path="negocios/:id/contrato" element={<Exige perfil={perfil} recurso="orcamentos"><TelaContrato perfil={perfil} /></Exige>} />
         <Route path="negocios/:id/orcamento" element={<Exige perfil={perfil} recurso="orcamentos"><TelaOrcamento perfil={perfil} /></Exige>} />
         <Route path="orcamentos" element={<Exige perfil={perfil} recurso="orcamentos"><TelaOrcamentos perfil={perfil} /></Exige>} />

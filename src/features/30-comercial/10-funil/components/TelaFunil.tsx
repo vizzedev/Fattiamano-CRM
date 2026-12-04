@@ -7,7 +7,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { Zap } from 'lucide-react';
 import { usePaginacaoLocal } from '@/lib/usePaginacao';
 import { MostrarMais } from '@/components/ui';
-import { pode, type Perfil } from '@/features/10-acesso';
+import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { irPara } from '../../00-base/acoes-agenda';
 import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
 import { AUTOMACAO_ETAPA, doFunil, etapasDoFunil, SLA_ETAPA, type Funil } from '../../00-base/funis';
@@ -73,7 +73,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <BarraFunil visao={visao} setVisao={setVisao} funil={funil} setFunil={setFunil} carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} podeCriar={edita} />
+      <BarraFunil visao={visao} setVisao={setVisao} funil={funil} setFunil={setFunil} carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} podeCriar={criaLead(perfil)} />
       <FiltroPessoas pessoa={pessoa} setPessoa={setPessoa} pessoas={pessoas} travado={travado} />
       <ParaHoje negocios={visiveis} clientes={clientes} responsaveis={config.responsaveis} />
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}

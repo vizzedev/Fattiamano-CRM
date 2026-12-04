@@ -94,3 +94,8 @@ export function pode(quem: QuemAcessa, recurso: string, editar = false): boolean
 export function niveisDe(recurso: Recurso): readonly Nivel[] {
   return recurso.soVer ? ['nenhum', 'ver'] : NIVEIS;
 }
+
+/** Cria lead quem edita o funil, menos o projetista: ele só vê os negócios que a gerente de projetos passa para ele. */
+export function criaLead(quem: QuemAcessa): boolean {
+  return quem.papel !== 'projetista' && pode(quem, 'funil', true);
+}

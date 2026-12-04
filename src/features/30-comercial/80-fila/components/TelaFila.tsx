@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-30-80-00-400A
- * Título: Comercial › Fila e briefing › Tela da fila de orçamentos (abas, "só os meus", pegar e passar)
+ * Título: Comercial › Fila e briefing › Tela da fila de orçamentos (abas, "só os meus"; a gestão pega e distribui)
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
@@ -34,30 +34,21 @@ function Prazo({ prazo }: { readonly prazo: string }) {
 }
 
 const SELECT = 'h-8 max-w-full clay-campo rounded-xl px-2 text-xs disabled:opacity-60';
-const BOTAO = 'rounded-full px-3 py-1 text-xs font-medium text-texto-suave hover:bg-superficie/70 hover:text-texto';
-
-function Devolver({ n, eu, autor }: { readonly n: Negocio; readonly eu: string; readonly autor: string }) {
-  if (eu === '' || n.projetista !== eu) return null;
-  return <button type="button" className={BOTAO} onClick={() => definirProjetista(n.id, '', autor)}>Devolver à fila</button>;
-}
 
 const aberto = (n: Negocio): boolean => { const s = situacaoDoPedido(n); return s === 'na_fila' || s === 'em_projeto'; };
 
 function Acoes({ n, ctx }: { readonly n: Negocio; readonly ctx: Contexto }) {
   const s = situacaoDoPedido(n);
-  if (!pode(ctx.perfil, 'fila', true) || !aberto(n)) return null;
-  const gestao = GESTAO_FILA.has(ctx.perfil.papel);
+  // Quem distribui é a gestão (gerente de projetos à frente); o projetista só trabalha no que recebeu.
+  if (!pode(ctx.perfil, 'fila', true) || !aberto(n) || !GESTAO_FILA.has(ctx.perfil.papel)) return null;
   const autor = ctx.perfil.nome;
   return (
     <span className="flex flex-wrap items-center gap-1">
       {s === 'na_fila' && ctx.eu ? <button type="button" className="clay-primario rounded-full px-3 py-1 text-xs font-medium text-white" onClick={() => definirProjetista(n.id, ctx.eu, autor)}>Pegar para mim</button> : null}
-      {gestao ? (
-        <select aria-label={`Passar o orçamento de ${n.titulo}`} className={SELECT} value={n.projetista} onChange={(e) => definirProjetista(n.id, e.currentTarget.value, autor)}>
-          <option value="">{s === 'na_fila' ? 'Passar para…' : 'Na fila (ninguém)'}</option>
-          {ctx.projetistas.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-      ) : null}
-      {s === 'em_projeto' && !gestao ? <Devolver n={n} eu={ctx.eu} autor={autor} /> : null}
+      <select aria-label={`Passar o orçamento de ${n.titulo}`} className={SELECT} value={n.projetista} onChange={(e) => definirProjetista(n.id, e.currentTarget.value, autor)}>
+        <option value="">{s === 'na_fila' ? 'Passar para…' : 'Na fila (ninguém)'}</option>
+        {ctx.projetistas.map((p) => <option key={p} value={p}>{p}</option>)}
+      </select>
     </span>
   );
 }
@@ -114,7 +105,8 @@ export function TelaFila({ perfil }: { readonly perfil: Perfil }) {
   const [aba, setAba] = useState<AbaFila>('abertos');
   const [soMeus, setSoMeus] = useState(perfil.papel === 'projetista' || perfil.papel === 'vendedor');
   const projetistas = profissionais.filter((p) => p.ativo && p.tipo === 'projetista').map((p) => p.nome);
-  const ctx: Contexto = { perfil, projetistas, eu: projetistas.find((p) => p === perfil.nome) ?? '' };
+  const euNoCadastro = profissionais.find((p) => p.tipo === 'projetista' && p.perfilId === perfil.id)?.nome;
+  const ctx: Contexto = { perfil, projetistas, eu: euNoCadastro ?? projetistas.find((p) => p === perfil.nome) ?? '' };
   const pedidos = negocios.filter((n) => n.pedido && (!soMeus || meu(n, perfil, ctx.eu)));
   const lista = ordenarFila(pedidos.filter((n) => naAba(aba, situacaoDoPedido(n))));
   return (
