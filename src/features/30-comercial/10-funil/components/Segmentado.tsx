@@ -19,8 +19,8 @@ interface Props<T extends string> {
   readonly valor: T;
   readonly mudar: (v: T) => void;
   readonly travado?: boolean;
-  /** Tom pastel do fundo (o mesmo do clay). */
-  readonly tom?: 'menta' | 'ceu' | 'lilas';
+  /** Tom pastel do fundo (o mesmo do clay); neutro = branco no tema claro, chumbo no escuro. */
+  readonly tom?: 'menta' | 'ceu' | 'lilas' | 'neutro';
 }
 
 interface Marca {

@@ -22,7 +22,8 @@ import { abrirEtapa, useEntrouPorTransicao } from '../transicao';
 import { useContextoFunil, useMemoriaDeRolagem } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
 import { useRolarQuadro } from '../useRolarQuadro';
-import { QuadroArrastavel } from './Arraste';
+import { naOrdemDaPrevia, QuadroArrastavel } from './Arraste';
+import { colunaComPrevia, type Previa } from './PreviaDoArraste';
 import { BotaoNovoLead } from '../../40-clientes/components/JanelaNovoLead';
 import { CartaoFlutuante } from './CartaoNegocio';
 import { ColunaFunil } from './ColunaFunil';
@@ -33,8 +34,11 @@ import { TabelaFunil } from './TabelaFunil';
 
 const etapaDoAlvo = (alvo: string): Etapa | undefined => etapaDaRota(alvo.replace(/^etapa:/, ''));
 
-/** Cards de uma etapa na ordem da tela (ordem manual primeiro). */
-const daColuna = (visiveis: readonly Negocio[], etapa: Etapa): Negocio[] => ordenarNaColuna(visiveis.filter((n) => n.etapa === etapa));
+/** Cards de uma etapa na ordem da tela (ordem manual primeiro), com o card recém-solto já no destino. */
+function daColuna(visiveis: readonly Negocio[], etapa: Etapa, previa: Previa | null = null): readonly Negocio[] {
+  const coluna = `etapa:${etapa}`;
+  return naOrdemDaPrevia(ordenarNaColuna(visiveis.filter((n) => colunaComPrevia(n.id, `etapa:${n.etapa}`, previa) === coluna)), coluna, previa);
+}
 
 interface PropsArraste {
   readonly perfil: Perfil;
@@ -42,7 +46,7 @@ interface PropsArraste {
   readonly mover: (id: string, etapa: Etapa) => void;
   /** Cards na tela (com os filtros), para achar os vizinhos de onde o card cai. */
   readonly visiveis: readonly Negocio[];
-  readonly children: ReactNode;
+  readonly children: (previa: Previa | null) => ReactNode;
 }
 
 /** Arraste entre as etapas do funil, com as mesmas regras do mover (pular etapa só a gestão). */
@@ -105,11 +109,11 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       <SoLeitura editar={edita}>
       {ctx.visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} etapaPara={endereco} /> : (
         <ArrasteDoFunil perfil={perfil} edita={edita} mover={mover} visiveis={visiveis}>
-          <div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+          {(previa) => (<div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
             {etapasDoFunil(funil).map((etapa, i) => (
-              <ColunaFunil key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={daColuna(visiveis, etapa)} clientes={clientes} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
+              <ColunaFunil key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={daColuna(visiveis, etapa, previa)} clientes={clientes} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
             ))}
-          </div>
+          </div>)}
         </ArrasteDoFunil>
       )}
       </SoLeitura>

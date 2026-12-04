@@ -39,7 +39,7 @@ export function SeletorFunil({ funil, setFunil }: { readonly funil: Funil; reado
 
 /** Kanban (ou colunas por status, no workspace) ou tabela. */
 export function SeletorVisao({ visao, setVisao, rotuloQuadro }: { readonly visao: Visao; readonly setVisao: (v: Visao) => void; readonly rotuloQuadro: string }) {
-  return <Segmentado rotulo="Visão" tom="ceu" valor={visao} mudar={setVisao} opcoes={[{ valor: 'kanban', rotulo: rotuloQuadro }, { valor: 'tabela', rotulo: 'Tabela' }]} />;
+  return <Segmentado rotulo="Visão" tom="neutro" valor={visao} mudar={setVisao} opcoes={[{ valor: 'kanban', rotulo: rotuloQuadro }, { valor: 'tabela', rotulo: 'Tabela' }]} />;
 }
 
 /** Linha dos filtros: pessoas, visão e funil lado a lado; à direita, sozinho, o novo lead. */

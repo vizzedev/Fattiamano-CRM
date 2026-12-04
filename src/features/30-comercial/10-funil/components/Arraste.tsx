@@ -10,9 +10,12 @@
  * coluna vale: um espaço abre entre os cards onde ele vai cair (ordem manual, gravada no banco).
  * Pelo teclado: foco no card, Espaço pega, ← → trocam de coluna, ↑ ↓ sobem e descem, Espaço solta,
  * Esc cancela.
+ * Ao soltar em outra coluna o card já fica lá, enquanto a confirmação está aberta; se a pessoa
+ * cancela, ele volta voando para a coluna de onde saiu (PreviaDoArraste).
  */
 import { createContext, Fragment, useContext, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type SyntheticEvent } from 'react';
 import { ConfirmarMovimento } from './ConfirmarMovimento';
+import { usePrevia, type Previa } from './PreviaDoArraste';
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors,
   type Activators, type Announcements, type CollisionDetection, type KeyboardSensorOptions, type DragEndEvent, type DragMoveEvent, type DragOverEvent, type DragStartEvent, type DropAnimation, type KeyboardCoordinateGetter,
@@ -85,14 +88,17 @@ interface PropsQuadro {
   readonly nomeDaColuna: (alvo: string) => string;
   /** Se soltar o card `id` em `alvo` pede confirmação (padrão: sim, ao trocar de coluna). */
   readonly pedeConfirmacao?: (id: string, alvo: string) => boolean;
-  readonly children: ReactNode;
+  /** As colunas, desenhadas com o card solto já no destino (enquanto a mudança não vale). */
+  readonly children: (previa: Previa | null) => ReactNode;
 }
 
-interface Pendente {
-  readonly id: string;
-  readonly de: string;
-  readonly alvo: string;
-  readonly indice: number;
+/** Com a ordem manual ligada, o card solto aparece na posição em que caiu. */
+export function naOrdemDaPrevia<T extends { readonly id: string }>(lista: readonly T[], coluna: string, previa: Previa | null): readonly T[] {
+  if (!ORDEM_MANUAL_LIGADA || previa?.alvo !== coluna) return lista;
+  const item = lista.find((x) => x.id === previa.id);
+  if (!item) return lista;
+  const sem = lista.filter((x) => x.id !== previa.id);
+  return [...sem.slice(0, previa.indice), item, ...sem.slice(previa.indice)];
 }
 
 function avisos(nomeDoCard: (id: string) => string, nomeDaColuna: (alvo: string) => string): Announcements {
@@ -177,8 +183,7 @@ function usePouso() {
 /** O que acontece ao soltar: volta ao lugar, pede confirmação, troca de coluna e/ou só reordena. */
 function desfecho(mesmaColuna: boolean, motivo: string, pede: () => boolean) {
   const vale = mesmaColuna || motivo === '';
-  const confirma = vale && !mesmaColuna && pede();
-  return { vale, troca: !mesmaColuna, confirma, voltar: !vale || confirma };
+  return { vale, troca: !mesmaColuna, confirma: vale && !mesmaColuna && pede() };
 }
 
 export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colunaDe, flutuante, nomeDoCard, nomeDaColuna, pedeConfirmacao = () => true, children }: PropsQuadro) {
@@ -190,11 +195,12 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
   const [voltar, setVoltar] = useState(true);
   const [origem, setOrigem] = useState<string | null>(null);
   const { pousou, quietos, marcar } = usePouso();
-  const [pendente, setPendente] = useState<Pendente | null>(null);
-  const concluir = (p: Pendente) => {
+  const { previa, mostrar, devolver, aguardar } = usePrevia(colunaDe);
+  const [perguntando, setPerguntando] = useState(false);
+  const concluir = (p: Previa) => {
     soltar(p.id, p.alvo);
     if (ORDEM_MANUAL_LIGADA) posicionar(p.id, p.alvo, p.indice);
-    marcar(p.id);
+    aguardar(p);
   };
   const motivoSobre = ativo !== null && sobre !== null && sobre !== origem ? motivo(ativo, sobre) : '';
   const estado = useMemo(() => ({ ativo, sobre, motivo: motivoSobre, altura, pousou, quietos, habilitado, origem, indice }), [ativo, sobre, motivoSobre, altura, pousou, quietos, habilitado, origem, indice]);
@@ -217,23 +223,26 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
     parar();
     if (alvo === null || origem === null) { setVoltar(true); return; }
     const d = desfecho(alvo === origem, alvo === origem ? '' : motivo(id, alvo), () => pedeConfirmacao(id, alvo));
-    setVoltar(d.voltar);
-    if (d.confirma) { setPendente({ id, de: origem, alvo, indice }); return; }
-    if (d.troca) soltar(id, alvo);
+    setVoltar(!d.vale);
     if (!d.vale) return;
-    if (ORDEM_MANUAL_LIGADA) posicionar(id, alvo, indice);
     marcar(id);
+    if (!d.troca) { if (ORDEM_MANUAL_LIGADA) posicionar(id, alvo, indice); return; }
+    // Trocou de coluna: o card fica onde caiu enquanto a mudança é confirmada.
+    const p = { id, de: origem, alvo, indice };
+    mostrar(p);
+    if (d.confirma) setPerguntando(true);
+    else concluir(p);
   };
   return (
     <Contexto.Provider value={estado}>
       <DndContext sensors={sensores} collisionDetection={colisao} onDragStart={inicio} onDragMove={acompanhar} onDragOver={acompanhar} onDragEnd={fim} onDragCancel={parar}
         accessibility={{ announcements: avisos(nomeDoCard, nomeDaColuna), screenReaderInstructions: { draggable: 'Para mover este card: Espaço pega, setas ← → trocam de coluna, ↑ ↓ mudam a posição, Espaço solta, Esc cancela.' } }}>
-        {children}
+        {children(previa)}
         <DragOverlay dropAnimation={voltar ? ANIMACAO_DE_VOLTA : null} zIndex={60}>
           {ativo !== null ? <div className="cartao-flutuante">{flutuante(ativo)}</div> : null}
         </DragOverlay>
       </DndContext>
-      {pendente ? <ConfirmarMovimento card={nomeDoCard(pendente.id)} de={nomeDaColuna(pendente.de)} para={nomeDaColuna(pendente.alvo)} cancelar={() => setPendente(null)} confirmar={() => { setPendente(null); concluir(pendente); }} /> : null}
+      {perguntando && previa ? <ConfirmarMovimento card={nomeDoCard(previa.id)} de={nomeDaColuna(previa.de)} para={nomeDaColuna(previa.alvo)} cancelar={() => { setPerguntando(false); devolver(previa); }} confirmar={() => { setPerguntando(false); concluir(previa); }} /> : null}
     </Contexto.Provider>
   );
 }

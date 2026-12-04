@@ -96,7 +96,9 @@ export async function abrirEtapa(cabeca: HTMLElement, navegar: () => void): Prom
   ocupado = true;
   const area = areaDaPagina();
   const p = cabeca.getBoundingClientRect();
-  const veu = criarVeu(area, getComputedStyle(cabeca).backgroundColor);
+  // A cor da etapa (a coluna pode estar neutra ou no meio da transição de cor do hover).
+  const estilo = getComputedStyle(cabeca);
+  const veu = criarVeu(area, estilo.getPropertyValue('--col-cor-forte').trim() || estilo.backgroundColor);
   try {
     document.querySelector('[data-funil]')?.animate([{ opacity: 1, transform: 'none' }, { opacity: 0.2, transform: 'scale(0.98)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
     await veu.animate([{ clipPath: recorte(p, area, raioDe(p)) }, { clipPath: `inset(0px round ${RAIO_PAGINA})` }], { duration: 520, easing: CRESCER, fill: 'forwards' }).finished;

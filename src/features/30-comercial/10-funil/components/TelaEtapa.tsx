@@ -25,7 +25,8 @@ import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../tran
 import { useContextoFunil } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
 import { useRolarQuadro } from '../useRolarQuadro';
-import { QuadroArrastavel } from './Arraste';
+import { naOrdemDaPrevia, QuadroArrastavel } from './Arraste';
+import { colunaComPrevia, type Previa } from './PreviaDoArraste';
 import { CartaoFlutuante } from './CartaoNegocio';
 import { ColunaStatus } from './ColunaStatus';
 import { Dialogo } from './Dialogo';
@@ -179,11 +180,14 @@ interface PropsQuadro {
   readonly abrir: (id: string) => string;
 }
 
-/** Cards de uma coluna de status, na ordem da tela (ordem manual primeiro). */
-const daFaixa = (daEtapa: readonly Negocio[], faixa: string, hoje: string): Negocio[] => ordenarNaColuna(daEtapa.filter((n) => faixaDoNegocio(n, hoje) === faixa));
+/** Cards de uma coluna de status, na ordem da tela (ordem manual primeiro), com o card recém-solto já no destino. */
+function daFaixa(daEtapa: readonly Negocio[], faixa: string, hoje: string, previa: Previa | null = null): readonly Negocio[] {
+  const coluna = `faixa:${faixa}`;
+  return naOrdemDaPrevia(ordenarNaColuna(daEtapa.filter((n) => colunaComPrevia(n.id, `faixa:${faixaDoNegocio(n, hoje)}`, previa) === coluna)), coluna, previa);
+}
 
 /** Arraste entre as colunas de status da etapa, com as mesmas regras do soltar. */
-function ArrasteDaEtapa({ etapa, daEtapa, hoje, perfil, acoes, children }: Omit<PropsQuadro, 'visao' | 'abrir'> & { readonly children: ReactNode }) {
+function ArrasteDaEtapa({ etapa, daEtapa, hoje, perfil, acoes, children }: Omit<PropsQuadro, 'visao' | 'abrir'> & { readonly children: (previa: Previa | null) => ReactNode }) {
   const { clientes } = useComercial();
   const faixaDoAlvo = (alvo: string) => FAIXAS_DA_ETAPA[etapa].find((f) => `faixa:${f.id}` === alvo);
   const achar = (id: string) => daEtapa.find((n) => n.id === id);
@@ -214,11 +218,11 @@ function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: Pr
   if (visao === 'tabela') return <div data-pag><TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /></div>;
   return (
     <ArrasteDaEtapa etapa={etapa} daEtapa={daEtapa} hoje={hoje} perfil={perfil} acoes={acoes}>
-      <div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[20rem] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+      {(previa) => (<div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[20rem] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
         {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
-          <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daFaixa(daEtapa, f.id, hoje)} clientes={clientes} autor={perfil.nome} abrir={abrir} />
+          <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daFaixa(daEtapa, f.id, hoje, previa)} clientes={clientes} autor={perfil.nome} abrir={abrir} />
         ))}
-      </div>
+      </div>)}
     </ArrasteDaEtapa>
   );
 }
