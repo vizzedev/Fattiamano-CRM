@@ -19,6 +19,7 @@ import { clienteDe, useComercial } from '../../00-base/store';
 import { SoLeitura } from '../../00-base/components/SoLeitura';
 import { Historico } from '../../20-negocio/components/Historico';
 import { ResumoLateral } from '../../20-negocio/components/ResumoLateral';
+import { Destaques } from '../../20-negocio/components/Destaques';
 import { BotaoAcao } from './BotaoAcao';
 import { SeletorStatus } from './SeletorStatus';
 
@@ -52,6 +53,7 @@ function Conteudo({ negocio, cliente, nome, perfil }: PropsConteudo) {
         <Link to={`/comercial/negocios/${negocio.id}`} state={{ de: `${pathname}${search}` }} className="ml-auto flex items-center gap-1 text-sm text-primaria hover:underline">Abrir negócio completo <ExternalLink size={13} aria-hidden /></Link>
       </div>
       {acao ? <div className="[&>button]:mt-0"><BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={perfil.nome} /></div> : null}
+      <Destaques negocio={negocio} colunas={2} />
       <ResumoLateral negocio={negocio} cliente={cliente} autor={perfil.nome} />
       <Historico negocio={negocio} autor={perfil.nome} />
     </SoLeitura>
@@ -74,11 +76,11 @@ export function PainelNegocio({ perfil }: { readonly perfil: Perfil }) {
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
       <button type="button" aria-label="Fechar o painel" onClick={fechar} className="painel-fundo absolute inset-0 cursor-default bg-chumbo/30" />
-      <aside ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label={nome} data-lenis-prevent className="painel-lateral relative flex h-full w-[min(34rem,100vw)] flex-col gap-4 overflow-y-auto overscroll-contain bg-fundo p-4 shadow-2xl outline-none sm:p-5">
+      <aside ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label={nome} data-lenis-prevent className="painel-lateral relative flex h-full w-[min(34rem,100vw)] flex-col gap-5 overflow-y-auto overscroll-contain bg-fundo p-4 shadow-2xl outline-none sm:p-6">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {negocio ? <p className="font-mono text-[11px] text-texto-suave">{codigoDoNegocio(negocio)} · {ROTULO_ETAPA[negocio.etapa]}</p> : null}
-            <h2 className="truncate text-xl font-semibold">{nome}</h2>
+            <h2 className="mt-1 truncate text-2xl leading-tight font-semibold tracking-[-0.02em]">{nome}</h2>
           </div>
           <button type="button" aria-label="Fechar" onClick={fechar} className="rounded-full p-1.5 text-texto-suave hover:bg-borda/60"><X size={18} aria-hidden /></button>
         </header>

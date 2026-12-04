@@ -134,6 +134,8 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-00-10-320A | Comercial › Base › Ações de cadastro e configuração | src/features/30-comercial/00-base/acoes-cadastro.ts | nao-verificado |
 | FTT-30-00-10-310A | Comercial › Base › Ações sobre negócios (funil, proposta, aprovação, contrato) | src/features/30-comercial/00-base/acoes-negocio.ts | nao-verificado |
 | FTT-30-20-40-400A | Comercial › Negócio › Alterar quem trouxe o contato | src/features/30-comercial/20-negocio/components/EditarCaptacao.tsx | nao-verificado |
+| FTT-30-20-50-400A | Comercial › Negócio › Destaques (valor, próximo passo, prazo da etapa e quem cuida) | src/features/30-comercial/20-negocio/components/Destaques.tsx | nao-verificado |
+| FTT-30-00-20-420A | Comercial › Base › Avatar com iniciais (quem cuida do card, pessoas do negócio) | src/features/30-comercial/00-base/components/Avatar.tsx | nao-verificado |
 | FTT-30-30-60-400A | Comercial › Negociação › Cronograma de pagamento | src/features/30-comercial/30-negociacao/components/Cronograma.tsx | nao-verificado |
 | FTT-30-30-70-400A | Comercial › Negociação › DRE do negócio (oculto por padrão) | src/features/30-comercial/30-negociacao/components/PainelDre.tsx | nao-verificado |
 | FTT-30-30-50-400A | Comercial › Negociação › Configuração do pagamento | src/features/30-comercial/30-negociacao/components/PainelPagamento.tsx | nao-verificado |
@@ -149,6 +151,8 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-50-00-400A | Comercial › Cadastros › Profissionais (arquitetos, indicadores; projetistas, vendedoras e gerentes ligados ao login) | src/features/30-comercial/50-cadastros/components/TelaProfissionais.tsx | nao-verificado |
 | FTT-30-50-00-600A | Comercial › Cadastros › Gerentes na equipe (gerente comercial e gerente de projetos) (banco) | supabase/migrations/20261204000009_gerentes_na_equipe.sql | nao-verificado |
 | FTT-30-50-00-720A | Comercial › Cadastros › Testes dos gerentes na equipe (banco) | supabase/testes/80_gerentes.sql | nao-verificado |
+| FTT-30-10-00-600A | Comercial › Funil › Ordem manual dos cards na coluna (banco) | supabase/migrations/20261204000010_ordem_dos_cards.sql | nao-verificado |
+| FTT-30-10-00-720A | Comercial › Funil › Testes da ordem manual dos cards (banco) | supabase/testes/90_ordem_dos_cards.sql | nao-verificado |
 | FTT-30-60-20-400A | Comercial › Contrato › Documento do contrato e Anexo 01 (impressão) | src/features/30-comercial/60-contrato/components/DocumentoContrato.tsx | nao-verificado |
 | FTT-30-60-00-400A | Comercial › Contrato › Emissão do contrato | src/features/30-comercial/60-contrato/components/TelaContrato.tsx | nao-verificado |
 | FTT-30-60-30-400A | Comercial › Documentos › Orçamento para o cliente (impressão em PDF) | src/features/30-comercial/60-contrato/components/TelaOrcamento.tsx | nao-verificado |

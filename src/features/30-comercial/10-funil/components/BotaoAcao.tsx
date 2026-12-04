@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { horarioDaLoja } from '@/lib/formato';
 import { irPara, marcarAssinado, mudarStatusCompromisso, mudarStatusManual } from '../../00-base/acoes-agenda';
 import { COMPROMISSO_DA_ETAPA, impedimentoDoStatus } from '../../00-base/etapas';
@@ -18,7 +19,14 @@ interface Props {
   readonly acao: Acao;
   readonly nomeCliente: string;
   readonly autor: string;
+  /** "suave" no card (o próximo passo sem gritar); "cheio" na tela do negócio. */
+  readonly variante?: 'cheio' | 'suave';
 }
+
+const ESTILO = {
+  cheio: 'clay-primario mt-2.5 w-full rounded-full px-3 py-2 text-sm font-semibold text-white hover:brightness-105 active:translate-y-px',
+  suave: 'mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-primaria-suave px-3 py-2 text-left text-[13px] font-semibold text-primaria-escura transition-colors hover:bg-primaria hover:text-white active:translate-y-px',
+} as const;
 
 type Imediata = (n: Negocio, autor: string) => void;
 
@@ -45,7 +53,7 @@ const JANELA: Partial<Readonly<Record<IdAcao, 'contato' | 'qualificar' | 'classi
   registrar_contato: 'contato', qualificar: 'qualificar', classificar: 'classificar', depois_apresentacao: 'depois',
 };
 
-export function BotaoAcao({ negocio, acao, nomeCliente, autor }: Props) {
+export function BotaoAcao({ negocio, acao, nomeCliente, autor, variante = 'cheio' }: Props) {
   const navegar = useNavigate();
   const [janela, setJanela] = useState<Janela | null>(null);
 
@@ -68,8 +76,9 @@ export function BotaoAcao({ negocio, acao, nomeCliente, autor }: Props) {
 
   return (
     <>
-      <button type="button" onClick={clicar} className="clay-primario mt-2.5 w-full rounded-full px-3 py-2 text-sm font-semibold text-white hover:brightness-105 active:translate-y-px">
+      <button type="button" onClick={clicar} className={ESTILO[variante]}>
         {acao.rotulo}
+        {variante === 'suave' ? <ArrowRight size={14} aria-hidden className="shrink-0" /> : null}
       </button>
       {janela ? <JanelaAcao janela={janela} negocio={negocio} nomeCliente={nomeCliente} autor={autor} aoFechar={() => setJanela(null)} /> : null}
     </>

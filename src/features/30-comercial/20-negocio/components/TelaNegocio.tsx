@@ -18,6 +18,9 @@ import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { PedidoNoNegocio } from '../../80-fila/components/PedidoNoNegocio';
 import { BarraEtapas } from './BarraEtapas';
+import { Destaques } from './Destaques';
+import { SeletorStatus } from '../../10-funil/components/SeletorStatus';
+import { codigoDoNegocio } from '../../00-base/funis';
 import { Historico } from './Historico';
 import { ResumoLateral } from './ResumoLateral';
 import { agoraNaLoja } from '@/lib/formato';
@@ -45,22 +48,27 @@ function ConfirmarEtapa({ n, etapa, aoConfirmar, aoCancelar }: { readonly n: Neg
   );
 }
 
+/** Nome grande; tipo, etapa e código como linha de apoio; status e próximo passo à mão. */
 function Cabecalho({ negocio, nome, autor, aoPerder }: { readonly negocio: Negocio; readonly nome: string; readonly autor: string; readonly aoPerder: () => void }) {
   const aberto = negocio.situacao === 'aberto';
   const acao = aberto ? acaoPrincipal(negocio, agoraNaLoja()) : null;
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold">{nome}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-texto-suave">
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-texto-suave">
           <Etiqueta tom={negocio.tipo === 'planejados' ? 'primaria' : 'petroleo'}>{negocio.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</Etiqueta>
+          <span>{ROTULO_ETAPA[negocio.etapa]}</span>
+          <span aria-hidden>·</span>
+          <span className="font-mono">{codigoDoNegocio(negocio)}</span>
           {negocio.situacao === 'ganho' ? <Etiqueta tom="sucesso">Ganho</Etiqueta> : null}
           {negocio.situacao === 'perdido' ? <Etiqueta tom="erro">Perdido: {negocio.motivoPerda}</Etiqueta> : null}
         </p>
+        <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance">{nome}</h1>
+        <div className="mt-2.5"><SeletorStatus negocio={negocio} nomeCliente={nome} autor={autor} /></div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {acao ? <div className="w-60 [&>button]:mt-0"><BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={autor} /></div> : null}
-        {aberto ? <Botao variante="secundario" onClick={aoPerder}>Marcar como perdido</Botao> : null}
+        {aberto ? <Botao variante="fantasma" className="text-texto-suave" onClick={aoPerder}>Marcar como perdido</Botao> : null}
+        {acao ? <div className="w-64 [&>button]:mt-0"><BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={autor} /></div> : null}
       </div>
     </header>
   );
@@ -87,7 +95,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
   const edita = pode(perfil, 'funil', true);
 
   return (
-    <section className="flex w-full flex-col gap-4">
+    <section className="flex w-full flex-col gap-5">
       <Link to={volta.para} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {volta.rotulo}</Link>
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados." />}
       <PedidoNoNegocio negocio={negocio} perfil={perfil} />
@@ -102,7 +110,8 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
       <BarraEtapas negocio={negocio} aoEscolher={escolher} />
       {destino ? <ConfirmarEtapa n={negocio} etapa={destino} aoCancelar={() => setDestino(null)} aoConfirmar={() => { irPara(negocio.id, destino, perfil.nome); setDestino(null); }} /> : null}
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <Destaques negocio={negocio} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Historico negocio={negocio} autor={perfil.nome} />
         <ResumoLateral negocio={negocio} cliente={cliente} autor={perfil.nome} />
       </div>

@@ -897,6 +897,16 @@ html.lenis body {
   outline: 2px solid var(--cor-primaria);
   outline-offset: 2px;
 }
+/* Card que já pousou (ou que ficou para trás no arraste) não repete a entrada em cascata. */
+.cartao-quieto,
+.cartao-origem {
+  animation: none;
+}
+/* Menu "⋯" aberto passa por cima dos cards de baixo. */
+.cartao-funil:has([role='menu']) {
+  position: relative;
+  z-index: 30;
+}
 .cartao-origem,
 .cartao-origem:hover {
   transform: none;

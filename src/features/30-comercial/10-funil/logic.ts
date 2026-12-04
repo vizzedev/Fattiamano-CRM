@@ -144,3 +144,84 @@ export function vizinhasNoFunil(etapas: readonly Etapa[], etapa: Etapa): { reado
   if (i < 0) return {};
   return { antes: i > 0 ? etapas.at(i - 1) : undefined, depois: etapas.at(i + 1) };
 }
+
+/**
+ * Cards de uma coluna na ordem em que aparecem: primeiro os que têm posição manual (menor em cima),
+ * depois os outros na ordem em que vieram (mais novos primeiro). A ordem é estável.
+ */
+export function ordenarNaColuna<T extends { readonly posicao?: number | undefined }>(lista: readonly T[]): T[] {
+  return lista
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => {
+      const pa = a.item.posicao;
+      const pb = b.item.posicao;
+      if (pa !== undefined && pb !== undefined) return pa - pb || a.i - b.i;
+      if (pa !== undefined) return -1;
+      if (pb !== undefined) return 1;
+      return a.i - b.i;
+    })
+    .map(({ item }) => item);
+}
+
+const PASSO = 1024;
+const FOLGA_MINIMA = 1e-6;
+
+/** Renumera a coluna inteira (com o card já no lugar novo), de PASSO em PASSO. */
+function renumerar(ids: readonly string[]): Map<string, number> {
+  return new Map(ids.map((id, i) => [id, (i + 1) * PASSO]));
+}
+
+/**
+ * Posições a gravar quando o card `id` é solto na posição `indice` de uma coluna. `coluna` é a
+ * coluna de destino já ordenada, sem o card arrastado. Quase sempre só o card muda (ganha um número
+ * entre os vizinhos); a coluna inteira é renumerada só quando um vizinho ainda não tem posição ou
+ * não sobra espaço entre os dois.
+ */
+export function posicoesAoSoltar(coluna: readonly { readonly id: string; readonly posicao?: number | undefined }[], id: string, indice: number): Map<string, number> {
+  const i = Math.max(0, Math.min(indice, coluna.length));
+  const antes = coluna[i - 1];
+  const depois = coluna[i];
+  const ids = [...coluna.slice(0, i).map((c) => c.id), id, ...coluna.slice(i).map((c) => c.id)];
+  if (antes === undefined && depois === undefined) return new Map([[id, PASSO]]);
+  if (antes === undefined) return depois?.posicao !== undefined ? new Map([[id, depois.posicao - PASSO]]) : renumerar(ids);
+  if (antes.posicao === undefined) return renumerar(ids);
+  if (depois === undefined || depois.posicao === undefined) return new Map([[id, antes.posicao + PASSO]]);
+  const meio = (antes.posicao + depois.posicao) / 2;
+  return depois.posicao - antes.posicao > FOLGA_MINIMA ? new Map([[id, meio]]) : renumerar(ids);
+}
+
+/**
+ * Posições ao soltar `id` na coluna (já na ordem da tela, podendo conter o próprio card). Se ele cai
+ * no mesmo lugar de onde saiu, não muda nada.
+ */
+export function reposicionar(coluna: readonly { readonly id: string; readonly posicao?: number | undefined }[], id: string, indice: number): Map<string, number> {
+  const de = coluna.findIndex((c) => c.id === id);
+  const sem = coluna.filter((c) => c.id !== id);
+  if (de === Math.max(0, Math.min(indice, sem.length))) return new Map();
+  return posicoesAoSoltar(sem, id, indice);
+}
+
+const DIA_MS = 86_400_000;
+
+/** Dias inteiros de `hoje` até `iso` (negativo = passou). Datas 'AAAA-MM-DD…'. */
+export function diasAte(iso: string, hoje: string): number {
+  return Math.round((Date.parse(iso.slice(0, 10)) - Date.parse(hoje.slice(0, 10))) / DIA_MS);
+}
+
+/** Tempo curto para o card: "hoje", "9d", "2m", "1a"; o que já passou ganha "há". */
+export function tempoCurto(iso: string, hoje: string): string {
+  const d = diasAte(iso, hoje);
+  if (d === 0) return 'hoje';
+  const n = Math.abs(d);
+  const texto = n < 60 ? `${n}d` : n < 365 ? `${Math.round(n / 30)}m` : `${Math.round(n / 365)}a`;
+  return d < 0 ? `há ${texto}` : texto;
+}
+
+/** Dia curto de um compromisso: "hoje", "amanhã", "ontem" ou "05/12". */
+export function diaCurto(iso: string, hoje: string): string {
+  const d = diasAte(iso, hoje);
+  if (d === 0) return 'hoje';
+  if (d === 1) return 'amanhã';
+  if (d === -1) return 'ontem';
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+}
