@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 import { brl } from '@/lib/formato';
+import { useContagem } from '@/lib/useContagem';
 import { FUNIS, ROTULO_FUNIL, type Funil } from '../../00-base/funis';
 import type { Visao } from '../logic';
 import { Segmentado } from './Segmentado';
@@ -18,9 +19,14 @@ interface Props {
 }
 
 export function BarraFunil({ carteira, bloqueados }: Props) {
+  const contando = useContagem(carteira);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p className="leading-tight"><span className="block text-[11px] tracking-wide text-texto-suave uppercase">Em carteira</span><strong className="tabular-nums">{brl(carteira)}</strong></p>
+      <p className="leading-tight">
+        <span className="block text-[11px] tracking-wide text-texto-suave uppercase">Em carteira</span>
+        {/* O leitor de tela lê só o total; os números subindo são só para a vista. */}
+        <strong className="tabular-nums"><span className="sr-only">{brl(carteira)}</span><span aria-hidden>{brl(contando)}</span></strong>
+      </p>
       {bloqueados > 0 ? <span className="flex h-8 items-center gap-1.5 rounded-full bg-alerta/15 px-3 text-sm font-semibold text-alerta" title="Cards bloqueados"><Lock size={14} aria-hidden /> {bloqueados} bloqueado{bloqueados > 1 ? 's' : ''}</span> : null}
     </div>
   );

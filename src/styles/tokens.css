@@ -985,8 +985,9 @@ html.lenis body {
   overflow-x: hidden;
 }
 
-/* Colunas do funil (experimento): cor da etapa em variáveis. Com mouse, a coluna fica neutra e a cor
- * da etapa aparece no hover, ou quando um card arrastado está em cima dela. No toque, sempre colorida. */
+/* Colunas do funil: o cabeçalho tem sempre a cor da etapa. Com mouse, o fundo fica neutro e, no hover
+ * (ou com um card arrastado por cima), a cor da etapa enche a coluna de cima para baixo, saindo do
+ * cabeçalho. No toque, o fundo já vem colorido. */
 .coluna-neutra {
   background-color: var(--col-cor);
 }
@@ -995,22 +996,27 @@ html.lenis body {
 }
 @media (hover: hover) {
   .coluna-neutra {
+    isolation: isolate;
     background-color: var(--clay-neutro);
-    transition: background-color 0.45s ease, box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease, transform 0.35s var(--mov-momento);
   }
-  .coluna-neutra .cabeca-etapa {
-    background-color: var(--clay-neutro-forte);
-    transition: background-color 0.45s ease, transform 0.55s var(--mov-momento), box-shadow 0.55s var(--mov-momento), filter 0.4s ease;
+  .coluna-neutra::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, var(--col-cor-forte) -30%, var(--col-cor) 22%);
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 1.75rem);
+    transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.4s ease 0.1s;
+    pointer-events: none;
   }
-  .coluna-neutra:hover,
-  .coluna-neutra:focus-within,
-  .coluna-neutra.coluna-aceita {
-    background-color: var(--col-cor);
-  }
-  .coluna-neutra:hover .cabeca-etapa,
-  .coluna-neutra:focus-within .cabeca-etapa,
-  .coluna-neutra.coluna-aceita .cabeca-etapa {
-    background-color: var(--col-cor-forte);
+  .coluna-neutra:hover::before,
+  .coluna-neutra:focus-within::before,
+  .coluna-neutra.coluna-aceita::before {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 1.75rem);
+    transition: clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
   }
 }
 
@@ -1120,6 +1126,10 @@ html.lenis body {
   .segmento-marca,
   .recolhivel {
     transition: none;
+  }
+  .coluna-neutra::before {
+    clip-path: none;
+    transition: opacity 0.2s ease;
   }
   .cartao-funil,
   .cartao-funil:hover,

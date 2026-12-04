@@ -34,3 +34,5 @@
 | 2026-12-04 | Card solto em outra coluna fica no destino enquanto a confirmação (ou a janela de agendar/assinar) está aberta; cancelar faz o card voltar voando para a origem | Card volta à origem e espera a confirmação | Retorno do usuário no app de teste |
 | 2026-12-04 | Painel lateral do negócio entra de fora da tela com embalo e conteúdo em cascata; ao fechar, sai acelerando antes de a rota mudar | Deslizar curto (32 px) e sumir na hora | Pedido do usuário |
 | 2026-12-04 | Seletores Todos/Pessoas e Kanban/Tabela em tom neutro (--clay-neutro): trilho branco quebrado e opção branca no tema claro, chumbo no escuro | Menta e azul pastel | Pedido do usuário |
+| 2026-12-04 | Colunas do funil: cabeçalho sempre com a cor da etapa; fundo neutro que se enche de cor de cima para baixo no hover (só com mouse) | Coluna inteira neutra até o hover | Retorno do usuário sobre o experimento |
+| 2026-12-04 | Valor "Em carteira" (funil e painéis de gestão) conta subindo até o total ao abrir a tela; leitor de tela lê só o total | Valor fixo | Pedido do usuário |

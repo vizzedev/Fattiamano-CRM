@@ -17,6 +17,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário (senha com botão de olho para mostrar) | src/components/ui/Campo.tsx | nao-verificado |
 | FTT-00-00-70-200A | Núcleo › Utilidades › Máscaras de digitação (moeda, CPF/CNPJ, telefone) e leitura dos valores | src/lib/mascaras.ts | nao-verificado |
 | FTT-00-00-70-300A | Núcleo › Utilidades › Campo com máscara controlado (mantém o cursor no lugar ao formatar) | src/lib/useMascara.ts | nao-verificado |
+| FTT-00-00-70-310A | Núcleo › Utilidades › Número que conta até o valor (ao entrar na página e quando o valor muda) | src/lib/useContagem.ts | nao-verificado |
 | FTT-00-00-70-700A | Núcleo › Utilidades › Testes das máscaras de digitação | src/lib/mascaras.test.ts | nao-verificado |
 | FTT-00-10-70-400A | Núcleo › Design system › Campo de moeda (R$ com separador de milhar enquanto digita) | src/components/ui/CampoMoeda.tsx | nao-verificado |
 | FTT-00-10-80-400A | Núcleo › Design system › Campos com máscara de CPF/CNPJ e telefone (para formulários lidos por FormData) | src/components/ui/CampoMascarado.tsx | nao-verificado |
