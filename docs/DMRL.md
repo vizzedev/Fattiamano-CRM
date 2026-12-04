@@ -217,6 +217,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-05-700A | Comercial › Funil › Testes do contexto na URL, das colunas por status e da regra de mudar de etapa | src/features/30-comercial/10-funil/logic.test.ts | nao-verificado |
 | FTT-30-10-06-300A | Comercial › Funil › Contexto do funil no endereço (funil, pessoa, visão) e memória da rolagem | src/features/30-comercial/10-funil/useContextoFunil.ts | nao-verificado |
 | FTT-30-10-07-300A | Comercial › Funil › Movimento entre o funil e o workspace da etapa, e entre workspaces | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
+| FTT-30-10-08-300A | Comercial › Funil › Quadro de colunas que vai até o fim da tela | src/features/30-comercial/10-funil/useAteOFundo.ts | nao-verificado |
 | FTT-30-10-15-400A | Comercial › Funil › Coluna da etapa (cabeçalho que abre o workspace, SLA, cards) | src/features/30-comercial/10-funil/components/ColunaFunil.tsx | nao-verificado |
 | FTT-30-10-25-400A | Comercial › Funil › Trilha do workspace ("← Funil comercial / Etapa") e atalho para as etapas vizinhas (também pelas setas do teclado) | src/features/30-comercial/10-funil/components/TrilhaEtapa.tsx | nao-verificado |
 | FTT-30-10-35-400A | Comercial › Funil › Coluna de status dentro do workspace da etapa | src/features/30-comercial/10-funil/components/ColunaStatus.tsx | nao-verificado |

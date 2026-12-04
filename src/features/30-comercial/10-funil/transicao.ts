@@ -154,6 +154,7 @@ function blocosDaPagina(raiz: HTMLElement): HTMLElement[] {
 /** A página atual sai para o lado oposto ao destino. */
 export async function sairDaPagina(raiz: HTMLElement | null, sentido: Sentido): Promise<void> {
   if (raiz === null || menosMovimento()) return;
+  raiz.setAttribute('data-paginando', '');
   const animacoes = blocosDaPagina(raiz).map((el, i) => el.animate(
     [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate3d(${-sentido * 48}px, 0, 0)` }],
     { duration: 200, delay: Math.min(i, 6) * 18, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
@@ -167,13 +168,17 @@ export function entrarNaPagina(raiz: HTMLElement | null, sentido: Sentido): void
   const blocos = blocosDaPagina(raiz);
   for (const el of blocos) for (const a of el.getAnimations()) a.cancel(); // tira o "sumido" da saída
   if (menosMovimento()) return;
+  raiz.setAttribute('data-paginando', '');
+  const animacoes: Animation[] = [];
   blocos.forEach((el, i) => {
     const atraso = Math.min(i, 8) * 45;
-    el.animate([{ opacity: 0, transform: `translate3d(${sentido * 64}px, 0, 0)` }, { opacity: 1, transform: 'none' }], { duration: 520, delay: atraso, easing: MOMENTO, fill: 'backwards' });
+    animacoes.push(el.animate([{ opacity: 0, transform: `translate3d(${sentido * 64}px, 0, 0)` }, { opacity: 1, transform: 'none' }], { duration: 520, delay: atraso, easing: MOMENTO, fill: 'backwards' }));
     [...el.querySelectorAll<HTMLElement>('.cascata > *')].slice(0, 12).forEach((card, j) => {
-      card.animate([{ opacity: 0, transform: `translate3d(${sentido * 28}px, 10px, 0)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: atraso + 90 + j * 35, easing: MOMENTO, fill: 'backwards' });
+      animacoes.push(card.animate([{ opacity: 0, transform: `translate3d(${sentido * 28}px, 10px, 0)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: atraso + 90 + j * 35, easing: MOMENTO, fill: 'backwards' }));
     });
   });
+  // Enquanto as colunas entram de lado, o quadro não mostra barra de rolagem.
+  void Promise.all(animacoes.map((a) => a.finished.catch(() => undefined))).then(() => raiz.removeAttribute('data-paginando'));
 }
 
 /**

@@ -813,29 +813,42 @@ html.lenis body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  transition: transform 0.35s var(--mov-momento), box-shadow 0.35s var(--mov-momento), filter 0.2s ease;
+  transition: transform 0.55s var(--mov-momento), box-shadow 0.55s var(--mov-momento), filter 0.4s ease;
 }
+/* Dois feixes de luz atravessam a pílula em tempos diferentes: um largo e suave na frente, um fino
+ * e mais forte logo atrás, que alcança o primeiro no fim (dá a sensação de impulso). */
+.cabeca-etapa::before,
 .cabeca-etapa::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -20% 0;
   z-index: -1;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
-  transform: translateX(-120%);
   pointer-events: none;
+  transform: translateX(-130%) skewX(-18deg);
+  transition: none;
+}
+.cabeca-etapa::before {
+  background: linear-gradient(90deg, transparent 20%, rgb(255 255 255 / 0.32) 50%, transparent 80%);
+}
+.cabeca-etapa::after {
+  background: linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.7) 50%, transparent 58%);
 }
 .cabeca-etapa:hover {
   transform: translateY(-2px);
   filter: saturate(1.15);
-  box-shadow: 0 12px 22px -10px rgb(56 61 75 / 0.4), inset 0 2px 3px rgb(255 255 255 / 0.6), inset 0 -2px 4px rgb(56 61 75 / 0.08);
+  box-shadow: 0 14px 24px -12px rgb(56 61 75 / 0.42), inset 0 2px 3px rgb(255 255 255 / 0.6), inset 0 -2px 4px rgb(56 61 75 / 0.08);
+}
+.cabeca-etapa:hover::before {
+  transform: translateX(130%) skewX(-18deg);
+  transition: transform 1.15s cubic-bezier(0.45, 0, 0.2, 1) 0.05s;
 }
 .cabeca-etapa:hover::after {
-  transform: translateX(120%);
-  transition: transform 0.7s var(--mov-momento);
+  transform: translateX(130%) skewX(-18deg);
+  transition: transform 0.95s cubic-bezier(0.6, 0, 0.15, 1) 0.22s;
 }
 .cabeca-etapa .cabeca-etapa-seta {
   transform: translateX(-6px);
-  transition: opacity 0.25s ease, transform 0.35s var(--mov-momento);
+  transition: opacity 0.35s ease, transform 0.55s var(--mov-momento) 0.08s;
 }
 .cabeca-etapa:hover .cabeca-etapa-seta,
 .cabeca-etapa:focus-visible .cabeca-etapa-seta {
@@ -843,7 +856,7 @@ html.lenis body {
   transform: none;
 }
 .cabeca-etapa .cabeca-etapa-conta {
-  transition: transform 0.35s var(--mov-momento);
+  transition: transform 0.55s var(--mov-momento) 0.12s;
 }
 .cabeca-etapa:hover .cabeca-etapa-conta {
   transform: scale(1.1);
@@ -862,6 +875,15 @@ html.lenis body {
 .sem-entrada-dupla,
 .sem-entrada-dupla * {
   animation: none !important;
+}
+
+/* Paginação entre workspaces: enquanto a página entra de lado, nada abre barra de rolagem. */
+[data-paginando] {
+  overflow-x: clip;
+  overflow-clip-margin: 2rem;
+}
+[data-paginando] .deslizar-x {
+  overflow-x: hidden;
 }
 
 /* Controle segmentado (pessoas, visão): a marca desliza até a opção escolhida. */
@@ -913,6 +935,7 @@ html.lenis body {
   .cabeca-etapa:hover .cabeca-etapa-conta {
     transform: none;
   }
+  .cabeca-etapa::before,
   .cabeca-etapa::after {
     display: none;
   }

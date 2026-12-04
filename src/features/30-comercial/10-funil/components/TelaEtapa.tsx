@@ -22,6 +22,7 @@ import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, vizinhasNoFunil, type Faixa } from '../logic';
 import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
 import { useContextoFunil } from '../useContextoFunil';
+import { useAteOFundo } from '../useAteOFundo';
 import { ColunaStatus } from './ColunaStatus';
 import { Dialogo } from './Dialogo';
 import { FiltroPessoas, LinhaDeFiltros, SeletorVisao } from './FiltrosFunil';
@@ -176,9 +177,11 @@ interface PropsQuadro {
 /** Colunas por status (cada uma anda na paginação) ou tabela. */
 function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: PropsQuadro) {
   const { clientes } = useComercial();
+  const quadro = useRef<HTMLDivElement>(null);
+  useAteOFundo(quadro, `${etapa}-${visao}`);
   if (visao === 'tabela') return <div data-pag><TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /></div>;
   return (
-    <div className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(16.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+    <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(15rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
       {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
         <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} soltar={acoes.soltar} abrir={abrir} />
       ))}

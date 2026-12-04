@@ -18,6 +18,7 @@ import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { abrirEtapa, useEntrouPorTransicao } from '../transicao';
 import { useContextoFunil, useMemoriaDeRolagem } from '../useContextoFunil';
+import { useAteOFundo } from '../useAteOFundo';
 import { ColunaFunil } from './ColunaFunil';
 import { BarraFunil, FiltroPessoas, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './FiltrosFunil';
 import { ParaHoje } from './ParaHoje';
@@ -36,6 +37,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
   const carteira = visiveis.filter((n) => n.situacao === 'aberto').reduce((s, n) => s + (propostaDoNegocio(n, config.parametros)?.negociado ?? 0), 0);
   useMemoriaDeRolagem(`ftt-funil:${ctx.busca}`, quadro);
+  useAteOFundo(quadro, ctx.visao);
 
   function mover(negocioId: string, etapa: Etapa) {
     const n = negocios.find((x) => x.id === negocioId);
