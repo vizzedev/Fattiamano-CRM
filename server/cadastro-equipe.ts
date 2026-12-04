@@ -36,7 +36,8 @@ export function acharCadastroLivre(cadastros: readonly Cadastro[], tipo: TipoEqu
 export class ErroCadastro extends Error {}
 
 export async function lerCadastros(adm: SupabaseClient): Promise<Cadastro[]> {
-  const { data, error } = await adm.from('profissionais').select('id, tipo, nome, email, perfil_id, ativo').in('tipo', TIPOS_EQUIPE).order('nome');
+  // Filtra pelo que não é equipe: assim funciona mesmo antes de o banco ter os tipos de gerente.
+  const { data, error } = await adm.from('profissionais').select('id, tipo, nome, email, perfil_id, ativo').not('tipo', 'in', '(arquiteto,indicador)').order('nome');
   if (error !== null) throw new ErroCadastro(`Não foi possível ler o cadastro da equipe: ${error.message}`);
   return z.array(cadastroSchema).parse(data);
 }
@@ -80,6 +81,6 @@ export async function ligarAoCadastro(adm: SupabaseClient, p: PedidoLigacao): Pr
 
 /** Solta o login de todos os cadastros da equipe (o cadastro continua, só fica sem login). */
 export async function soltarDoCadastro(adm: SupabaseClient, perfilId: string): Promise<void> {
-  const { error } = await adm.from('profissionais').update({ perfil_id: null }).eq('perfil_id', perfilId).in('tipo', TIPOS_EQUIPE);
+  const { error } = await adm.from('profissionais').update({ perfil_id: null }).eq('perfil_id', perfilId).not('tipo', 'in', '(arquiteto,indicador)');
   if (error !== null) throw new ErroCadastro(error.message);
 }
