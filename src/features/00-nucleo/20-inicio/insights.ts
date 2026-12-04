@@ -12,7 +12,7 @@ export interface Dica {
   readonly papeis: readonly Papel[];
 }
 
-const COMERCIAL: readonly Papel[] = ['diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'supervisao_tecnica'];
+const COMERCIAL: readonly Papel[] = ['diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'gerente_projetos', 'supervisao_tecnica'];
 const GESTAO: readonly Papel[] = ['diretoria', 'gerente_comercial'];
 
 export const DICAS: readonly Dica[] = [

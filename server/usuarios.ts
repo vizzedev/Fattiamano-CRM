@@ -13,12 +13,12 @@ import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 
 const PAPEIS = [
-  'diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'supervisao_tecnica', 'financeiro', 'coordenacao_pos_venda', 'montador',
+  'diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'gerente_projetos', 'supervisao_tecnica', 'financeiro', 'coordenacao_pos_venda', 'montador',
 ] as const;
 type Papel = (typeof PAPEIS)[number];
 
 /** Quem tem papel de vendedor ou projetista ganha (ou é ligado a) um cadastro em profissionais. */
-const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vendedor: 'vendedora', projetista: 'projetista' };
+const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vendedor: 'vendedora', projetista: 'projetista', gerente_projetos: 'projetista' };
 const BANIDO = '876000h'; // ~100 anos: login desativado
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
 const DIGITOS = '23456789';

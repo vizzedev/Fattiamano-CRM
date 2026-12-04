@@ -18,7 +18,7 @@ import { ABAS_FILA, naAba, ordenarFila, ROTULO_ABA, ROTULO_SITUACAO, situacaoDoP
 import { rotuloVersao } from '../../00-base/logic';
 
 /** Gestão da fila: passa o pedido para qualquer projetista. */
-const GESTAO_FILA: ReadonlySet<string> = new Set(['diretoria', 'gerente_comercial', 'supervisao_tecnica']);
+const GESTAO_FILA: ReadonlySet<string> = new Set(['diretoria', 'gerente_comercial', 'gerente_projetos', 'supervisao_tecnica']);
 
 interface Contexto {
   readonly perfil: Perfil;

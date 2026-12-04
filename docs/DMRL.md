@@ -55,6 +55,9 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-10-20-00-600A | Identidade e acesso › Usuários e permissões › Dados do login, troca de senha e matriz de ver/editar por perfil | supabase/migrations/20261203000005_usuarios_permissoes.sql | nao-verificado |
 | FTT-10-20-00-700A | Identidade e acesso › Permissões › Testes da matriz (regra e igualdade com o banco) | src/features/10-acesso/20-permissoes/matriz.test.ts | nao-verificado |
 | FTT-10-20-00-720A | Identidade e acesso › Usuários e permissões › Testes da matriz de permissões e da troca de senha | supabase/testes/50_usuarios_permissoes.sql | nao-verificado |
+| FTT-10-20-00-610A | Identidade e acesso › Permissões › Perfil "Gerente de projetos" (novo valor do papel) | supabase/migrations/20261204000008_papel_gerente_projetos.sql | nao-verificado |
+| FTT-10-20-00-620A | Identidade e acesso › Permissões › Gerente de projetos: vê o comercial, comanda a fila e o Promob | supabase/migrations/20261204000009_gerente_projetos.sql | nao-verificado |
+| FTT-10-20-00-730A | Identidade e acesso › Permissões › Testes do perfil Gerente de projetos | supabase/testes/80_gerente_projetos.sql | nao-verificado |
 | FTT-10-30-00-300A | Identidade e acesso › Usuários › Chamadas à API de logins (servidor do app) e modo protótipo | src/features/10-acesso/30-usuarios/api.ts | nao-verificado |
 | FTT-10-30-00-400A | Identidade e acesso › Usuários › Tela "Usuários e acessos" (só diretoria) | src/features/10-acesso/30-usuarios/components/TelaUsuarios.tsx | nao-verificado |
 | FTT-10-30-00-410A | Identidade e acesso › Usuários › Formulário de novo login (senha digitada ou gerada) e cartão da senha | src/features/10-acesso/30-usuarios/components/FormNovoUsuario.tsx | nao-verificado |

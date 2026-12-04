@@ -52,7 +52,7 @@ export interface LinhaPermissao {
   readonly parametros: boolean;
 }
 
-const VE_TODOS: ReadonlySet<Papel> = new Set(['diretoria', 'gerente_comercial', 'projetista', 'supervisao_tecnica']);
+const VE_TODOS: ReadonlySet<Papel> = new Set(['diretoria', 'gerente_comercial', 'projetista', 'gerente_projetos', 'supervisao_tecnica']);
 const GESTAO: ReadonlySet<Papel> = new Set(['diretoria', 'gerente_comercial']);
 const DEGRAUS_ALCADA = [100, 15, 5] as const;
 

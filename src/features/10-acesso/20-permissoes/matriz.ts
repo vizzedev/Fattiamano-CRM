@@ -59,6 +59,10 @@ const PADRAO: Readonly<Record<Exclude<Papel, 'diretoria'>, Acessos>> = {
     funil: E, agenda: E, rotina: E, clientes: V, especificadores: V, mesa: V, orcamentos: V,
     fila: E, briefing: E, modelo_briefing: V, promob: E, cores: V,
   },
+  gerente_projetos: {
+    funil: V, agenda: E, rotina: V, clientes: V, especificadores: V, mesa: V, orcamentos: V,
+    fila: E, briefing: E, modelo_briefing: E, promob: E, cores: E, avisos: E,
+  },
   supervisao_tecnica: {
     funil: V, agenda: V, rotina: V, clientes: V, especificadores: V, mesa: V, orcamentos: V,
     fila: E, briefing: E, modelo_briefing: E, promob: E, cores: E,

@@ -7,7 +7,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { acessosPadrao, niveisDe, nivelDe, pode, PAPEIS_DA_MATRIZ, RECURSOS } from './matriz';
 
-const MIGRACAO = readFileSync(new URL('../../../../supabase/migrations/20261203000005_usuarios_permissoes.sql', import.meta.url), 'utf8');
+const ler = (arquivo: string): string => readFileSync(new URL(`../../../../supabase/migrations/${arquivo}`, import.meta.url), 'utf8');
+const semente = (sql: string): string => sql.slice(sql.indexOf('insert into public.permissoes'));
+/** Todas as migrações que semeiam a matriz de partida. */
+const SEMENTES = [ler('20261203000005_usuarios_permissoes.sql'), ler('20261204000009_gerente_projetos.sql')].map(semente).join('\n');
 
 describe('pode', () => {
   it('diretoria pode tudo, mesmo sem matriz', () => {
@@ -28,8 +31,7 @@ describe('pode', () => {
 
 describe('matriz de partida', () => {
   it('é igual à semeada na migração do banco', () => {
-    const semente = MIGRACAO.slice(MIGRACAO.indexOf('insert into public.permissoes'));
-    const doBanco = [...semente.matchAll(/\('([a-z_]+)', '([a-z_]+)', '(ver|editar)'\)/g)].map((m) => `${m[1]}:${m[2]}:${m[3]}`).sort();
+    const doBanco = [...SEMENTES.matchAll(/\('([a-z_]+)', '([a-z_]+)', '(ver|editar)'\)/g)].map((m) => `${m[1]}:${m[2]}:${m[3]}`).sort();
     const doApp = PAPEIS_DA_MATRIZ.flatMap((p) => Object.entries(acessosPadrao(p)).map(([r, n]) => `${p}:${r}:${n}`)).sort();
     expect(doApp).toEqual(doBanco);
   });
