@@ -200,3 +200,28 @@ export function reposicionar(coluna: readonly { readonly id: string; readonly po
   if (de === Math.max(0, Math.min(indice, sem.length))) return new Map();
   return posicoesAoSoltar(sem, id, indice);
 }
+
+const DIA_MS = 86_400_000;
+
+/** Dias inteiros de `hoje` até `iso` (negativo = passou). Datas 'AAAA-MM-DD…'. */
+export function diasAte(iso: string, hoje: string): number {
+  return Math.round((Date.parse(iso.slice(0, 10)) - Date.parse(hoje.slice(0, 10))) / DIA_MS);
+}
+
+/** Tempo curto para o card: "hoje", "9d", "2m", "1a"; o que já passou ganha "há". */
+export function tempoCurto(iso: string, hoje: string): string {
+  const d = diasAte(iso, hoje);
+  if (d === 0) return 'hoje';
+  const n = Math.abs(d);
+  const texto = n < 60 ? `${n}d` : n < 365 ? `${Math.round(n / 30)}m` : `${Math.round(n / 365)}a`;
+  return d < 0 ? `há ${texto}` : texto;
+}
+
+/** Dia curto de um compromisso: "hoje", "amanhã", "ontem" ou "05/12". */
+export function diaCurto(iso: string, hoje: string): string {
+  const d = diasAte(iso, hoje);
+  if (d === 0) return 'hoje';
+  if (d === 1) return 'amanhã';
+  if (d === -1) return 'ontem';
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+}

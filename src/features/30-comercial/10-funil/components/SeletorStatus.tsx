@@ -81,6 +81,17 @@ export function useTrocaDeStatus(autor: string): TrocaDeStatus {
   return { escolher, janelas };
 }
 
+/** Status só para ler (no card): a troca fica no workspace da etapa e na tela do negócio. */
+export function ChipStatus({ negocio }: { readonly negocio: Negocio }) {
+  const status = statusDoNegocio(negocio);
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${COR[TOM_STATUS[status]]}`}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      {ROTULO_STATUS[status]}
+    </span>
+  );
+}
+
 export function SeletorStatus({ negocio, nomeCliente, autor }: Props) {
   const { escolher, janelas } = useTrocaDeStatus(autor);
   const status = statusDoNegocio(negocio);

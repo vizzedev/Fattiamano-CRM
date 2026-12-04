@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from '../00-base/exemplos';
 import { checarMudancaDeEtapa } from '../00-base/logic';
 import { ETAPAS_PLANEJADOS, type Compromisso, type Negocio } from '../00-base/schemas';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar } from './logic';
+import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto } from './logic';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
 if (!primeiro) throw new Error('Exemplos vazios');
@@ -137,5 +137,20 @@ describe('reposicionar', () => {
   });
   it('card de outra coluna entra entre dois', () => {
     expect(reposicionar(col, 'x', 1)).toEqual(new Map([['x', 1536]]));
+  });
+});
+
+describe('tempo curto do card', () => {
+  const hoje = '2026-12-04';
+  it('dias, meses e anos', () => {
+    expect(tempoCurto('2026-12-04', hoje)).toBe('hoje');
+    expect(tempoCurto('2026-12-13', hoje)).toBe('9d');
+    expect(tempoCurto('2027-02-10', hoje)).toBe('2m');
+    expect(tempoCurto('2028-01-04', hoje)).toBe('1a');
+    expect(tempoCurto('2026-12-01', hoje)).toBe('há 3d');
+  });
+  it('dia do compromisso', () => {
+    expect(diaCurto('2026-12-05T10:00', hoje)).toBe('amanhã');
+    expect(diaCurto('2026-12-20T10:00', hoje)).toBe('20/12');
   });
 });

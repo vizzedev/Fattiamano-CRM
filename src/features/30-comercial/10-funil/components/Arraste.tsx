@@ -11,7 +11,7 @@
  * Pelo teclado: foco no card, Espaço pega, ← → trocam de coluna, ↑ ↓ sobem e descem, Espaço solta,
  * Esc cancela.
  */
-import { createContext, Fragment, useContext, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { createContext, Fragment, useContext, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type SyntheticEvent } from 'react';
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors,
   type Activators, type Announcements, type CollisionDetection, type KeyboardSensorOptions, type DragEndEvent, type DragMoveEvent, type DragOverEvent, type DragStartEvent, type DropAnimation, type KeyboardCoordinateGetter,
@@ -30,9 +30,11 @@ interface EstadoArraste {
   readonly origem: string | null;
   /** Onde o card cai na coluna embaixo (quantos cards ficam acima dele). */
   readonly indice: number;
+  /** Cards que já pousaram: não repetem a entrada em cascata. */
+  readonly quietos: ReadonlySet<string>;
 }
 
-const Contexto = createContext<EstadoArraste>({ ativo: null, sobre: null, motivo: '', altura: 0, pousou: null, habilitado: false, origem: null, indice: 0 });
+const Contexto = createContext<EstadoArraste>({ ativo: null, sobre: null, motivo: '', altura: 0, pousou: null, habilitado: false, origem: null, indice: 0, quietos: new Set() });
 
 /** Primeiro a coluna sob o ponteiro; no teclado (sem ponteiro), a que mais cobre o card. */
 const colisao: CollisionDetection = (args) => {
@@ -132,15 +134,28 @@ const meioDoCard = (e: DragMoveEvent | DragOverEvent): number | null => {
   return r ? r.top + r.height / 2 : null;
 };
 
+let fimDoUltimoArraste = 0;
+
+/** true logo depois de soltar um card: o clique que o navegador dispara ao soltar não abre o card. */
+export function acabouDeArrastar(): boolean {
+  return performance.now() - fimDoUltimoArraste < 300;
+}
+
+/**
+ * Card que acabou de pousar faz o assentamento e depois fica quieto: sem isso, ao sair da classe
+ * de pouso ele repetiria a entrada em cascata da coluna (sumia e voltava).
+ */
 function usePouso() {
   const [pousou, setPousou] = useState<string | null>(null);
+  const [quietos, setQuietos] = useState<ReadonlySet<string>>(() => new Set());
   const relogio = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const marcar = (id: string) => {
     setPousou(id);
+    setQuietos((q) => (q.has(id) ? q : new Set([...q, id])));
     clearTimeout(relogio.current);
     relogio.current = setTimeout(() => setPousou(null), POUSO_MS);
   };
-  return { pousou, marcar };
+  return { pousou, quietos, marcar };
 }
 
 export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colunaDe, flutuante, nomeDoCard, nomeDaColuna, children }: PropsQuadro) {
@@ -151,16 +166,16 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
   const [altura, setAltura] = useState(0);
   const [voltar, setVoltar] = useState(true);
   const [origem, setOrigem] = useState<string | null>(null);
-  const { pousou, marcar } = usePouso();
+  const { pousou, quietos, marcar } = usePouso();
   const motivoSobre = ativo !== null && sobre !== null && sobre !== origem ? motivo(ativo, sobre) : '';
-  const estado = useMemo(() => ({ ativo, sobre, motivo: motivoSobre, altura, pousou, habilitado, origem, indice }), [ativo, sobre, motivoSobre, altura, pousou, habilitado, origem, indice]);
+  const estado = useMemo(() => ({ ativo, sobre, motivo: motivoSobre, altura, pousou, quietos, habilitado, origem, indice }), [ativo, sobre, motivoSobre, altura, pousou, quietos, habilitado, origem, indice]);
   const acompanhar = (e: DragMoveEvent | DragOverEvent) => {
     const alvo = e.over ? String(e.over.id) : null;
     setSobre(alvo);
     const meio = meioDoCard(e);
     if (alvo !== null && meio !== null) setIndice(indiceNaColuna(alvo, String(e.active.id), meio));
   };
-  const parar = () => { setAtivo(null); setSobre(null); setOrigem(null); };
+  const parar = () => { fimDoUltimoArraste = performance.now(); setAtivo(null); setSobre(null); setOrigem(null); };
   const inicio = (e: DragStartEvent) => {
     setAtivo(String(e.active.id));
     setOrigem(colunaDe(String(e.active.id)));
@@ -194,13 +209,14 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
 
 /** Card que pode ser arrastado. Sem quadro em volta (ou sem permissão), fica parado. */
 export function useCartaoArrastavel(id: string) {
-  const { habilitado, ativo, pousou } = useContext(Contexto);
+  const { habilitado, ativo, pousou, quietos } = useContext(Contexto);
   const { setNodeRef, listeners, attributes } = useDraggable({ id, disabled: !habilitado });
+  const estado = ativo === id ? 'cartao-origem' : pousou === id ? 'cartao-pousou' : quietos.has(id) ? 'cartao-quieto' : '';
+  const props: HTMLAttributes<HTMLElement> = habilitado ? { ...listeners, ...attributes, 'aria-roledescription': 'card arrastável' } : {};
   return {
     prender: setNodeRef,
-    props: habilitado ? { ...listeners, ...attributes, 'aria-roledescription': 'card arrastável' } : {},
-    arrastando: ativo === id,
-    pousou: pousou === id,
+    props,
+    estado,
   };
 }
 

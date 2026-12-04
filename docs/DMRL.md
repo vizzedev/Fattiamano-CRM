@@ -134,6 +134,8 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-00-10-320A | Comercial › Base › Ações de cadastro e configuração | src/features/30-comercial/00-base/acoes-cadastro.ts | nao-verificado |
 | FTT-30-00-10-310A | Comercial › Base › Ações sobre negócios (funil, proposta, aprovação, contrato) | src/features/30-comercial/00-base/acoes-negocio.ts | nao-verificado |
 | FTT-30-20-40-400A | Comercial › Negócio › Alterar quem trouxe o contato | src/features/30-comercial/20-negocio/components/EditarCaptacao.tsx | nao-verificado |
+| FTT-30-20-50-400A | Comercial › Negócio › Destaques (valor, próximo passo, prazo da etapa e quem cuida) | src/features/30-comercial/20-negocio/components/Destaques.tsx | nao-verificado |
+| FTT-30-00-20-420A | Comercial › Base › Avatar com iniciais (quem cuida do card, pessoas do negócio) | src/features/30-comercial/00-base/components/Avatar.tsx | nao-verificado |
 | FTT-30-30-60-400A | Comercial › Negociação › Cronograma de pagamento | src/features/30-comercial/30-negociacao/components/Cronograma.tsx | nao-verificado |
 | FTT-30-30-70-400A | Comercial › Negociação › DRE do negócio (oculto por padrão) | src/features/30-comercial/30-negociacao/components/PainelDre.tsx | nao-verificado |
 | FTT-30-30-50-400A | Comercial › Negociação › Configuração do pagamento | src/features/30-comercial/30-negociacao/components/PainelPagamento.tsx | nao-verificado |
