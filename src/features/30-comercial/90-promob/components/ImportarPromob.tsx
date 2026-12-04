@@ -132,12 +132,15 @@ export function BotoesImportar({ imp }: { readonly imp: Importacao }) {
 }
 
 /** Área que aceita soltar os arquivos; destaca enquanto a pessoa arrasta por cima. */
+/** Só arquivos vindos do computador; arrastar um ambiente para mudar a ordem não é importação. */
+const comArquivos = (e: DragEvent): boolean => e.dataTransfer.types.includes('Files');
+
 export function AreaSoltar({ imp, ativa, children }: { readonly imp: Importacao; readonly ativa: boolean; readonly children: ReactNode }) {
   const [porCima, setPorCima] = useState(false);
   if (!ativa) return <>{children}</>;
-  const soltar = (e: DragEvent) => { e.preventDefault(); setPorCima(false); void imp.arquivos([...e.dataTransfer.files]); };
+  const soltar = (e: DragEvent) => { if (!comArquivos(e)) return; e.preventDefault(); setPorCima(false); void imp.arquivos([...e.dataTransfer.files]); };
   return (
-    <div onDragOver={(e) => { e.preventDefault(); setPorCima(true); }} onDragLeave={() => setPorCima(false)} onDrop={soltar}
+    <div onDragOver={(e) => { if (!comArquivos(e)) return; e.preventDefault(); setPorCima(true); }} onDragLeave={() => setPorCima(false)} onDrop={soltar}
       className={`rounded-2xl transition ${porCima ? 'bg-primaria-suave outline-2 outline-primaria outline-dashed' : ''}`}>
       {imp.erro ? <p role="alert" className="mb-2 rounded-xl bg-erro/10 p-2.5 text-xs text-erro">{imp.erro}</p> : null}
       {imp.resumo ? <PainelResumo resumo={imp.resumo} fechar={imp.fechar} /> : null}

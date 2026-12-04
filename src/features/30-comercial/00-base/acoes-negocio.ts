@@ -6,6 +6,7 @@
 import type { PlanoPagamento } from '../30-negociacao/pagamento';
 import { brl } from '@/lib/formato';
 import { apresentar, versaoDepoisDeImportar } from '../90-promob/versoes';
+import { reposicionarAmbiente } from '../90-promob/importar';
 import { entrarNaEtapa } from './acoes-agenda';
 import { rotuloVersao } from './logic';
 import { planoPadrao } from './exemplos';
@@ -97,6 +98,11 @@ export function ajustarPagamento(id: string, mudanca: Partial<PlanoPagamento>, a
   alterarNegocio(id, (n) => ({ ...n, pagamento: { ...n.pagamento, ...mudanca } }));
   const campos = Object.entries(ROTULO_PAGAMENTO).filter(([k]) => k in mudanca).map(([, r]) => r).join(', ');
   if (autor && campos) auditarDepois(`pagamento-${id}-${campos}`, autor, 'Pagamento alterado', () => `${nomeDoNegocio(id)}: ${campos}.`);
+}
+
+/** Muda o lugar do ambiente na lista da mesa (vale também para o orçamento e o contrato). */
+export function moverAmbiente(id: string, ambienteId: string, para: number): void {
+  alterarNegocio(id, (n) => ({ ...n, ambientes: reposicionarAmbiente(n.ambientes, n.ambientes.findIndex((a) => a.id === ambienteId), para) }));
 }
 
 export function alternarAmbiente(id: string, ambienteId: string): void {

@@ -90,7 +90,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-20-30-400A | Comercial › Negócio › Resumo da proposta e do projeto | src/features/30-comercial/20-negocio/components/ResumoLateral.tsx | nao-verificado |
 | FTT-30-20-00-400A | Comercial › Negócio › Tela do negócio | src/features/30-comercial/20-negocio/components/TelaNegocio.tsx | nao-verificado |
 | FTT-30-30-30-400A | Comercial › Negociação › Desconto (barra, % ou valor), alçada e RT | src/features/30-comercial/30-negociacao/components/ControlesProposta.tsx | nao-verificado |
-| FTT-30-30-20-400A | Comercial › Negociação › Ambientes e importação do PROMOB | src/features/30-comercial/30-negociacao/components/ListaAmbientes.tsx | nao-verificado |
+| FTT-30-30-20-400A | Comercial › Negociação › Ambientes (importação do PROMOB, ordem e itens soltos lançados à mão) | src/features/30-comercial/30-negociacao/components/ListaAmbientes.tsx | nao-verificado |
 | FTT-30-30-20-410A | Comercial › Negociação › Revisar o nome e os quatro textos do ambiente (vão para o cliente) | src/features/30-comercial/30-negociacao/components/EditarAmbiente.tsx | nao-verificado |
 | FTT-30-30-00-400A | Comercial › Negociação › Mesa de negociação | src/features/30-comercial/30-negociacao/components/MesaNegociacao.tsx | nao-verificado |
 | FTT-30-30-40-400A | Comercial › Negociação › Fila de aprovações de desconto | src/features/30-comercial/30-negociacao/components/TelaAprovacoes.tsx | nao-verificado |
