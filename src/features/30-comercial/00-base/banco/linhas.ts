@@ -15,7 +15,7 @@ import { RESPONSAVEIS_PADRAO } from '../exemplos';
 import {
   ETAPAS_PLANEJADOS, MOTIVOS_BLOQUEIO, PAPEIS_DE_ETAPA, STATUS_COMPROMISSO, STATUS_MANUAL, TIPOS_COMPROMISSO,
   type Ambiente, type Atividade, type Cliente, type Compromisso, type Configuracao, type ContaBancaria, type Negocio,
-  type Profissional, type RegistroAuditoria, type TipoCaptacao, type TipoProfissional,
+  TIPOS_PROFISSIONAL, type Profissional, type RegistroAuditoria, type TipoCaptacao, type TipoProfissional,
 } from '../schemas';
 
 const numero = z.union([z.number(), z.string()]).transform((v) => Number(v));
@@ -26,7 +26,7 @@ export const linhaCliente = z.object({
   endereco: z.string(), endereco_obra: z.string(), origem: z.enum(['instagram', 'whatsapp', 'indicacao', 'arquiteto', 'loja', 'site']),
 });
 export const linhaProfissional = z.object({
-  id: z.string(), tipo: z.enum(['arquiteto', 'indicador', 'projetista', 'vendedora']), nome: z.string(), escritorio: z.string(), telefone: z.string(),
+  id: z.string(), tipo: z.enum(TIPOS_PROFISSIONAL), nome: z.string(), escritorio: z.string(), telefone: z.string(),
   email: z.string(), documento: z.string(), chave_pix: z.string(), percentual_padrao: numero.nullable(), ativo: z.boolean(),
   perfil_id: z.string().nullable().default(null),
 });

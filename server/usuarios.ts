@@ -11,16 +11,18 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import express, { type Request, type Response } from 'express';
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import { ErroCadastro, lerCadastros, ligarAoCadastro, soltarDoCadastro } from './cadastro-equipe.ts';
+import { ErroCadastro, lerCadastros, ligarAoCadastro, soltarDoCadastro, type TipoEquipe } from './cadastro-equipe.ts';
 
 const PAPEIS = [
   'diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'supervisao_tecnica', 'financeiro', 'coordenacao_pos_venda', 'montador',
 ] as const;
 type Papel = (typeof PAPEIS)[number];
 
-/** Quem tem papel de vendedor ou projetista ganha (ou é ligado a) um cadastro em profissionais (ver cadastro-equipe.ts). */
-/** Gerente de projetos (supervisao_tecnica) também entra no cadastro de projetistas. */
-const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vendedor: 'vendedora', projetista: 'projetista', supervisao_tecnica: 'projetista' };
+/** Cadastros da equipe que cada perfil ocupa (ver cadastro-equipe.ts). O primeiro é o que a diretoria escolhe no formulário. */
+/** A gerente de projetos também fica no cadastro de projetistas, para poder ficar com projetos. */
+const TIPOS_DO_PAPEL: Partial<Record<Papel, readonly TipoEquipe[]>> = {
+  vendedor: ['vendedora'], projetista: ['projetista'], supervisao_tecnica: ['projetista', 'gerente_projetos'], gerente_comercial: ['gerente_comercial'],
+};
 const BANIDO = '876000h'; // ~100 anos: login desativado
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
 const DIGITOS = '23456789';
@@ -99,12 +101,14 @@ async function auditar(adm: SupabaseClient, quem: Quem, acao: string, detalhe: s
 
 interface Pessoa { readonly nome: string; readonly email: string; readonly papel: Papel }
 
-/** Liga o login ao cadastro da equipe (escolhido, achado pelo e-mail ou nome, ou novo). Devolve um aviso se não der. */
+/** Liga o login aos cadastros da equipe do perfil (o escolhido e, nos outros tipos, o achado ou um novo). Devolve um aviso se não der. */
 async function vincularProfissional(adm: SupabaseClient, perfilId: string, pessoa: Pessoa, escolhido?: string): Promise<string> {
-  const tipo = TIPO_DO_PAPEL[pessoa.papel];
-  if (tipo === undefined && escolhido === undefined) return '';
+  const base = { perfilId, nome: pessoa.nome, email: pessoa.email };
   try {
-    await ligarAoCadastro(adm, { perfilId, nome: pessoa.nome, email: pessoa.email, tipo: tipo ?? 'vendedora', escolhido });
+    const feito = escolhido === undefined ? null : await ligarAoCadastro(adm, { ...base, tipo: 'vendedora', escolhido });
+    for (const tipo of TIPOS_DO_PAPEL[pessoa.papel] ?? []) {
+      if (tipo !== feito?.tipo) await ligarAoCadastro(adm, { ...base, tipo });
+    }
     return '';
   } catch (erro) {
     return `O login foi salvo, mas não deu para ligar ao cadastro da equipe: ${erro instanceof Error ? erro.message : String(erro)}`;
@@ -190,11 +194,10 @@ async function ligarCadastro(adm: SupabaseClient, quem: Quem, id: string, corpo:
   const { data } = await adm.from('perfis').select('nome, papel, ativo, email').eq('id', id).maybeSingle();
   const perfil = perfilSchema.safeParse(data);
   if (!perfil.success) throw new ErroHttp(404, 'Usuário não encontrado.');
-  const tipo = TIPO_DO_PAPEL[perfil.data.papel] ?? 'vendedora';
   const ligado = profissionalId === null
-    ? await soltarDoCadastro(adm, id).then(() => '')
-    : await ligarAoCadastro(adm, { perfilId: id, nome: perfil.data.nome, email: perfil.data.email ?? '', tipo, escolhido: profissionalId });
-  await auditar(adm, quem, 'Login e cadastro da equipe', `${perfil.data.nome}: ${ligado === '' ? 'sem cadastro' : `ligado a ${ligado}`}`);
+    ? await soltarDoCadastro(adm, id).then(() => null)
+    : await ligarAoCadastro(adm, { perfilId: id, nome: perfil.data.nome, email: perfil.data.email ?? '', tipo: 'vendedora', escolhido: profissionalId });
+  await auditar(adm, quem, 'Login e cadastro da equipe', `${perfil.data.nome}: ${ligado === null ? 'sem cadastro' : `ligado a ${ligado.nome}`}`);
   return { ok: true };
 }
 
