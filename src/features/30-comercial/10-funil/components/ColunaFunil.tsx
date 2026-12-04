@@ -31,8 +31,8 @@ export const PASTEL_ETAPA: Readonly<Record<Etapa, Pastel>> = {
 export const PILULA = 'rounded-full shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]';
 
 /**
- * Variáveis CSS: --col (ordem da coluna, para a entrada em sequência) e as cores da etapa. Com mouse,
- * a coluna fica neutra e a cor aparece no hover (tokens.css: .coluna-neutra); no toque, sempre colorida.
+ * Variáveis CSS: --col (ordem da coluna, para a entrada em sequência) e as cores da etapa. Com um card
+ * arrastado por cima, a coluna se enche de uma cor mais viva (tokens.css: .coluna-neutra).
  */
 interface EstiloComVars extends CSSProperties {
   readonly '--col'?: number;

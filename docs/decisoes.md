@@ -35,5 +35,6 @@
 | 2026-12-04 | Painel lateral do negócio entra de fora da tela com embalo e conteúdo em cascata; ao fechar, sai acelerando antes de a rota mudar | Deslizar curto (32 px) e sumir na hora | Pedido do usuário |
 | 2026-12-04 | Seletores Todos/Pessoas e Kanban/Tabela em tom neutro (--clay-neutro): trilho branco quebrado e opção branca no tema claro, chumbo no escuro | Menta e azul pastel | Pedido do usuário |
 | 2026-12-04 | Colunas do funil: cabeçalho sempre com a cor da etapa; fundo neutro que se enche de cor de cima para baixo no hover (só com mouse) | Coluna inteira neutra até o hover | Retorno do usuário sobre o experimento |
+| 2026-12-04 | Colunas do funil voltam a ter fundo colorido sempre; ao arrastar um card sobre outra coluna, ela se enche de cima para baixo com uma cor mais viva | Fundo neutro com cor no hover | Retorno do usuário (fim do experimento) |
 | 2026-12-04 | Valor "Em carteira" (funil e painéis de gestão) conta subindo até o total ao abrir a tela; leitor de tela lê só o total | Valor fixo | Pedido do usuário |
 | 2026-12-04 | Contador de cards das colunas (funil e workspaces) rola para cima quando entra card e para baixo quando sai (0,34 s) | Número troca seco | Pedido do usuário |
