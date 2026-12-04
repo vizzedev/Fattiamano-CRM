@@ -60,6 +60,12 @@ const coordenadasDoTeclado: KeyboardCoordinateGetter = (evento, { context }) => 
 
 const POUSO_MS = 700;
 
+/**
+ * Ordem manual dos cards (grava negocios.posicao). Fica desligada até a coluna existir no banco
+ * (migração 20261204000010): desligada, o arraste se comporta como antes (troca de coluna, espaço no topo).
+ */
+export const ORDEM_MANUAL_LIGADA = false;
+
 const ANIMACAO_DE_VOLTA: DropAnimation = { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
 
 interface PropsQuadro {
@@ -173,7 +179,7 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
     const alvo = e.over ? String(e.over.id) : null;
     setSobre(alvo);
     const meio = meioDoCard(e);
-    if (alvo !== null && meio !== null) setIndice(indiceNaColuna(alvo, String(e.active.id), meio));
+    if (ORDEM_MANUAL_LIGADA && alvo !== null && meio !== null) setIndice(indiceNaColuna(alvo, String(e.active.id), meio));
   };
   const parar = () => { fimDoUltimoArraste = performance.now(); setAtivo(null); setSobre(null); setOrigem(null); };
   const inicio = (e: DragStartEvent) => {
@@ -191,7 +197,7 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
     if (alvo === null) return;
     if (alvo !== origem) soltar(id, alvo);
     if (!vale) return;
-    posicionar(id, alvo, indice);
+    if (ORDEM_MANUAL_LIGADA) posicionar(id, alvo, indice);
     marcar(id);
   };
   return (
@@ -222,9 +228,9 @@ export function useCartaoArrastavel(id: string) {
 
 /** Coluna que recebe cards: diz se o card está por cima e se ela aceita. */
 export function useColunaAlvo(id: string) {
-  const { ativo, sobre, motivo, altura, indice } = useContext(Contexto);
+  const { ativo, sobre, motivo, altura, indice, origem } = useContext(Contexto);
   const { setNodeRef } = useDroppable({ id });
-  const emCima = ativo !== null && sobre === id;
+  const emCima = ativo !== null && sobre === id && (ORDEM_MANUAL_LIGADA || origem !== id);
   return { prender: setNodeRef, emCima, motivo: emCima ? motivo : '', altura, arrastando: ativo !== null, ativo, indice };
 }
 
