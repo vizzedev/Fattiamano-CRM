@@ -12,6 +12,7 @@ import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
 import { AUTOMACAO_ETAPA, SLA_ETAPA } from '../../00-base/funis';
 import { ROTULO_ETAPA, type Cliente, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { clienteDe } from '../../00-base/store';
+import { classeDoAlvo, EspacoDeSoltar, useColunaAlvo } from './Arraste';
 import { CartaoNegocio } from './CartaoNegocio';
 
 /** Cartões desenhados por coluna antes do "Mostrar mais": coluna cheia não pesa na abertura do funil. */
@@ -39,7 +40,6 @@ interface Props {
   readonly papel: PapelDeEtapa;
   readonly negocios: readonly Negocio[];
   readonly clientes: readonly Cliente[];
-  readonly soltar: (id: string, etapa: Etapa) => void;
   readonly autor: string;
   /** Endereço do workspace da etapa (com o contexto do funil). */
   readonly endereco: string;
@@ -54,18 +54,18 @@ function aoClicar(e: MouseEvent<HTMLAnchorElement>, abrir: (pilula: HTMLElement)
   abrir(e.currentTarget);
 }
 
-export function ColunaFunil({ numero, etapa, papel, negocios, clientes, soltar, autor, endereco, abrir }: Props) {
+export function ColunaFunil({ numero, etapa, papel, negocios, clientes, autor, endereco, abrir }: Props) {
+  const { prender, ...alvo } = useColunaAlvo(`etapa:${etapa}`);
   const automacao = AUTOMACAO_ETAPA[etapa];
   const pastel = PASTEL_ETAPA[etapa];
   const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, CARTOES_POR_VEZ);
   const estilo: EstiloComVars = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1 };
   return (
     <div
+      ref={prender}
       data-coluna={etapa}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), etapa)}
       style={estilo}
-      className="relative flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
+      className={`coluna-quadro ${classeDoAlvo(alvo)} relative flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]`}
     >
       <h2 className="text-sm font-semibold">
         <Link
@@ -87,7 +87,8 @@ export function ColunaFunil({ numero, etapa, papel, negocios, clientes, soltar, 
         <span className="flex min-w-0 items-center gap-1" title="Quem cuida da etapa"><UserRound size={11} aria-hidden /> <span className="truncate">{ROTULO_PAPEL_ETAPA[papel]}</span></span>
         {automacao ? <span className="ml-auto flex shrink-0 items-center text-primaria-escura" title={automacao}><Zap size={12} aria-hidden /><span className="sr-only">{automacao}</span></span> : null}
       </p>
-      {negocios.length === 0 ? <p className="px-1 py-4 text-center text-xs text-texto-suave">Arraste um negócio para cá.</p> : null}
+      <EspacoDeSoltar emCima={alvo.emCima} motivo={alvo.motivo} altura={alvo.altura} />
+      {negocios.length === 0 && !alvo.emCima ? <p className="px-1 py-4 text-center text-xs text-texto-suave">Arraste um negócio para cá.</p> : null}
       <div className="cascata flex flex-col gap-2.5">
         {visiveis.map((n) => <CartaoNegocio key={n.id} negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={autor} />)}
       </div>

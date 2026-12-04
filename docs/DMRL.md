@@ -219,6 +219,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-07-300A | Comercial › Funil › Movimento entre o funil e o workspace da etapa, e entre workspaces | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
 | FTT-30-10-08-300A | Comercial › Funil › Quadro de colunas que vai até o fim da tela | src/features/30-comercial/10-funil/useAteOFundo.ts | nao-verificado |
 | FTT-30-10-15-400A | Comercial › Funil › Coluna da etapa (cabeçalho que abre o workspace, SLA, cards) | src/features/30-comercial/10-funil/components/ColunaFunil.tsx | nao-verificado |
+| FTT-30-10-16-400A | Comercial › Funil › Motor de arraste dos cards (mouse, toque e teclado) no Funil e nos workspaces | src/features/30-comercial/10-funil/components/Arraste.tsx | nao-verificado |
 | FTT-30-10-25-400A | Comercial › Funil › Trilha do workspace ("← Funil comercial / Etapa") e atalho para as etapas vizinhas (também pelas setas do teclado) | src/features/30-comercial/10-funil/components/TrilhaEtapa.tsx | nao-verificado |
 | FTT-30-10-35-400A | Comercial › Funil › Coluna de status dentro do workspace da etapa | src/features/30-comercial/10-funil/components/ColunaStatus.tsx | nao-verificado |
 | FTT-30-10-45-400A | Comercial › Funil › Workspace da etapa (colunas por status ou tabela, painel do negócio) | src/features/30-comercial/10-funil/components/TelaEtapa.tsx | nao-verificado |

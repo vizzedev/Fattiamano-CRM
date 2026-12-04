@@ -23,6 +23,8 @@ import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, vizin
 import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
 import { useContextoFunil } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
+import { QuadroArrastavel } from './Arraste';
+import { CartaoFlutuante } from './CartaoNegocio';
 import { ColunaStatus } from './ColunaStatus';
 import { Dialogo } from './Dialogo';
 import { FiltroPessoas, LinhaDeFiltros, SeletorVisao } from './FiltrosFunil';
@@ -174,6 +176,22 @@ interface PropsQuadro {
   readonly abrir: (id: string) => string;
 }
 
+/** Arraste entre as colunas de status da etapa, com as mesmas regras do soltar. */
+function ArrasteDaEtapa({ etapa, daEtapa, hoje, perfil, acoes, children }: Omit<PropsQuadro, 'visao' | 'abrir'> & { readonly children: ReactNode }) {
+  const { clientes } = useComercial();
+  const faixaDoAlvo = (alvo: string) => FAIXAS_DA_ETAPA[etapa].find((f) => `faixa:${f.id}` === alvo);
+  const achar = (id: string) => daEtapa.find((n) => n.id === id);
+  const motivo = (id: string, alvo: string) => { const n = achar(id); const f = faixaDoAlvo(alvo); return n && f ? impedimentoDaFaixa(n, f, hoje) : ''; };
+  const flutuante = (id: string) => { const n = achar(id); return n ? <CartaoFlutuante negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={perfil.nome} /> : null; };
+  const nomeDoCard = (id: string) => { const n = achar(id); return n ? clienteDe(clientes, n.clienteId)?.nome ?? n.titulo : 'card'; };
+  return (
+    <QuadroArrastavel habilitado={pode(perfil, 'funil', true)} motivo={motivo} soltar={(id, alvo) => { const f = faixaDoAlvo(alvo); if (f) acoes.soltar(id, f); }}
+      colunaDe={(id) => { const n = achar(id); return n ? `faixa:${faixaDoNegocio(n, hoje)}` : ''; }} flutuante={flutuante} nomeDoCard={nomeDoCard} nomeDaColuna={(alvo) => faixaDoAlvo(alvo)?.rotulo ?? alvo}>
+      {children}
+    </QuadroArrastavel>
+  );
+}
+
 /** Colunas por status (cada uma anda na paginação) ou tabela. */
 function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: PropsQuadro) {
   const { clientes } = useComercial();
@@ -181,11 +199,13 @@ function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: Pr
   useAteOFundo(quadro, `${etapa}-${visao}`);
   if (visao === 'tabela') return <div data-pag><TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /></div>;
   return (
-    <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(15rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
-      {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
-        <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} soltar={acoes.soltar} abrir={abrir} />
-      ))}
-    </div>
+    <ArrasteDaEtapa etapa={etapa} daEtapa={daEtapa} hoje={hoje} perfil={perfil} acoes={acoes}>
+      <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(15rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+        {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
+          <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} abrir={abrir} />
+        ))}
+      </div>
+    </ArrasteDaEtapa>
   );
 }
 
