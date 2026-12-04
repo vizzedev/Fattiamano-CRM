@@ -3,24 +3,17 @@
  * Título: Comercial › Clientes › Validação de CPF, CNPJ, telefone e e-mail (clientes e profissionais) e dados para contrato
  * BREX:   FTT-00-00-00-022A
  */
+import { soDigitos } from '@/lib/mascaras';
 import type { Cliente } from '../00-base/schemas';
 
-export const soDigitos = (s: string): string => s.replace(/\D/g, '');
+/** As máscaras moram em lib/mascaras; reexportadas aqui para quem já importava daqui. */
+export { mascararTelefone, soDigitos } from '@/lib/mascaras';
 
 /** Telefone brasileiro com DDD: 10 ou 11 dígitos (aceita +55 na frente). */
 export function telefoneValido(valor: string): boolean {
   if (/[a-zA-Z]/.test(valor)) return false;
   const d = soDigitos(valor).replace(/^55(?=\d{10,11}$)/, '');
   return (d.length === 10 || d.length === 11) && Number(d.slice(0, 2)) >= 11;
-}
-
-/** Máscara enquanto digita: (67) 99999-9999. */
-export function mascararTelefone(valor: string): string {
-  const d = soDigitos(valor).slice(0, 11);
-  if (d.length <= 2) return d.length > 0 ? `(${d}` : '';
-  const meio = d.length === 11 ? 7 : 6;
-  if (d.length <= meio) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, meio)}-${d.slice(meio)}`;
 }
 
 function digito(base: string, pesos: readonly number[]): number {

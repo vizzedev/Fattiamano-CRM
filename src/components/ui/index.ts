@@ -9,3 +9,5 @@ export { Etiqueta, Painel } from './Etiqueta';
 export { LogoAnimado } from './LogoAnimado';
 export { LogoMenu } from './LogoMenu';
 export { MostrarMais } from './MostrarMais';
+export { CampoMoeda } from './CampoMoeda';
+export { CampoDocumento, CampoTelefone } from './CampoMascarado';

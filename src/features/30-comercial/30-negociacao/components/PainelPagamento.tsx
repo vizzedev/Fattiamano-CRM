@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import type { ReactNode } from 'react';
-import { Painel } from '@/components/ui';
+import { CampoMoeda, Painel } from '@/components/ui';
 import { brl } from '@/lib/formato';
 import { ajustarPagamento } from '../../00-base/acoes-negocio';
 import { hoje } from '../../00-base/store';
@@ -56,8 +56,8 @@ function BlocoEntrada({ negocio, p, contas, autor }: PropsBloco) {
     <div className="grid gap-3 sm:grid-cols-2">
       <p className="text-xs text-texto-suave sm:col-span-2">Custo de fábrica: <strong className="text-texto tabular-nums">{brl(p.custoFabrica)}</strong></p>
       <Rotulo texto="Entrada (R$)">
-        <input type="number" min={0} step={100} value={plano.entradaValor ?? p.entrada} className={`${SELECT} tabular-nums`}
-          onChange={(e) => mudar({ entradaValor: Math.max(0, Number(e.currentTarget.value)) })} />
+        <CampoMoeda valor={plano.entradaValor ?? p.entrada} className="h-10 text-sm"
+          aoMudar={(v) => { if (!Number.isNaN(v)) mudar({ entradaValor: Math.max(0, v) }); }} />
       </Rotulo>
       <Rotulo texto="Dividir a entrada">
         <select value={plano.entradaVezes} onChange={(e) => mudar({ entradaVezes: Number(e.currentTarget.value) })} className={SELECT}>

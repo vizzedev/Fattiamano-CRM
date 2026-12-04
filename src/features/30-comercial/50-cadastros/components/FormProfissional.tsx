@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
-import { Botao, Campo } from '@/components/ui';
+import { Botao, Campo, CampoDocumento } from '@/components/ui';
 import { textoDoCampo } from '@/lib/formulario';
 import { salvarProfissional } from '../../00-base/acoes-cadastro';
 import { mascararTelefone, validarProfissional, type ErrosProfissional } from '../../40-clientes/logic';
@@ -72,7 +72,7 @@ export function FormProfissional({ inicial, tipoInicial, autor, aoTerminar }: Pr
       <Campo rotulo="Escritório / empresa" name="escritorio" defaultValue={v.escritorio} />
       <Campo rotulo="Telefone" name="telefone" inputMode="tel" placeholder="(67) 99999-9999" value={telefone} erro={erros.telefone} onChange={(e) => { limpar('telefone'); setTelefone(mascararTelefone(e.currentTarget.value)); }} />
       <Campo rotulo="E-mail" name="email" type="email" defaultValue={v.email} erro={erros.email} onChange={() => limpar('email')} />
-      <Campo rotulo="CPF / CNPJ" name="documento" inputMode="numeric" defaultValue={v.documento} erro={erros.documento} onChange={() => limpar('documento')} />
+      <CampoDocumento rotulo="CPF / CNPJ" name="documento" inicial={v.documento} erro={erros.documento} aoMudar={() => limpar('documento')} />
       <Campo rotulo="Chave Pix (para pagamento)" name="chavePix" defaultValue={v.chavePix} />
       {COM_PERCENTUAL.has(tipo) ? (
         <Campo rotulo={tipo === 'arquiteto' ? 'RT padrão (%)' : 'Comissão de indicação (%)'} name="percentual" inputMode="decimal" defaultValue={v.percentualPadrao?.toString() ?? ''} placeholder="vazio = padrão da loja" erro={erros.percentual} onChange={() => limpar('percentual')} />

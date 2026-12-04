@@ -4,13 +4,12 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
-import { Botao, Etiqueta, Painel } from '@/components/ui';
+import { Botao, CampoMoeda, Etiqueta, Painel } from '@/components/ui';
 import { alcadaNecessaria, papelAprovaDesconto, ROTULO_PAPEL, type Perfil } from '@/features/10-acesso';
 import { brl } from '@/lib/formato';
 import { ajustarProposta, pedirAprovacao } from '../../00-base/acoes-negocio';
 import type { Negocio } from '../../00-base/schemas';
 import { arred, descontoParaChegarEm, type Proposta } from '../logic';
-import { numero } from '../../90-promob/leitura';
 
 const MAX_DESCONTO = 30;
 const MAX_RT = 30;
@@ -44,11 +43,11 @@ function CampoRt({ negocio, perfil }: { readonly negocio: Negocio; readonly perf
 
 /** Diz o valor que quer e a mesa acha o desconto. */
 function ChegarEm({ negocio, perfil, p }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly p: Proposta }) {
-  const [alvo, setAlvo] = useState('');
+  const [alvo, setAlvo] = useState(Number.NaN);
   const [aviso, setAviso] = useState('');
   function calcular(e: FormEvent) {
     e.preventDefault();
-    const valor = numero(alvo);
+    const valor = alvo;
     const pct = descontoParaChegarEm(p.tabela, valor);
     if (pct === null) { setAviso(valor > p.tabela ? `Acima da tabela (${brl(p.tabela)}): fica sem desconto.` : 'Escreva o valor em reais, por exemplo 250.000,00.'); return; }
     if (pct > MAX_DESCONTO) { setAviso(`Precisaria de ${pct.toLocaleString('pt-BR')}% de desconto, acima do máximo de ${MAX_DESCONTO}%.`); return; }
@@ -60,8 +59,8 @@ function ChegarEm({ negocio, perfil, p }: { readonly negocio: Negocio; readonly 
     <form onSubmit={calcular} className="mt-3 flex flex-col gap-1.5 rounded-lg bg-fundo p-3 text-sm">
       <label htmlFor="chegar-em" className="font-medium">Chegar em</label>
       <span className="flex flex-wrap gap-2">
-        <input id="chegar-em" inputMode="decimal" placeholder="Ex.: 400.000,00" value={alvo} onChange={(e) => { setAlvo(e.currentTarget.value); setAviso(''); }} className="h-9 min-w-0 flex-1 basis-40 clay-campo rounded-xl px-3 tabular-nums" />
-        <Botao type="submit" variante="secundario" className="h-9" disabled={!alvo.trim()}>Calcular desconto</Botao>
+        <CampoMoeda id="chegar-em" placeholder="400.000,00" valor={Number.isNaN(alvo) ? null : alvo} aoMudar={(v) => { setAlvo(v); setAviso(''); }} className="h-9 flex-1 basis-40" />
+        <Botao type="submit" variante="secundario" className="h-9" disabled={Number.isNaN(alvo)}>Calcular desconto</Botao>
       </span>
       {aviso ? <span role="status" className="text-xs text-texto-suave">{aviso}</span> : null}
     </form>
