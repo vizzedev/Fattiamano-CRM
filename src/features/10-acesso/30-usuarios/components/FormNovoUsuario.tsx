@@ -5,7 +5,7 @@
  */
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Check, Copy, KeyRound } from 'lucide-react';
-import { Botao, Campo } from '@/components/ui';
+import { Botao, Campo, CampoTelefone } from '@/components/ui';
 import { PAPEIS, papelSchema, ROTULO_PAPEL, type Papel } from '../../10-sessao/schemas';
 import { novoUsuarioSchema, ROTULO_EQUIPE, TIPO_DO_PAPEL, type CadastroEquipe, type NovoUsuario, type TipoEquipe } from '../api';
 
@@ -71,7 +71,7 @@ export function FormNovoUsuario({ equipe, enviando, erro, aoCriar, aoCancelar }:
     <form onSubmit={enviar} noValidate className="grid gap-3 sm:grid-cols-2">
       <Campo rotulo="Nome" name="nome" autoComplete="off" erro={erros.nome} />
       <Campo rotulo="E-mail (é o login)" name="email" type="email" autoComplete="off" erro={erros.email} />
-      <Campo rotulo="Telefone (opcional)" name="telefone" inputMode="tel" placeholder="(67) 99999-9999" />
+      <CampoTelefone rotulo="Telefone (opcional)" name="telefone" />
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Perfil
         <select name="papel" value={papel} onChange={(e) => setPapel(papelSchema.catch(papel).parse(e.currentTarget.value))} className="h-11 clay-campo rounded-xl px-3 font-normal">

@@ -9,6 +9,8 @@ import { Eye, EyeOff } from 'lucide-react';
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   readonly rotulo: string;
   readonly erro?: string | undefined;
+  /** No React 19 a ref chega como prop e vai para o input (usada pelas máscaras para manter o cursor). */
+  readonly ref?: React.Ref<HTMLInputElement> | undefined;
 }
 
 interface PropsOlho {

@@ -15,6 +15,11 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-10-00-400A | Núcleo › Design system › Tokens (manual de marca Fattiamano, tema escuro, escala e utilitários clay) | src/styles/tokens.css | nao-verificado |
 | FTT-00-10-10-400A | Núcleo › Design system › Botão (pílula em clay) | src/components/ui/Botao.tsx | nao-verificado |
 | FTT-00-10-20-400A | Núcleo › Design system › Campo de formulário (senha com botão de olho para mostrar) | src/components/ui/Campo.tsx | nao-verificado |
+| FTT-00-00-70-200A | Núcleo › Utilidades › Máscaras de digitação (moeda, CPF/CNPJ, telefone) e leitura dos valores | src/lib/mascaras.ts | nao-verificado |
+| FTT-00-00-70-300A | Núcleo › Utilidades › Campo com máscara controlado (mantém o cursor no lugar ao formatar) | src/lib/useMascara.ts | nao-verificado |
+| FTT-00-00-70-700A | Núcleo › Utilidades › Testes das máscaras de digitação | src/lib/mascaras.test.ts | nao-verificado |
+| FTT-00-10-70-400A | Núcleo › Design system › Campo de moeda (R$ com separador de milhar enquanto digita) | src/components/ui/CampoMoeda.tsx | nao-verificado |
+| FTT-00-10-80-400A | Núcleo › Design system › Campos com máscara de CPF/CNPJ e telefone (para formulários lidos por FormData) | src/components/ui/CampoMascarado.tsx | nao-verificado |
 | FTT-00-20-00-000A | Núcleo › Layout › Interface pública | src/features/00-nucleo/index.ts | nao-verificado |
 | FTT-00-20-00-400A | Núcleo › Layout › Estrutura do app (menu lateral em mães e filhas, recolhível, e topo) | src/features/00-nucleo/10-layout/components/Estrutura.tsx | nao-verificado |
 | FTT-00-20-10-400A | Núcleo › Layout › Página de área em construção | src/features/00-nucleo/10-layout/components/PaginaEmConstrucao.tsx | nao-verificado |

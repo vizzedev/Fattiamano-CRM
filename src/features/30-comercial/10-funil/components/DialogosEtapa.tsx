@@ -7,6 +7,8 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Botao, Campo } from '@/components/ui';
 import { textoDoCampo } from '@/lib/formulario';
+import { mascararMoeda } from '@/lib/mascaras';
+import { useMascara } from '@/lib/useMascara';
 import { classificarVisita, irPara, mudarStatusManual, pedirAjustes, type Classificacao } from '../../00-base/acoes-agenda';
 import type { Negocio } from '../../00-base/schemas';
 import { Dialogo } from './Dialogo';
@@ -65,20 +67,20 @@ function validarQualificar(f: FormData): ErrosQualificar {
   if (textoDoCampo(f, 'imovel').length < 3) erros.imovel = 'Diga o tipo de imóvel e a situação da obra.';
   if (textoDoCampo(f, 'ambientes').length < 3) erros.ambientes = 'Diga quais ambientes interessam.';
   const inv = textoDoCampo(f, 'investimento');
-  if (inv !== '' && !/\d/.test(inv)) erros.investimento = 'Use um valor, ex.: 80000 ou R$ 80 mil.';
+  if (inv !== '' && !/\d/.test(inv)) erros.investimento = 'Use um valor, ex.: 80.000.';
   return erros;
 }
 
 export function DialogoQualificar({ negocio, autor, aoFechar }: Props) {
   const [erros, setErros] = useState<ErrosQualificar>({});
+  const { valor: investimento, registrar, onChange } = useMascara(mascararMoeda);
   function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const v = validarQualificar(f);
     setErros(v);
     if (Object.keys(v).length > 0) return;
-    const investimento = textoDoCampo(f, 'investimento');
-    const nota = `Imóvel: ${textoDoCampo(f, 'imovel')}. Ambientes: ${textoDoCampo(f, 'ambientes')}.${investimento ? ` Investimento: ${investimento}.` : ''}`;
+    const nota = `Imóvel: ${textoDoCampo(f, 'imovel')}. Ambientes: ${textoDoCampo(f, 'ambientes')}.${investimento ? ` Investimento: R$ ${investimento}.` : ''}`;
     mudarStatusManual(negocio.id, 'qualificado', autor, nota);
     aoFechar();
   }
@@ -87,7 +89,8 @@ export function DialogoQualificar({ negocio, autor, aoFechar }: Props) {
       <form onSubmit={salvar} noValidate className="flex flex-col gap-3">
         <Campo rotulo="Tipo de imóvel e situação da obra" name="imovel" erro={erros.imovel} placeholder="Ex.: apartamento na planta, entrega em março" />
         <Campo rotulo="Ambientes de interesse" name="ambientes" erro={erros.ambientes} placeholder="Ex.: cozinha, 2 quartos" />
-        <Campo rotulo="Investimento previsto (opcional)" name="investimento" inputMode="decimal" erro={erros.investimento} placeholder="Ex.: R$ 80 mil" />
+        <Campo rotulo="Investimento previsto em R$ (opcional)" name="investimento" inputMode="decimal" erro={erros.investimento} placeholder="Ex.: 80.000"
+          ref={registrar} value={investimento} onChange={onChange} />
         <Rodape aoFechar={aoFechar} rotulo="Qualificar" />
       </form>
     </Dialogo>

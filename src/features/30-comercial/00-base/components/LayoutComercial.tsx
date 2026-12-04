@@ -29,7 +29,12 @@ function AvisoDados() {
   if (s.modo === 'exemplo') {
     return <p role="note" className="rounded-lg border border-petroleo/30 bg-petroleo/10 px-3 py-2 text-sm text-petroleo">Protótipo com dados fictícios. O que você mudar aqui volta ao normal ao recarregar a página.</p>;
   }
-  return s.gravando ? <p role="status" className="text-right text-xs text-texto-suave">Gravando…</p> : null;
+  // Fora do fluxo da página: aparecer e sumir não empurra nada.
+  return (
+    <p role="status" aria-live="polite" className={`clay pointer-events-none fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full px-3 py-1 text-xs text-texto-suave transition-opacity duration-200 ${s.gravando ? 'opacity-100' : 'opacity-0'}`}>
+      {s.gravando ? 'Gravando…' : ''}
+    </p>
+  );
 }
 
 export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {

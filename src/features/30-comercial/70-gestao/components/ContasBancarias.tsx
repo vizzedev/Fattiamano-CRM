@@ -3,9 +3,9 @@
  * Título: Comercial › Gestão › Contas bancárias do contrato
  * BREX:   FTT-00-00-00-022A
  */
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
-import { Botao, Campo, Painel } from '@/components/ui';
+import { Botao, Campo, CampoDocumento, Painel } from '@/components/ui';
 import { textoDoCampo } from '@/lib/formulario';
 import { adicionarConta, removerConta } from '../../00-base/acoes-cadastro';
 import type { ContaBancaria } from '../../00-base/schemas';
@@ -13,13 +13,14 @@ import type { ContaBancaria } from '../../00-base/schemas';
 const CAMPOS = [['apelido', 'Apelido (ex.: Fábrica)'], ['banco', 'Banco (código e nome)'], ['agencia', 'Agência'], ['conta', 'Conta'], ['titular', 'Titular'], ['documento', 'CPF/CNPJ do titular']] as const;
 
 export function ContasBancarias({ contas, contaFabricaId, autor }: { readonly contas: readonly ContaBancaria[]; readonly contaFabricaId: string; readonly autor: string }) {
+  const [novo, setNovo] = useState(0);
   function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const [apelido, banco, agencia, conta, titular, documento] = CAMPOS.map(([k]) => textoDoCampo(f, k));
     if (!apelido || !banco || !conta) return;
     adicionarConta({ apelido, banco, agencia: agencia ?? '', conta, titular: titular ?? '', documento: documento ?? '' }, autor);
-    e.currentTarget.reset();
+    setNovo((n) => n + 1);
   }
   return (
     <Painel titulo="Contas bancárias do contrato">
@@ -31,8 +32,8 @@ export function ContasBancarias({ contas, contaFabricaId, autor }: { readonly co
           </li>
         ))}
       </ul>
-      <form onSubmit={enviar} className="grid gap-3 sm:grid-cols-3">
-        {CAMPOS.map(([k, r]) => <Campo key={k} rotulo={r} name={k} />)}
+      <form key={novo} onSubmit={enviar} className="grid gap-3 sm:grid-cols-3">
+        {CAMPOS.map(([k, r]) => (k === 'documento' ? <CampoDocumento key={k} rotulo={r} name={k} /> : <Campo key={k} rotulo={r} name={k} />))}
         <Botao type="submit" variante="secundario" className="sm:col-span-3 sm:justify-self-start">+ Cadastrar conta</Botao>
       </form>
     </Painel>

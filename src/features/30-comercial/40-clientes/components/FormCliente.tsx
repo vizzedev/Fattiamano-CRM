@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
-import { Botao, Campo } from '@/components/ui';
+import { Botao, Campo, CampoDocumento } from '@/components/ui';
 import { textoDoCampo } from '@/lib/formulario';
 import { salvarCliente } from '../../00-base/acoes-cadastro';
 import { ROTULO_ORIGEM, type Cliente, type Origem, type TipoPessoa } from '../../00-base/schemas';
@@ -62,8 +62,8 @@ export function FormCliente({ cliente, autor, aoTerminar }: { readonly cliente: 
         ))}
       </div>
       <Campo rotulo={pf ? 'Nome completo' : 'Razão social'} name="nome" defaultValue={cliente.nome} erro={erros.nome} onChange={() => limpar('nome')} />
-      <Campo key={tipoPessoa} rotulo={pf ? 'CPF' : 'CNPJ'} name="documento" inputMode="numeric" placeholder={pf ? '000.000.000-00' : '00.000.000/0000-00'}
-        defaultValue={tipoPessoa === cliente.tipoPessoa ? cliente.documento : ''} erro={erros.documento} onChange={() => limpar('documento')} />
+      <CampoDocumento key={tipoPessoa} tipo={tipoPessoa} rotulo={pf ? 'CPF' : 'CNPJ'} name="documento"
+        inicial={tipoPessoa === cliente.tipoPessoa ? cliente.documento : ''} erro={erros.documento} aoMudar={() => limpar('documento')} />
       <Campo rotulo="Telefone / WhatsApp" name="telefone" inputMode="tel" placeholder="(67) 99999-9999" value={telefone} erro={erros.telefone}
         onChange={(e) => { limpar('telefone'); setTelefone(mascararTelefone(e.currentTarget.value)); }} />
       <Campo rotulo="E-mail" name="email" type="email" defaultValue={cliente.email} erro={erros.email} onChange={() => limpar('email')} />

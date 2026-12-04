@@ -16,6 +16,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-04-mesa-mascaras',
+    data: '2026-12-04',
+    titulo: 'Mesa mais limpa e campos formatados',
+    itens: [
+      'Na mesa, o olho ao lado de "Ambientes · R0" esconde as descrições e deixa só o nome de cada ambiente (o navegador lembra a escolha)',
+      'Campos de valor mostram R$ e o separador de milhar enquanto você digita (Chegar em, entrada, custo de item, investimento, volume no cartão)',
+      'CPF e CNPJ se formatam sozinhos no cliente, no especificador e na conta bancária; o telefone do novo login também',
+      'O aviso "Gravando…" aparece embaixo, flutuando, sem empurrar a tela',
+    ],
+  },
+  {
     id: '2026-12-04-equipe-login',
     data: '2026-12-04',
     titulo: 'Equipe ligada aos logins',
