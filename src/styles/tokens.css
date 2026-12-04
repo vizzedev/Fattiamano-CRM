@@ -985,39 +985,68 @@ html.lenis body {
   overflow-x: hidden;
 }
 
-/* Colunas do funil: o cabeçalho tem sempre a cor da etapa. Com mouse, o fundo fica neutro e, no hover
- * (ou com um card arrastado por cima), a cor da etapa enche a coluna de cima para baixo, saindo do
- * cabeçalho. No toque, o fundo já vem colorido. */
+/* Colunas do funil: fundo e cabeçalho com a cor da etapa. Com um card arrastado por cima, a coluna
+ * de destino se enche de uma cor mais viva, de cima para baixo, saindo do cabeçalho. */
 .coluna-neutra {
+  isolation: isolate;
   background-color: var(--col-cor);
 }
 .coluna-neutra .cabeca-etapa {
   background-color: var(--col-cor-forte);
 }
-@media (hover: hover) {
-  .coluna-neutra {
-    isolation: isolate;
-    background-color: var(--clay-neutro);
-  }
-  .coluna-neutra::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(to bottom, var(--col-cor-forte) -30%, var(--col-cor) 22%);
-    opacity: 0;
-    clip-path: inset(0 0 100% 0 round 1.75rem);
-    transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.4s ease 0.1s;
-    pointer-events: none;
-  }
-  .coluna-neutra:hover::before,
-  .coluna-neutra:focus-within::before,
-  .coluna-neutra.coluna-aceita::before {
-    opacity: 1;
-    clip-path: inset(0 0 0 0 round 1.75rem);
-    transition: clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-  }
+.coluna-neutra::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, var(--col-cor-forte) -20%, color-mix(in srgb, var(--col-cor-forte) 55%, var(--col-cor)) 35%, color-mix(in srgb, var(--col-cor-forte) 35%, var(--col-cor)));
+  opacity: 0;
+  clip-path: inset(0 0 100% 0 round 1.75rem);
+  transition: clip-path 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.35s ease 0.1s;
+  pointer-events: none;
+}
+.coluna-neutra.coluna-aceita::before {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round 1.75rem);
+  transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.coluna-neutra.coluna-aceita {
+  filter: brightness(1.04) saturate(1.1);
+}
+
+/* Contador de cards da coluna: ao mudar, o número rola (sobe quando entra card, desce quando sai). */
+.contador-rolante {
+  display: inline-grid;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.contador-rolante > * {
+  grid-area: 1 / 1;
+}
+.contador-entra.sobe {
+  animation: contador-de-baixo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-entra.desce {
+  animation: contador-de-cima 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-sai.sobe {
+  animation: contador-para-cima 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-sai.desce {
+  animation: contador-para-baixo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes contador-de-baixo {
+  from { opacity: 0; transform: translateY(85%); }
+}
+@keyframes contador-de-cima {
+  from { opacity: 0; transform: translateY(-85%); }
+}
+@keyframes contador-para-cima {
+  to { opacity: 0; transform: translateY(-85%); }
+}
+@keyframes contador-para-baixo {
+  to { opacity: 0; transform: translateY(85%); }
 }
 
 /* Controle segmentado (pessoas, visão): a marca desliza até a opção escolhida. */
@@ -1126,6 +1155,12 @@ html.lenis body {
   .segmento-marca,
   .recolhivel {
     transition: none;
+  }
+  .contador-entra {
+    animation: none !important;
+  }
+  .contador-sai {
+    display: none;
   }
   .coluna-neutra::before {
     clip-path: none;
