@@ -12,11 +12,18 @@ import { supabase } from '@/lib/supabase';
 import { papelSchema, type Papel } from '../10-sessao/schemas';
 
 /** Tipos do cadastro da equipe que se ligam a um login. */
-export const TIPOS_EQUIPE = ['vendedora', 'projetista'] as const;
+export const TIPOS_EQUIPE = ['vendedora', 'projetista', 'gerente_comercial', 'gerente_projetos'] as const;
 export type TipoEquipe = (typeof TIPOS_EQUIPE)[number];
-export const ROTULO_EQUIPE: Readonly<Record<TipoEquipe, string>> = { vendedora: 'Vendedor(a)', projetista: 'Projetista' };
-/** Perfis que entram no cadastro da equipe ao ganhar login (o mesmo mapa do servidor). */
-export const TIPO_DO_PAPEL: Partial<Record<Papel, TipoEquipe>> = { vendedor: 'vendedora', projetista: 'projetista', supervisao_tecnica: 'projetista' };
+export const ROTULO_EQUIPE: Readonly<Record<TipoEquipe, string>> = {
+  vendedora: 'Vendedor(a)', projetista: 'Projetista', gerente_comercial: 'Gerente comercial', gerente_projetos: 'Gerente de projetos',
+};
+/**
+ * Cadastro da equipe que a diretoria escolhe ao criar o login de cada perfil. O servidor liga também os outros:
+ * a gerente de projetos fica com o cadastro de projetista (escolhido) e o de gerente (automático).
+ */
+export const TIPO_DO_PAPEL: Partial<Record<Papel, TipoEquipe>> = {
+  vendedor: 'vendedora', projetista: 'projetista', supervisao_tecnica: 'projetista', gerente_comercial: 'gerente_comercial',
+};
 
 /** Vendedor(a) ou projetista do cadastro "Especificadores e equipe", com o login ligado (se houver). */
 export const cadastroEquipeSchema = z.object({

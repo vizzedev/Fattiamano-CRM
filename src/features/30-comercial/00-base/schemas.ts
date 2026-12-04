@@ -84,13 +84,16 @@ export interface Cliente {
   readonly origem: Origem;
 }
 
-export type TipoProfissional = 'arquiteto' | 'indicador' | 'projetista' | 'vendedora';
+export const TIPOS_PROFISSIONAL = ['arquiteto', 'indicador', 'projetista', 'vendedora', 'gerente_comercial', 'gerente_projetos'] as const;
+export type TipoProfissional = (typeof TIPOS_PROFISSIONAL)[number];
 
 export const ROTULO_PROFISSIONAL: Readonly<Record<TipoProfissional, string>> = {
   arquiteto: 'Arquiteto(a)',
   indicador: 'Indicador(a)',
   projetista: 'Projetista',
   vendedora: 'Vendedor(a)',
+  gerente_comercial: 'Gerente comercial',
+  gerente_projetos: 'Gerente de projetos',
 };
 
 export interface Profissional {

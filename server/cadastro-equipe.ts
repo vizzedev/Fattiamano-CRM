@@ -1,9 +1,9 @@
 /**
  * DMC:    FTT-10-30-00-510A
- * Título: Identidade e acesso › Usuários › Ligação do login ao cadastro da equipe (vendedores e projetistas)
+ * Título: Identidade e acesso › Usuários › Ligação do login ao cadastro da equipe (vendedores, projetistas e gerentes)
  * BREX:   FTT-00-00-00-022A
  *
- * Cada vendedor(a) e projetista do cadastro "Especificadores e equipe" aponta para o login da pessoa
+ * Cada vendedor(a), projetista e gerente do cadastro "Especificadores e equipe" aponta para o login da pessoa
  * (profissionais.perfil_id). É por essa ligação que o vendedor vê os próprios negócios e o projetista a própria fila.
  * Ao criar o login, o servidor liga ao cadastro escolhido pela diretoria; sem escolha, procura pelo e-mail,
  * depois pelo nome (sem acento e sem diferença de maiúsculas) e só cria um cadastro novo se não achar.
@@ -11,11 +11,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-export type TipoEquipe = 'vendedora' | 'projetista';
-export const TIPOS_EQUIPE: readonly TipoEquipe[] = ['vendedora', 'projetista'];
+export const TIPOS_EQUIPE = ['vendedora', 'projetista', 'gerente_comercial', 'gerente_projetos'] as const;
+export type TipoEquipe = (typeof TIPOS_EQUIPE)[number];
+// Gerente comercial e gerente de projetos entram na aba Gerentes de "Especificadores e equipe".
 
 export const cadastroSchema = z.object({
-  id: z.string(), tipo: z.enum(['vendedora', 'projetista']), nome: z.string(), email: z.string(), perfil_id: z.string().nullable(), ativo: z.boolean(),
+  id: z.string(), tipo: z.enum(TIPOS_EQUIPE), nome: z.string(), email: z.string(), perfil_id: z.string().nullable(), ativo: z.boolean(),
 });
 export type Cadastro = z.infer<typeof cadastroSchema>;
 
@@ -57,22 +58,24 @@ export interface PedidoLigacao {
   readonly escolhido?: string | undefined;
 }
 
-/** Liga o login a um cadastro da equipe (escolhido, encontrado ou criado). Devolve o nome do cadastro ligado. */
-export async function ligarAoCadastro(adm: SupabaseClient, p: PedidoLigacao): Promise<string> {
+export interface Ligado { readonly nome: string; readonly tipo: TipoEquipe }
+
+/** Liga o login a um cadastro da equipe (escolhido, encontrado ou criado). Devolve o cadastro ligado, ou nulo se já estava. */
+export async function ligarAoCadastro(adm: SupabaseClient, p: PedidoLigacao): Promise<Ligado | null> {
   const cadastros = await lerCadastros(adm);
   if (p.escolhido !== undefined) {
     const alvo = cadastros.find((c) => c.id === p.escolhido);
     if (alvo === undefined) throw new ErroCadastro('Cadastro da equipe não encontrado.');
     if (alvo.perfil_id !== null && alvo.perfil_id !== p.perfilId) throw new ErroCadastro(`${alvo.nome} já está ligado a outro login.`);
     await ligar(adm, p.perfilId, alvo);
-    return alvo.nome;
+    return alvo;
   }
-  if (cadastros.some((c) => c.tipo === p.tipo && c.perfil_id === p.perfilId)) return '';
+  if (cadastros.some((c) => c.tipo === p.tipo && c.perfil_id === p.perfilId)) return null;
   const achado = acharCadastroLivre(cadastros, p.tipo, p.nome, p.email);
-  if (achado !== undefined) { await ligar(adm, p.perfilId, achado); return achado.nome; }
+  if (achado !== undefined) { await ligar(adm, p.perfilId, achado); return achado; }
   const { error } = await adm.from('profissionais').insert({ tipo: p.tipo, nome: p.nome, email: p.email, perfil_id: p.perfilId });
   if (error !== null) throw new ErroCadastro(error.message);
-  return p.nome;
+  return { nome: p.nome, tipo: p.tipo };
 }
 
 /** Solta o login de todos os cadastros da equipe (o cadastro continua, só fica sem login). */

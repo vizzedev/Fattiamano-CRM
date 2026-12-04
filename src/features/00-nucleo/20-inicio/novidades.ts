@@ -24,6 +24,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Sem escolha, o sistema acha o cadastro pelo e-mail ou pelo nome, sem acento; só cria um novo se não achar',
       'Em Usuários e acessos, o botão "Cadastro" liga ou troca o cadastro de quem já tem login',
       'Em Especificadores e equipe, vendedores e projetistas mostram se têm login; cadastro novo ali é só de arquiteto e indicador',
+      'Nova aba Gerentes em Especificadores e equipe, com a gerente comercial e a gerente de projetos ligadas aos logins (a gerente de projetos segue também entre os projetistas)',
       'O projetista passa a ver só os negócios que a gerente de projetos passou para ele, com os clientes desses negócios; quem distribui a fila é a gestão',
     ],
   },
