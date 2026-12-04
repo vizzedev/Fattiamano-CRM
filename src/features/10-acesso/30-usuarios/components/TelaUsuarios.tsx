@@ -9,7 +9,7 @@ import { Plus, Search } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
 import type { Perfil } from '../../10-sessao/schemas';
 import { MatrizPermissoes } from '../../20-permissoes/components/MatrizPermissoes';
-import { alterarUsuario, criarUsuario, gerarNovaSenha, listarUsuarios, type Alteracao, type NovoUsuario, type Usuario } from '../api';
+import { alterarUsuario, criarUsuario, definirSenha, listarUsuarios, type Alteracao, type NovoUsuario, type PedidoSenha, type Usuario } from '../api';
 import { CartaoSenha, FormNovoUsuario, type SenhaGerada } from './FormNovoUsuario';
 import { ListaUsuarios } from './ListaUsuarios';
 
@@ -29,7 +29,7 @@ function useEquipe(aoGerar: (s: SenhaGerada) => void) {
     onSettled: recarregar,
   });
   const senha = useMutation({
-    mutationFn: async (u: Usuario) => ({ u, senha: await gerarNovaSenha(u.id) }),
+    mutationFn: async ({ u, pedido }: { readonly u: Usuario; readonly pedido: PedidoSenha }) => ({ u, senha: await definirSenha(u.id, pedido) }),
     onSuccess: ({ u, senha: s }) => { aoGerar({ nome: u.nome, email: u.email, senha: s, aviso: '' }); void recarregar(); },
   });
   return { lista, criar, alterar, senha };
@@ -80,7 +80,7 @@ function PainelEquipe({ equipe, busca, meuId }: { readonly equipe: ReturnType<ty
         {lista.error ? <p role="alert" className="text-sm text-erro">{lista.error.message}</p> : null}
         {lista.data ? (
           <ListaUsuarios usuarios={filtrar(lista.data, busca)} meuId={meuId}
-            acoes={{ ocupado: alterar.isPending || senha.isPending, alterar: (u, mudanca) => alterar.mutate({ u, mudanca }), novaSenha: (u) => senha.mutate(u) }} />
+            acoes={{ ocupado: alterar.isPending || senha.isPending, alterar: (u, mudanca) => alterar.mutate({ u, mudanca }), novaSenha: (u, pedido) => senha.mutate({ u, pedido }) }} />
         ) : null}
       </Painel>
     </>

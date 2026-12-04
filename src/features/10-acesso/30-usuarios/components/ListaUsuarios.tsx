@@ -1,17 +1,18 @@
 /**
  * DMC:    FTT-10-30-00-420A
- * Título: Identidade e acesso › Usuários › Lista da equipe com perfil, nova senha e desativação
+ * Título: Identidade e acesso › Usuários › Lista da equipe com perfil, senha e desativação
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
 import { Etiqueta } from '@/components/ui';
 import { dataHora } from '@/lib/formato';
 import { PAPEIS, ROTULO_PAPEL, type Papel } from '../../10-sessao/schemas';
-import type { Alteracao, Usuario } from '../api';
+import type { Alteracao, PedidoSenha, Usuario } from '../api';
+import { FormSenha } from './FormSenha';
 
 export interface AcoesUsuario {
   readonly alterar: (u: Usuario, mudanca: Alteracao) => void;
-  readonly novaSenha: (u: Usuario) => void;
+  readonly novaSenha: (u: Usuario, pedido: PedidoSenha) => void;
   readonly ocupado: boolean;
 }
 
@@ -39,11 +40,38 @@ function Confirmacao({ texto, aoSim, aoNao }: { readonly texto: string; readonly
 
 const BOTAO = 'rounded-full px-3 py-1.5 text-sm font-medium text-texto-suave hover:bg-superficie/70 hover:text-texto disabled:opacity-45';
 
+interface PropsAcoes {
+  readonly u: Usuario;
+  readonly souEu: boolean;
+  readonly acoes: AcoesUsuario;
+  readonly confirmar: Confirmar;
+  readonly setConfirmar: (c: Confirmar) => void;
+  readonly executar: () => void;
+}
+
+function AcoesLinha({ u, souEu, acoes, confirmar, setConfirmar, executar }: PropsAcoes) {
+  return (
+    <>
+      {confirmar === 'senha' ? (
+        <FormSenha u={u} ocupado={acoes.ocupado} aoSalvar={(pedido) => { acoes.novaSenha(u, pedido); setConfirmar(null); }} aoCancelar={() => setConfirmar(null)} />
+      ) : null}
+      {confirmar === 'ativo' ? (
+        <Confirmacao texto={`${u.ativo ? 'Desativar' : 'Reativar'} o acesso de ${u.nome}?`} aoSim={executar} aoNao={() => setConfirmar(null)} />
+      ) : null}
+      {confirmar === null ? (
+        <span className="flex flex-wrap gap-1">
+          <button type="button" className={BOTAO} disabled={acoes.ocupado || !u.ativo} onClick={() => setConfirmar('senha')}>Alterar senha</button>
+          {souEu ? null : <button type="button" className={BOTAO} disabled={acoes.ocupado} onClick={() => setConfirmar('ativo')}>{u.ativo ? 'Desativar' : 'Reativar'}</button>}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 function Linha({ u, souEu, acoes }: { readonly u: Usuario; readonly souEu: boolean; readonly acoes: AcoesUsuario }) {
   const [confirmar, setConfirmar] = useState<Confirmar>(null);
   const contato = [u.email, u.telefone, u.ultimo_acesso ? `último acesso ${dataHora(u.ultimo_acesso)}` : 'ainda não entrou'].filter(Boolean).join(' · ');
   const executar = () => {
-    if (confirmar === 'senha') acoes.novaSenha(u);
     if (confirmar === 'ativo') acoes.alterar(u, { ativo: !u.ativo });
     setConfirmar(null);
   };
@@ -59,14 +87,7 @@ function Linha({ u, souEu, acoes }: { readonly u: Usuario; readonly souEu: boole
         className="h-9 max-w-full clay-campo rounded-xl px-3 text-sm disabled:opacity-60">
         {PAPEIS.map((p) => <option key={p} value={p}>{ROTULO_PAPEL[p]}</option>)}
       </select>
-      {confirmar ? (
-        <Confirmacao texto={confirmar === 'senha' ? 'Gerar senha nova? A atual deixa de valer.' : `${u.ativo ? 'Desativar' : 'Reativar'} o acesso de ${u.nome}?`} aoSim={executar} aoNao={() => setConfirmar(null)} />
-      ) : (
-        <span className="flex flex-wrap gap-1">
-          <button type="button" className={BOTAO} disabled={acoes.ocupado || !u.ativo} onClick={() => setConfirmar('senha')}>Nova senha</button>
-          {souEu ? null : <button type="button" className={BOTAO} disabled={acoes.ocupado} onClick={() => setConfirmar('ativo')}>{u.ativo ? 'Desativar' : 'Reativar'}</button>}
-        </span>
-      )}
+      <AcoesLinha u={u} souEu={souEu} acoes={acoes} confirmar={confirmar} setConfirmar={setConfirmar} executar={executar} />
     </li>
   );
 }

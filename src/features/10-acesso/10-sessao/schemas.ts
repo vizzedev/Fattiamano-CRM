@@ -24,7 +24,7 @@ export const ROTULO_PAPEL: Readonly<Record<Papel, string>> = {
   gerente_comercial: 'Gerente comercial',
   vendedor: 'Vendedor(a)',
   projetista: 'Projetista',
-  supervisao_tecnica: 'Supervisão técnica',
+  supervisao_tecnica: 'Gerente de projetos',
   financeiro: 'Financeiro',
   coordenacao_pos_venda: 'Coordenação de pós-venda',
   montador: 'Montador',
