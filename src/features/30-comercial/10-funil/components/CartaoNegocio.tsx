@@ -4,7 +4,6 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { Link, useLocation } from 'react-router-dom';
-import type { CSSProperties } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Compass, Lock, UserRound } from 'lucide-react';
 import { brlCurto, dataRelativa, agoraNaLoja } from '@/lib/formato';
 import { irPara } from '../../00-base/acoes-agenda';
@@ -81,11 +80,6 @@ function NomeDoCartao({ id, para, nome }: { readonly id: string; readonly para: 
   return <Link to={para ?? `/comercial/negocios/${id}`} state={{ de: `${pathname}${search}` }} className="block text-sm font-semibold leading-snug hover:text-primaria">{nome}</Link>;
 }
 
-/** Nome da peça na transição entre o funil e o workspace (mesmo card dos dois lados). */
-interface EstiloCartao extends CSSProperties {
-  readonly '--vt': string;
-}
-
 interface Props {
   readonly negocio: Negocio;
   readonly cliente: Cliente | undefined;
@@ -101,13 +95,11 @@ export function CartaoNegocio({ negocio, cliente, autor, abrir }: Props) {
   const nome = cliente?.nome ?? negocio.titulo;
   const resp = responsavelDaEtapa(negocio, useComercial().config.responsaveis);
   const quem = compromissoDaEtapa(negocio)?.responsavel || resp.nome;
-  const estilo: EstiloCartao = { '--vt': `n-${negocio.id}` };
   return (
     <article
       draggable
       onDragStart={(e) => e.dataTransfer.setData('text/plain', negocio.id)}
-      style={estilo}
-      className={`vt clay cursor-grab rounded-[1.25rem] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 active:cursor-grabbing ${borda(negocio.bloqueio !== undefined, alerta !== null)}`}
+      className={`clay cursor-grab rounded-[1.25rem] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 active:cursor-grabbing ${borda(negocio.bloqueio !== undefined, alerta !== null)}`}
     >
       <div className="flex items-center justify-between gap-2">
         <SeletorStatus negocio={negocio} nomeCliente={nome} autor={autor} />

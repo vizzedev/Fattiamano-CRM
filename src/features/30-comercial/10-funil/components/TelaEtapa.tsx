@@ -6,9 +6,9 @@
  * Os mesmos negócios do funil, só os da etapa aberta, espalhados pelos status dela. Mover um card
  * aqui muda o mesmo negócio que aparece no funil e na tela do negócio (não há cópia).
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link, Navigate, Outlet, useNavigate, useParams } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Clock, UserRound, Zap } from 'lucide-react';
 import { Botao } from '@/components/ui';
 import { agoraNaLoja } from '@/lib/formato';
 import { pode, type Perfil } from '@/features/10-acesso';
@@ -19,25 +19,62 @@ import { checarMudancaDeEtapa } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, vizinhasNoFunil, type Faixa, type Visao } from '../logic';
-import { transicionar, useEntrouPorTransicao } from '../transicao';
+import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, vizinhasNoFunil, type Faixa } from '../logic';
+import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
 import { useContextoFunil } from '../useContextoFunil';
 import { ColunaStatus } from './ColunaStatus';
 import { Dialogo } from './Dialogo';
-import { FiltroPessoas } from './FiltrosFunil';
+import { FiltroPessoas, LinhaDeFiltros, SeletorVisao } from './FiltrosFunil';
 import { ParaHoje } from './ParaHoje';
 import { useTrocaDeStatus } from './SeletorStatus';
 import { TabelaFunil } from './TabelaFunil';
 import { TrilhaEtapa } from './TrilhaEtapa';
 
-const SELECT = 'clay h-10 rounded-full px-4 text-sm font-medium text-texto';
-
-interface EstiloArea extends CSSProperties {
-  readonly '--vt': string;
+/** Fora de campo, diálogo ou painel: a tecla vale para a tela. */
+function teclaDaTela(e: KeyboardEvent): boolean {
+  const alvo = e.target instanceof HTMLElement ? e.target : null;
+  return !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !document.querySelector('dialog[open], [role="dialog"]') && !alvo?.closest('input, select, textarea, [contenteditable="true"]');
 }
 
-/** Nome da área na transição: a coluna do funil cresce até virar este quadro (tokens.css). */
-const areaVt = (etapa: Etapa): EstiloArea => ({ '--vt': `area-${etapa}` });
+/** Setas ← e → levam ao workspace anterior e ao seguinte. */
+function useSetas(ir: (sentido: Sentido) => void, ativo: boolean): void {
+  useEffect(() => {
+    if (!ativo) return undefined;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !teclaDaTela(e)) return;
+      e.preventDefault();
+      ir(e.key === 'ArrowLeft' ? -1 : 1);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [ir, ativo]);
+}
+
+function sentidoDoEstado(estado: unknown): Sentido | undefined {
+  const pag: unknown = typeof estado === 'object' && estado !== null ? Reflect.get(estado, 'pag') : undefined;
+  return pag === 1 || pag === -1 ? pag : undefined;
+}
+
+/** Paginação entre workspaces: a página sai para um lado, navega e a nova entra pelo outro. */
+function usePaginacao(etapas: readonly Etapa[], etapa: Etapa | undefined, endereco: (e: Etapa) => string, ativo: boolean) {
+  const raiz = useRef<HTMLElement>(null);
+  const indo = useRef(false);
+  const navegar = useNavigate();
+  const local = useLocation();
+  const { antes, depois } = etapa ? vizinhasNoFunil(etapas, etapa) : {};
+  const ir = (sentido: Sentido) => {
+    const destino = sentido === 1 ? depois : antes;
+    if (!destino || indo.current) return;
+    indo.current = true;
+    void sairDaPagina(raiz.current, sentido).then(() => { indo.current = false; void navegar(endereco(destino), { state: { pag: sentido } }); });
+  };
+  useSetas(ir, ativo);
+  useLayoutEffect(() => {
+    const sentido = sentidoDoEstado(local.state);
+    if (sentido) entrarNaPagina(raiz.current, sentido);
+  }, [local.key, local.state]);
+  return { raiz, antes, depois, ir };
+}
 
 /** Esc volta ao funil quando nada mais está aberto (diálogo, painel, campo em edição). */
 function useEscVolta(voltar: () => void, ativo: boolean): void {
@@ -74,27 +111,15 @@ function ForaDoFunil({ etapa, funil, endereco }: { readonly etapa: Etapa; readon
   );
 }
 
-interface PropsResumo {
-  readonly etapa: Etapa;
-  readonly quantos: number;
-  readonly papel: PapelDeEtapa;
-  readonly visao: Visao;
-  readonly setVisao: (v: Visao) => void;
-}
-
-function ResumoDaEtapa({ etapa, quantos, papel, visao, setVisao }: PropsResumo) {
+function ResumoDaEtapa({ etapa, quantos, papel }: { readonly etapa: Etapa; readonly quantos: number; readonly papel: PapelDeEtapa }) {
   const automacao = AUTOMACAO_ETAPA[etapa];
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="mr-auto text-sm text-texto-suave">
-        <strong className="text-texto">{quantos} {quantos === 1 ? 'negócio' : 'negócios'}</strong> · SLA {SLA_ETAPA[etapa]} · {ROTULO_PAPEL_ETAPA[papel]}
-        {automacao ? <span className="ml-2 inline-flex items-center gap-1 text-primaria-escura"><Zap size={12} aria-hidden /> {automacao}</span> : null}
-      </p>
-      <select aria-label="Visão" value={visao} onChange={(e) => setVisao(e.currentTarget.value === 'tabela' ? 'tabela' : 'kanban')} className={SELECT}>
-        <option value="kanban">Por status</option>
-        <option value="tabela">Tabela</option>
-      </select>
-    </div>
+    <p data-pag className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-suave">
+      <strong className="text-sm text-texto">{quantos} {quantos === 1 ? 'negócio' : 'negócios'}</strong>
+      <span className="flex items-center gap-1" title="Prazo da etapa"><Clock size={12} aria-hidden /> {SLA_ETAPA[etapa]}</span>
+      <span className="flex items-center gap-1" title="Quem cuida da etapa"><UserRound size={12} aria-hidden /> {ROTULO_PAPEL_ETAPA[papel]}</span>
+      {automacao ? <span className="flex items-center gap-1 text-primaria-escura"><Zap size={12} aria-hidden /> {automacao}</span> : null}
+    </p>
   );
 }
 
@@ -138,45 +163,63 @@ function useAcoesDoWorkspace(perfil: Perfil, daEtapa: readonly Negocio[], hoje: 
   return { soltar, mover, aviso, dialogos };
 }
 
+interface PropsQuadro {
+  readonly etapa: Etapa;
+  readonly visao: 'kanban' | 'tabela';
+  readonly daEtapa: readonly Negocio[];
+  readonly hoje: string;
+  readonly perfil: Perfil;
+  readonly acoes: Acoes;
+  readonly abrir: (id: string) => string;
+}
+
+/** Colunas por status (cada uma anda na paginação) ou tabela. */
+function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: PropsQuadro) {
+  const { clientes } = useComercial();
+  if (visao === 'tabela') return <div data-pag><TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /></div>;
+  return (
+    <div className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(16.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+      {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
+        <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} soltar={acoes.soltar} abrir={abrir} />
+      ))}
+    </div>
+  );
+}
+
 export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
   const params = useParams();
   const etapa = etapaDaRota(params.etapa);
   const ctx = useContextoFunil(perfil);
   const { negocios, clientes, config } = useComercial();
   const navegar = useNavigate();
-  const semEntrada = useEntrouPorTransicao();
   const hoje = agoraNaLoja().slice(0, 10);
   const etapas = etapasDoFunil(ctx.funil);
   const daEtapa = negocios.filter((n) => n.etapa === etapa && doFunil(n, ctx.funil) && ctx.filtrar(n));
   const acoes = useAcoesDoWorkspace(perfil, daEtapa, hoje);
   const enderecoFunil = `/comercial${ctx.busca}`;
-  const voltar = () => transicionar(() => void navegar(enderecoFunil), '[data-funil]', etapa ? { etapa, abrindo: false } : undefined);
+  const enderecoEtapa = (e: Etapa) => `/comercial/etapa/${e}${ctx.busca}`;
+  const { raiz, antes, depois, ir } = usePaginacao(etapas, etapa, enderecoEtapa, params.id === undefined);
+  const voltar = () => { if (etapa) void fecharEtapa(etapa, () => void navegar(enderecoFunil)); };
   useEscVolta(voltar, params.id === undefined);
   if (!etapa) return <Navigate to="/comercial" replace />;
   if (!etapas.includes(etapa)) return <ForaDoFunil etapa={etapa} funil={ROTULO_FUNIL[ctx.funil]} endereco={enderecoFunil} />;
 
   const edita = pode(perfil, 'funil', true);
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
-  const { antes, depois } = vizinhasNoFunil(etapas, etapa);
-  const enderecoEtapa = (e: Etapa) => `/comercial/etapa/${e}${ctx.busca}`;
   const abrir = (id: string) => `/comercial/etapa/${etapa}/negocio/${id}${ctx.busca}`;
 
   return (
-    <section data-workspace className={`flex flex-col gap-4 ${semEntrada ? 'sem-entrada-dupla' : ''}`}>
-      <TrilhaEtapa etapa={etapa} numero={etapas.indexOf(etapa) + 1} total={etapas.length} antes={antes} depois={depois} enderecoFunil={enderecoFunil} enderecoEtapa={enderecoEtapa} voltar={voltar} irPara={(e) => void navegar(enderecoEtapa(e))} />
-      <ResumoDaEtapa etapa={etapa} quantos={daEtapa.length} papel={config.responsaveis[etapa]} visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} />
-      <FiltroPessoas pessoa={ctx.pessoa} setPessoa={(pessoa) => ctx.mudar({ pessoa })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />
-      <ParaHoje negocios={daEtapa} clientes={clientes} responsaveis={config.responsaveis} />
+    <section ref={raiz} data-workspace className="flex flex-col gap-4">
+      <TrilhaEtapa etapa={etapa} numero={etapas.indexOf(etapa) + 1} total={etapas.length} antes={antes} depois={depois} enderecoFunil={enderecoFunil} enderecoEtapa={enderecoEtapa} voltar={voltar} irPara={(e) => ir(e === antes ? -1 : 1)} />
+      <LinhaDeFiltros pessoas={<FiltroPessoas pessoa={ctx.pessoa} setPessoa={(pessoa) => ctx.mudar({ pessoa })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />}>
+        <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Por status" />
+      </LinhaDeFiltros>
+      <ResumoDaEtapa etapa={etapa} quantos={daEtapa.length} papel={config.responsaveis[etapa]} />
+      <div data-pag><ParaHoje negocios={daEtapa} clientes={clientes} responsaveis={config.responsaveis} /></div>
       {acoes.aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{acoes.aviso}</p> : null}
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}
       <SoLeitura editar={edita}>
-        {ctx.visao === 'tabela' ? <TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /> : (
-          <div data-area style={areaVt(etapa)} className="vt deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(16.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
-            {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
-              <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} soltar={acoes.soltar} abrir={abrir} />
-            ))}
-          </div>
-        )}
+        <QuadroDaEtapa etapa={etapa} visao={ctx.visao} daEtapa={daEtapa} hoje={hoje} perfil={perfil} acoes={acoes} abrir={abrir} />
       </SoLeitura>
       {acoes.dialogos}
       <Outlet />

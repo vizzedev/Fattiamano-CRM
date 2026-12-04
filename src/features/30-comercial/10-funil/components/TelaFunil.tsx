@@ -16,10 +16,10 @@ import type { Etapa } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
-import { transicionar, useEntrouPorTransicao } from '../transicao';
+import { abrirEtapa, useEntrouPorTransicao } from '../transicao';
 import { useContextoFunil, useMemoriaDeRolagem } from '../useContextoFunil';
 import { ColunaFunil } from './ColunaFunil';
-import { BarraFunil, FiltroPessoas } from './FiltrosFunil';
+import { BarraFunil, FiltroPessoas, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './FiltrosFunil';
 import { ParaHoje } from './ParaHoje';
 import { TabelaFunil } from './TabelaFunil';
 
@@ -45,12 +45,15 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
     if (!motivo) irPara(n.id, etapa, perfil.nome);
   }
   const endereco = (etapa: Etapa) => `/comercial/etapa/${etapa}${ctx.busca}`;
-  const abrir = (etapa: Etapa) => transicionar(() => void navegar(endereco(etapa)), '[data-workspace]', { etapa, abrindo: true });
+  const abrir = (etapa: Etapa, pilula: HTMLElement) => void abrirEtapa(pilula, () => void navegar(endereco(etapa)));
 
   return (
     <section data-funil className={`flex flex-col gap-4 ${semEntrada ? 'sem-entrada-dupla' : ''}`}>
-      <BarraFunil visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} funil={funil} setFunil={(f) => ctx.mudar({ funil: f })} carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} podeCriar={criaLead(perfil)} />
-      <FiltroPessoas pessoa={ctx.pessoa} setPessoa={(pessoa) => ctx.mudar({ pessoa })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />
+      <BarraFunil carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} podeCriar={criaLead(perfil)} />
+      <LinhaDeFiltros pessoas={<FiltroPessoas pessoa={ctx.pessoa} setPessoa={(pessoa) => ctx.mudar({ pessoa })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />}>
+        <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Kanban" />
+        <SeletorFunil funil={funil} setFunil={(f) => ctx.mudar({ funil: f })} />
+      </LinhaDeFiltros>
       <ParaHoje negocios={visiveis} clientes={clientes} responsaveis={config.responsaveis} />
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}

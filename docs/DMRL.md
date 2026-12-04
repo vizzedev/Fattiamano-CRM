@@ -83,7 +83,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
 | FTT-30-00-10-300A | Comercial › Base › Estado do protótipo (em memória) | src/features/30-comercial/00-base/store.ts | nao-verificado |
 | FTT-30-10-10-400A | Comercial › Funil › Cartão do negócio | src/features/30-comercial/10-funil/components/CartaoNegocio.tsx | nao-verificado |
-| FTT-30-10-20-400A | Comercial › Funil › Barra do funil (carteira, bloqueios, Kanban ou Tabela, funil, pessoas) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
+| FTT-30-10-20-400A | Comercial › Funil › Barra do funil (carteira, bloqueios, novo lead) e linha de filtros (pessoas, visão, funil) | src/features/30-comercial/10-funil/components/FiltrosFunil.tsx | nao-verificado |
 | FTT-30-10-00-400A | Comercial › Funil › Quadro do funil | src/features/30-comercial/10-funil/components/TelaFunil.tsx | nao-verificado |
 | FTT-30-20-10-400A | Comercial › Negócio › Barra de etapas | src/features/30-comercial/20-negocio/components/BarraEtapas.tsx | nao-verificado |
 | FTT-30-20-20-400A | Comercial › Negócio › Histórico e registro de contato | src/features/30-comercial/20-negocio/components/Historico.tsx | nao-verificado |
@@ -172,7 +172,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-50-400A | Comercial › Funil › Agendar ou remarcar visita, briefing e apresentação | src/features/30-comercial/10-funil/components/DialogoAgendar.tsx | nao-verificado |
 | FTT-30-10-55-400A | Comercial › Funil › Registrar contato, qualificar, classificar, pedir ajustes e avisar status que ainda não pode | src/features/30-comercial/10-funil/components/DialogosEtapa.tsx | nao-verificado |
 | FTT-30-10-60-400A | Comercial › Funil › Menu "⋯" do card (remarcar, agenda, nutrição, perdido) | src/features/30-comercial/10-funil/components/MenuCartao.tsx | nao-verificado |
-| FTT-30-10-70-400A | Comercial › Funil › Lista "Para fazer hoje" | src/features/30-comercial/10-funil/components/ParaHoje.tsx | nao-verificado |
+| FTT-30-10-70-400A | Comercial › Funil › Lista "Para fazer hoje" (recolhida numa linha discreta; abre no clique) | src/features/30-comercial/10-funil/components/ParaHoje.tsx | nao-verificado |
 | FTT-30-10-80-400A | Comercial › Agenda › Visitas, briefings e apresentações da semana | src/features/30-comercial/10-funil/components/TelaAgenda.tsx | nao-verificado |
 | FTT-30-10-90-400A | Comercial › Funil › Janela de diálogo das ações do card | src/features/30-comercial/10-funil/components/Dialogo.tsx | nao-verificado |
 | FTT-30-70-50-400A | Comercial › Gestão › Perfil responsável por cada etapa do funil | src/features/30-comercial/70-gestao/components/ResponsaveisEtapas.tsx | nao-verificado |
@@ -216,12 +216,13 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-05-200A | Comercial › Funil › Contexto na URL e colunas por status de cada etapa (workspaces) | src/features/30-comercial/10-funil/logic.ts | nao-verificado |
 | FTT-30-10-05-700A | Comercial › Funil › Testes do contexto na URL, das colunas por status e da regra de mudar de etapa | src/features/30-comercial/10-funil/logic.test.ts | nao-verificado |
 | FTT-30-10-06-300A | Comercial › Funil › Contexto do funil no endereço (funil, pessoa, visão) e memória da rolagem | src/features/30-comercial/10-funil/useContextoFunil.ts | nao-verificado |
-| FTT-30-10-07-300A | Comercial › Funil › Transição com continuidade entre o funil e o workspace da etapa | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
+| FTT-30-10-07-300A | Comercial › Funil › Movimento entre o funil e o workspace da etapa, e entre workspaces | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
 | FTT-30-10-15-400A | Comercial › Funil › Coluna da etapa (cabeçalho que abre o workspace, SLA, cards) | src/features/30-comercial/10-funil/components/ColunaFunil.tsx | nao-verificado |
-| FTT-30-10-25-400A | Comercial › Funil › Trilha do workspace ("← Funil comercial / Etapa") e atalho para as etapas vizinhas | src/features/30-comercial/10-funil/components/TrilhaEtapa.tsx | nao-verificado |
+| FTT-30-10-25-400A | Comercial › Funil › Trilha do workspace ("← Funil comercial / Etapa") e atalho para as etapas vizinhas (também pelas setas do teclado) | src/features/30-comercial/10-funil/components/TrilhaEtapa.tsx | nao-verificado |
 | FTT-30-10-35-400A | Comercial › Funil › Coluna de status dentro do workspace da etapa | src/features/30-comercial/10-funil/components/ColunaStatus.tsx | nao-verificado |
 | FTT-30-10-45-400A | Comercial › Funil › Workspace da etapa (colunas por status ou tabela, painel do negócio) | src/features/30-comercial/10-funil/components/TelaEtapa.tsx | nao-verificado |
 | FTT-30-10-65-400A | Comercial › Funil › Painel lateral do negócio, aberto de dentro do workspace da etapa | src/features/30-comercial/10-funil/components/PainelNegocio.tsx | nao-verificado |
+| FTT-30-10-75-400A | Comercial › Funil › Controle segmentado (pessoas, visão): uma pílula dividida, só uma parte marcada | src/features/30-comercial/10-funil/components/Segmentado.tsx | nao-verificado |
 | FTT-30-60-40-400A | Comercial › Contrato › Lista central de orçamentos e contratos | src/features/30-comercial/60-contrato/components/TelaOrcamentos.tsx | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)
