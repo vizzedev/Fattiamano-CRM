@@ -31,3 +31,6 @@
 | 2026-12-04 | Filtro de pessoas: "Todos" ou busca (fechada por padrão) com várias pessoas; no endereço, um parâmetro pessoa por nome. Filtros numa linha só, novo lead à direita | Uma pílula por pessoa | Pedido do usuário |
 | 2026-12-04 | Novo lead em janela por cima da tela; clicar fora com algo digitado minimiza o rascunho numa pílula no rodapé (centro) | Página própria /comercial/novo-lead (continua existindo para links) | Pedido do usuário |
 | 2026-12-04 | Colunas dos workspaces com 20rem fixos (funil: 17rem); setas dão a volta entre a última e a primeira etapa | Colunas esticadas; parar nas pontas | Pedido do usuário |
+| 2026-12-04 | Card solto em outra coluna fica no destino enquanto a confirmação (ou a janela de agendar/assinar) está aberta; cancelar faz o card voltar voando para a origem | Card volta à origem e espera a confirmação | Retorno do usuário no app de teste |
+| 2026-12-04 | Painel lateral do negócio entra de fora da tela com embalo e conteúdo em cascata; ao fechar, sai acelerando antes de a rota mudar | Deslizar curto (32 px) e sumir na hora | Pedido do usuário |
+| 2026-12-04 | Seletores Todos/Pessoas e Kanban/Tabela em tom neutro (--clay-neutro): trilho branco quebrado e opção branca no tema claro, chumbo no escuro | Menta e azul pastel | Pedido do usuário |

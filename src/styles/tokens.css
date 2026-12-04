@@ -40,6 +40,8 @@
   --clay-coral-forte: #f2ae92;
   --clay-areia: #f2eee7;
   --clay-areia-forte: #ddd5c8;
+  --clay-neutro: #f1eee9; /* Trilho dos seletores (pessoas, visão): branco quebrado, sem cor */
+  --clay-neutro-forte: #ffffff; /* Opção marcada: branca, saltando do trilho */
   --clay-sombra: 56 61 75; /* Chumbo, em RGB, para as sombras */
   --clay-brilho: 0.9; /* Força do brilho interno do volume */
   --cor-campo: #fdfbf8;
@@ -77,6 +79,8 @@
     --clay-coral-forte: #92584a;
     --clay-areia: #383731;
     --clay-areia-forte: #5c574c;
+    --clay-neutro: #303542;
+    --clay-neutro-forte: #464c5b;
     --clay-sombra: 0 0 0;
     --clay-brilho: 0.07;
     --cor-campo: #2a2f3a;
@@ -981,6 +985,35 @@ html.lenis body {
   overflow-x: hidden;
 }
 
+/* Colunas do funil (experimento): cor da etapa em variáveis. Com mouse, a coluna fica neutra e a cor
+ * da etapa aparece no hover, ou quando um card arrastado está em cima dela. No toque, sempre colorida. */
+.coluna-neutra {
+  background-color: var(--col-cor);
+}
+.coluna-neutra .cabeca-etapa {
+  background-color: var(--col-cor-forte);
+}
+@media (hover: hover) {
+  .coluna-neutra {
+    background-color: var(--clay-neutro);
+    transition: background-color 0.45s ease, box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease, transform 0.35s var(--mov-momento);
+  }
+  .coluna-neutra .cabeca-etapa {
+    background-color: var(--clay-neutro-forte);
+    transition: background-color 0.45s ease, transform 0.55s var(--mov-momento), box-shadow 0.55s var(--mov-momento), filter 0.4s ease;
+  }
+  .coluna-neutra:hover,
+  .coluna-neutra:focus-within,
+  .coluna-neutra.coluna-aceita {
+    background-color: var(--col-cor);
+  }
+  .coluna-neutra:hover .cabeca-etapa,
+  .coluna-neutra:focus-within .cabeca-etapa,
+  .coluna-neutra.coluna-aceita .cabeca-etapa {
+    background-color: var(--col-cor-forte);
+  }
+}
+
 /* Controle segmentado (pessoas, visão): a marca desliza até a opção escolhida. */
 .segmento-marca {
   transition: transform 0.42s var(--mov-momento), width 0.42s var(--mov-momento);
@@ -1000,24 +1033,74 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Painel lateral do negócio: entra deslizando da direita, o fundo escurece junto. */
+/* Painel lateral do negócio: entra de fora da tela com embalo (passa um pouco e assenta), o conteúdo
+ * chega logo atrás, em cascata. Ao fechar, acelera de volta para a direita e o fundo clareia junto.
+ * A sombra sólida à direita cobre a folga quando ele passa do ponto. */
 .painel-lateral {
-  animation: painel-entrar 0.42s var(--mov-momento) both;
+  box-shadow: 24px 0 0 0 var(--cor-fundo), -24px 0 60px -12px rgb(30 34 44 / 0.35);
+  animation: painel-entrar 0.68s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.painel-lateral[data-saindo] {
+  animation: painel-sair 0.34s cubic-bezier(0.55, 0, 0.8, 0.2) both;
+}
+.painel-lateral > header,
+.painel-lateral > fieldset > * {
+  animation: painel-conteudo 0.5s var(--mov-momento) backwards;
+  animation-delay: 140ms;
+}
+.painel-lateral > fieldset > :nth-child(2) {
+  animation-delay: 185ms;
+}
+.painel-lateral > fieldset > :nth-child(3) {
+  animation-delay: 230ms;
+}
+.painel-lateral > fieldset > :nth-child(4) {
+  animation-delay: 275ms;
+}
+.painel-lateral > fieldset > :nth-child(n + 5) {
+  animation-delay: 320ms;
 }
 
 .painel-fundo {
-  animation: painel-fundo 0.3s ease-out both;
+  animation: painel-fundo 0.4s ease-out both;
+}
+.painel-fundo[data-saindo] {
+  animation: painel-fundo-sair 0.34s ease-in both;
 }
 
 @keyframes painel-entrar {
+  0% {
+    transform: translate3d(100%, 0, 0);
+  }
+  72% {
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes painel-sair {
+  to {
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+@keyframes painel-conteudo {
   from {
     opacity: 0;
-    transform: translate3d(32px, 0, 0);
+    transform: translate3d(28px, 0, 0);
   }
 }
 
 @keyframes painel-fundo {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes painel-fundo-sair {
+  to {
     opacity: 0;
   }
 }
@@ -1052,6 +1135,13 @@ html.lenis body {
   }
   .painel-lateral {
     animation: painel-fundo 0.15s ease-out both;
+  }
+  .painel-lateral[data-saindo] {
+    animation: painel-fundo-sair 0.15s ease-in both;
+  }
+  .painel-lateral > header,
+  .painel-lateral > fieldset > * {
+    animation: none;
   }
 }
 

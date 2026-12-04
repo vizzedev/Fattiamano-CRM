@@ -29,9 +29,14 @@ export const PASTEL_ETAPA: Readonly<Record<Etapa, Pastel>> = {
 /** Pílula do cabeçalho: o mesmo desenho no funil e no título do workspace. */
 export const PILULA = 'rounded-full shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]';
 
-/** Variável CSS --col: ordem da coluna, para a entrada em sequência. */
+/**
+ * Variáveis CSS: --col (ordem da coluna, para a entrada em sequência) e as cores da etapa. Com mouse,
+ * a coluna fica neutra e a cor aparece no hover (tokens.css: .coluna-neutra); no toque, sempre colorida.
+ */
 interface EstiloComVars extends CSSProperties {
   readonly '--col'?: number;
+  readonly '--col-cor'?: string;
+  readonly '--col-cor-forte'?: string;
 }
 
 interface Props {
@@ -60,21 +65,20 @@ export function ColunaFunil({ numero, etapa, papel, negocios, clientes, autor, e
   const automacao = AUTOMACAO_ETAPA[etapa];
   const pastel = PASTEL_ETAPA[etapa];
   const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, CARTOES_POR_VEZ);
-  const estilo: EstiloComVars = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1 };
+  const estilo: EstiloComVars = { '--col': numero - 1, '--col-cor': `var(--clay-${pastel})`, '--col-cor-forte': `var(--clay-${pastel}-forte)` };
   return (
     <div
       ref={prender}
       data-alvo={idAlvo}
       data-coluna={etapa}
       style={estilo}
-      className={`coluna-quadro ${classeDoAlvo(alvo)} relative flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]`}
+      className={`coluna-quadro coluna-neutra ${classeDoAlvo(alvo)} relative flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]`}
     >
       <h2 className="text-sm font-semibold">
         <Link
           to={endereco}
           onClick={(e) => aoClicar(e, (el) => abrir(etapa, el))}
           title={`Abrir a etapa ${ROTULO_ETAPA[etapa]}`}
-          style={{ backgroundColor: `var(--clay-${pastel}-forte)` }}
           className={`cabeca-etapa flex items-center justify-between gap-2 py-2 pr-2 pl-3 ${PILULA}`}
         >
           <span className="flex min-w-0 items-center gap-1.5"><span className="text-[11px] opacity-60">{numero}</span><span className="truncate">{ROTULO_ETAPA[etapa]}</span></span>

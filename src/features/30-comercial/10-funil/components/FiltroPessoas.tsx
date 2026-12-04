@@ -20,7 +20,7 @@ interface Props {
 }
 
 const SEGMENTO = 'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm whitespace-nowrap transition-colors duration-200';
-const MARCADO = 'bg-[var(--clay-menta-forte)] font-medium text-texto shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-4px_rgb(56_61_75/0.3)]';
+const MARCADO = 'bg-[var(--clay-neutro-forte)] font-medium text-texto shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-4px_rgb(56_61_75/0.3)]';
 const sem = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 /** Fecha a busca ao clicar fora dela. */
@@ -97,11 +97,11 @@ function Busca({ escolhidas, pessoas, alternar, tirarUltima }: PropsBusca) {
 
 export function FiltroPessoas({ escolhidas, mudar, pessoas, travado, rotuloTravado = '' }: Props) {
   if (travado) {
-    return <span role="group" aria-label="Pessoas" className="inline-flex rounded-xl bg-[var(--clay-menta)] p-1"><span className={`${SEGMENTO} ${MARCADO}`}><Lock size={12} aria-hidden /> {rotuloTravado || escolhidas[0]}</span></span>;
+    return <span role="group" aria-label="Pessoas" className="inline-flex rounded-xl bg-[var(--clay-neutro)] p-1"><span className={`${SEGMENTO} ${MARCADO}`}><Lock size={12} aria-hidden /> {rotuloTravado || escolhidas[0]}</span></span>;
   }
   const alternar = (p: string) => mudar(escolhidas.includes(p) ? escolhidas.filter((x) => x !== p) : [...escolhidas, p]);
   return (
-    <div role="group" aria-label="Pessoas" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-[var(--clay-menta)] p-1 shadow-[inset_0_2px_4px_rgb(56_61_75/0.08)]">
+    <div role="group" aria-label="Pessoas" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-[var(--clay-neutro)] p-1 shadow-[inset_0_2px_4px_rgb(56_61_75/0.08)]">
       <button type="button" aria-pressed={escolhidas.length === 0} onClick={() => mudar([])} className={`${SEGMENTO} ${escolhidas.length === 0 ? MARCADO : 'text-texto-suave hover:text-texto'}`}>Todos</button>
       {escolhidas.map((p) => <Etiqueta key={p} nome={p} tirar={() => alternar(p)} />)}
       <Busca escolhidas={escolhidas} pessoas={pessoas} alternar={alternar} tirarUltima={() => mudar(escolhidas.slice(0, -1))} />

@@ -4,9 +4,10 @@
  * BREX:   FTT-00-00-00-022A
  *
  * O mesmo negócio da tela completa (resumo, próxima ação, histórico), sem sair do workspace.
- * Tem endereço próprio: recarregar ou mandar o link mantém o painel aberto.
+ * Tem endereço próprio: recarregar ou mandar o link mantém o painel aberto. Entra e sai deslizando
+ * com embalo: ao fechar, a animação de saída termina antes de a rota mudar.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ExternalLink, X } from 'lucide-react';
@@ -24,6 +25,21 @@ import { BotaoAcao } from './BotaoAcao';
 import { SeletorStatus } from './SeletorStatus';
 
 /** Esc fecha o painel, a menos que um diálogo ou campo esteja em uso. */
+const SAIDA_MS = 340;
+
+/** Fecha com a animação de saída e só então troca a rota (sem animação, troca na hora). */
+function useSaida(sair: () => void) {
+  const [saindo, setSaindo] = useState(false);
+  const atual = useRef(sair);
+  useEffect(() => { atual.current = sair; });
+  useEffect(() => {
+    if (!saindo) return undefined;
+    const t = setTimeout(() => atual.current(), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : SAIDA_MS);
+    return () => clearTimeout(t);
+  }, [saindo]);
+  return { saindo, fechar: () => setSaindo(true) };
+}
+
 function useEscFecha(fechar: () => void): void {
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
@@ -66,7 +82,7 @@ export function PainelNegocio({ perfil }: { readonly perfil: Perfil }) {
   const navegar = useNavigate();
   const { negocios, clientes } = useComercial();
   const caixa = useRef<HTMLElement>(null);
-  const fechar = () => void navegar(`/comercial/etapa/${etapa ?? ''}${search}`);
+  const { saindo, fechar } = useSaida(() => void navegar(`/comercial/etapa/${etapa ?? ''}${search}`));
   useEscFecha(fechar);
   useEffect(() => { caixa.current?.focus(); }, [id]);
   const negocio = negocios.find((n) => n.id === id);
@@ -75,8 +91,8 @@ export function PainelNegocio({ perfil }: { readonly perfil: Perfil }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" aria-label="Fechar o painel" onClick={fechar} className="painel-fundo absolute inset-0 cursor-default bg-chumbo/30" />
-      <aside ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label={nome} data-lenis-prevent className="painel-lateral relative flex h-full w-[min(34rem,100vw)] flex-col gap-5 overflow-y-auto overscroll-contain bg-fundo p-4 shadow-2xl outline-none sm:p-6">
+      <button type="button" aria-label="Fechar o painel" onClick={fechar} data-saindo={saindo || undefined} className="painel-fundo absolute inset-0 cursor-default bg-chumbo/30" />
+      <aside ref={caixa} tabIndex={-1} role="dialog" aria-modal="true" aria-label={nome} data-lenis-prevent data-saindo={saindo || undefined} className="painel-lateral relative flex h-full w-[min(34rem,100vw)] flex-col gap-5 overflow-y-auto overscroll-contain bg-fundo p-4 outline-none sm:p-6">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {negocio ? <p className="font-mono text-[11px] text-texto-suave">{codigoDoNegocio(negocio)} · {ROTULO_ETAPA[negocio.etapa]}</p> : null}
