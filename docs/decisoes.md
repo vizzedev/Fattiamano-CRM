@@ -36,3 +36,4 @@
 | 2026-12-04 | Seletores Todos/Pessoas e Kanban/Tabela em tom neutro (--clay-neutro): trilho branco quebrado e opção branca no tema claro, chumbo no escuro | Menta e azul pastel | Pedido do usuário |
 | 2026-12-04 | Colunas do funil: cabeçalho sempre com a cor da etapa; fundo neutro que se enche de cor de cima para baixo no hover (só com mouse) | Coluna inteira neutra até o hover | Retorno do usuário sobre o experimento |
 | 2026-12-04 | Valor "Em carteira" (funil e painéis de gestão) conta subindo até o total ao abrir a tela; leitor de tela lê só o total | Valor fixo | Pedido do usuário |
+| 2026-12-04 | Contador de cards das colunas (funil e workspaces) rola para cima quando entra card e para baixo quando sai (0,34 s) | Número troca seco | Pedido do usuário |

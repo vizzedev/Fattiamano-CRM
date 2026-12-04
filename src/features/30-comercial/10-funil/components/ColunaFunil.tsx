@@ -14,6 +14,7 @@ import { ROTULO_ETAPA, type Cliente, type Etapa, type Negocio, type PapelDeEtapa
 import { clienteDe } from '../../00-base/store';
 import { AvisoDeRecusa, classeDoAlvo, ListaComEspaco, useColunaAlvo } from './Arraste';
 import { CartaoNegocio } from './CartaoNegocio';
+import { ContadorRolante } from './ContadorRolante';
 
 /** Cartões desenhados por coluna antes do "Mostrar mais": coluna cheia não pesa na abertura do funil. */
 const CARTOES_POR_VEZ = 20;
@@ -84,7 +85,7 @@ export function ColunaFunil({ numero, etapa, papel, negocios, clientes, autor, e
           <span className="flex min-w-0 items-center gap-1.5"><span className="text-[11px] opacity-60">{numero}</span><span className="truncate">{ROTULO_ETAPA[etapa]}</span></span>
           <span className="flex items-center gap-1">
             <ChevronRight size={14} aria-hidden className="cabeca-etapa-seta opacity-0" />
-            <span className="cabeca-etapa-conta flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/55 px-1.5 text-xs">{negocios.length}</span>
+            <span className="cabeca-etapa-conta flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/55 px-1.5 text-xs"><ContadorRolante valor={negocios.length} /></span>
           </span>
         </Link>
       </h2>

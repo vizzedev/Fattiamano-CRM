@@ -1020,6 +1020,40 @@ html.lenis body {
   }
 }
 
+/* Contador de cards da coluna: ao mudar, o número rola (sobe quando entra card, desce quando sai). */
+.contador-rolante {
+  display: inline-grid;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.contador-rolante > * {
+  grid-area: 1 / 1;
+}
+.contador-entra.sobe {
+  animation: contador-de-baixo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-entra.desce {
+  animation: contador-de-cima 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-sai.sobe {
+  animation: contador-para-cima 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-sai.desce {
+  animation: contador-para-baixo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes contador-de-baixo {
+  from { opacity: 0; transform: translateY(85%); }
+}
+@keyframes contador-de-cima {
+  from { opacity: 0; transform: translateY(-85%); }
+}
+@keyframes contador-para-cima {
+  to { opacity: 0; transform: translateY(-85%); }
+}
+@keyframes contador-para-baixo {
+  to { opacity: 0; transform: translateY(85%); }
+}
+
 /* Controle segmentado (pessoas, visão): a marca desliza até a opção escolhida. */
 .segmento-marca {
   transition: transform 0.42s var(--mov-momento), width 0.42s var(--mov-momento);
@@ -1126,6 +1160,12 @@ html.lenis body {
   .segmento-marca,
   .recolhivel {
     transition: none;
+  }
+  .contador-entra {
+    animation: none !important;
+  }
+  .contador-sai {
+    display: none;
   }
   .coluna-neutra::before {
     clip-path: none;

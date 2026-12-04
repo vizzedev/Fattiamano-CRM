@@ -157,6 +157,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-09-300A | Comercial › Funil › Andar de lado no quadro: Shift + rolagem e arrastar o fundo com o mouse | src/features/30-comercial/10-funil/useRolarQuadro.ts | nao-verificado |
 | FTT-30-10-17-400A | Comercial › Funil › Confirmação ao soltar um card em outra coluna ("Mover X de A para B?") | src/features/30-comercial/10-funil/components/ConfirmarMovimento.tsx | nao-verificado |
 | FTT-30-10-18-400A | Comercial › Funil › Card solto fica no destino até a mudança valer (e volta voando se não valer) | src/features/30-comercial/10-funil/components/PreviaDoArraste.ts | nao-verificado |
+| FTT-30-10-19-400A | Comercial › Funil › Contador de cards da coluna que rola para cima ou para baixo quando muda | src/features/30-comercial/10-funil/components/ContadorRolante.tsx | nao-verificado |
 | FTT-30-10-76-400A | Comercial › Funil › Filtro de pessoas: "Todos" ou busca que escolhe uma ou mais pessoas | src/features/30-comercial/10-funil/components/FiltroPessoas.tsx | nao-verificado |
 | FTT-30-00-10-350A | Comercial › Base › Estado da janela de novo lead (aberta, minimizada com rascunho, fechada) | src/features/30-comercial/00-base/janelaNovoLead.ts | nao-verificado |
 | FTT-30-40-20-410A | Comercial › Clientes › Janela de novo lead por cima da tela, com rascunho minimizado no rodapé | src/features/30-comercial/40-clientes/components/JanelaNovoLead.tsx | nao-verificado |

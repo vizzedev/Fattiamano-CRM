@@ -13,6 +13,7 @@ import type { Faixa } from '../logic';
 import { AvisoDeRecusa, classeDoAlvo, ListaComEspaco, useColunaAlvo } from './Arraste';
 import { CartaoNegocio } from './CartaoNegocio';
 import { PASTEL_ETAPA } from './ColunaFunil';
+import { ContadorRolante } from './ContadorRolante';
 
 const CARTOES_POR_VEZ = 20;
 
@@ -48,7 +49,7 @@ export function ColunaStatus({ ordem, etapa, faixa, negocios, clientes, autor, a
     >
       <h2 title={recebe ? undefined : 'Muda sozinho, não por arraste.'} className="flex items-center justify-between gap-2 rounded-full bg-superficie/55 py-1.5 pr-1.5 pl-3 text-sm font-semibold">
         <span className="flex min-w-0 items-center gap-1.5"><span className="truncate">{faixa.rotulo}</span>{recebe ? null : <Lock size={11} aria-hidden className="shrink-0 opacity-50" />}</span>
-        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/80 px-1.5 text-xs">{negocios.length}</span>
+        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/80 px-1.5 text-xs"><ContadorRolante valor={negocios.length} /></span>
       </h2>
       <AvisoDeRecusa motivo={alvo.motivo} />
       {negocios.length === 0 && !alvo.emCima ? <p className="px-1 py-4 text-center text-xs text-texto-suave">{recebe ? 'Arraste um card para cá.' : 'Nenhum negócio aqui.'}</p> : null}
