@@ -16,6 +16,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-04-equipe-login',
+    data: '2026-12-04',
+    titulo: 'Equipe ligada aos logins',
+    itens: [
+      'Ao criar o login de vendedor(a), projetista ou gerente de projetos, a diretoria escolhe o cadastro da equipe que a pessoa ocupa (o nome e o e-mail vêm preenchidos)',
+      'Sem escolha, o sistema acha o cadastro pelo e-mail ou pelo nome, sem acento; só cria um novo se não achar',
+      'Em Usuários e acessos, o botão "Cadastro" liga ou troca o cadastro de quem já tem login',
+      'Em Especificadores e equipe, vendedores e projetistas mostram se têm login; cadastro novo ali é só de arquiteto e indicador',
+    ],
+  },
+  {
     id: '2026-12-03-senhas',
     data: '2026-12-03',
     titulo: 'Senhas da equipe',

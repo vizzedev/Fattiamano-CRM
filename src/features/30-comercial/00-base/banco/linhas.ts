@@ -28,6 +28,7 @@ export const linhaCliente = z.object({
 export const linhaProfissional = z.object({
   id: z.string(), tipo: z.enum(['arquiteto', 'indicador', 'projetista', 'vendedora']), nome: z.string(), escritorio: z.string(), telefone: z.string(),
   email: z.string(), documento: z.string(), chave_pix: z.string(), percentual_padrao: numero.nullable(), ativo: z.boolean(),
+  perfil_id: z.string().nullable().default(null),
 });
 export const linhaConta = z.object({ id: z.string(), apelido: z.string(), banco: z.string(), agencia: z.string(), conta: z.string(), titular: z.string(), documento: z.string(), ativo: z.boolean() });
 export const linhaAmbiente = z.object({
@@ -91,7 +92,7 @@ export function linhaDoCliente(c: Cliente): Record<string, unknown> {
 export function profissionalDaLinha(l: z.infer<typeof linhaProfissional>): Profissional {
   return {
     id: l.id, tipo: l.tipo, nome: l.nome, escritorio: l.escritorio, telefone: l.telefone, email: l.email, documento: l.documento,
-    chavePix: l.chave_pix, percentualPadrao: l.percentual_padrao ?? undefined, ativo: l.ativo,
+    chavePix: l.chave_pix, percentualPadrao: l.percentual_padrao ?? undefined, ativo: l.ativo, perfilId: l.perfil_id ?? undefined,
   };
 }
 

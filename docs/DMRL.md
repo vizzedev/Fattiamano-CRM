@@ -58,10 +58,13 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-10-30-00-300A | Identidade e acesso › Usuários › Chamadas à API de logins (servidor do app) e modo protótipo | src/features/10-acesso/30-usuarios/api.ts | nao-verificado |
 | FTT-10-30-00-400A | Identidade e acesso › Usuários › Tela "Usuários e acessos" (só diretoria) | src/features/10-acesso/30-usuarios/components/TelaUsuarios.tsx | nao-verificado |
 | FTT-10-30-00-410A | Identidade e acesso › Usuários › Formulário de novo login (senha digitada ou gerada) e cartão da senha | src/features/10-acesso/30-usuarios/components/FormNovoUsuario.tsx | nao-verificado |
-| FTT-10-30-00-420A | Identidade e acesso › Usuários › Lista da equipe com perfil, senha e desativação | src/features/10-acesso/30-usuarios/components/ListaUsuarios.tsx | nao-verificado |
+| FTT-10-30-00-420A | Identidade e acesso › Usuários › Lista da equipe com perfil, senha, cadastro da equipe e desativação | src/features/10-acesso/30-usuarios/components/ListaUsuarios.tsx | nao-verificado |
 | FTT-10-30-00-430A | Identidade e acesso › Usuários › Diretoria define a senha de alguém (digitada ou provisória) | src/features/10-acesso/30-usuarios/components/FormSenha.tsx | nao-verificado |
 | FTT-10-30-00-700A | Identidade e acesso › Usuários › Testes da senha definida pela diretoria | src/features/10-acesso/30-usuarios/senha.test.ts | nao-verificado |
 | FTT-10-30-00-500A | Identidade e acesso › Usuários › API do servidor para os logins da equipe (só diretoria) | server/usuarios.ts | nao-verificado |
+| FTT-10-30-00-510A | Identidade e acesso › Usuários › Ligação do login ao cadastro da equipe (vendedores e projetistas) | server/cadastro-equipe.ts | nao-verificado |
+| FTT-10-30-00-710A | Identidade e acesso › Usuários › Testes da ligação do login ao cadastro da equipe | server/cadastro-equipe.test.ts | nao-verificado |
+| FTT-10-30-00-440A | Identidade e acesso › Usuários › Diretoria liga o login ao cadastro da equipe (vendedor ou projetista) | src/features/10-acesso/30-usuarios/components/FormCadastroEquipe.tsx | nao-verificado |
 | FTT-90-00-00-900A | Infraestrutura › Configuração do Vite | vite.config.ts | nao-verificado |
 | FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração e API de usuários) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |
@@ -137,7 +140,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-40-00-700A | Comercial › Clientes › Testes de validação do cadastro | src/features/30-comercial/40-clientes/logic.test.ts | nao-verificado |
 | FTT-30-40-00-200A | Comercial › Clientes › Validação de CPF, CNPJ, telefone e e-mail (clientes e profissionais) e dados para contrato | src/features/30-comercial/40-clientes/logic.ts | nao-verificado |
 | FTT-30-50-10-400A | Comercial › Cadastros › Formulário de profissional | src/features/30-comercial/50-cadastros/components/FormProfissional.tsx | nao-verificado |
-| FTT-30-50-00-400A | Comercial › Cadastros › Profissionais (arquitetos, indicadores, projetistas, vendedoras) | src/features/30-comercial/50-cadastros/components/TelaProfissionais.tsx | nao-verificado |
+| FTT-30-50-00-400A | Comercial › Cadastros › Profissionais (arquitetos, indicadores; projetistas e vendedoras ligados ao login) | src/features/30-comercial/50-cadastros/components/TelaProfissionais.tsx | nao-verificado |
 | FTT-30-60-20-400A | Comercial › Contrato › Documento do contrato e Anexo 01 (impressão) | src/features/30-comercial/60-contrato/components/DocumentoContrato.tsx | nao-verificado |
 | FTT-30-60-00-400A | Comercial › Contrato › Emissão do contrato | src/features/30-comercial/60-contrato/components/TelaContrato.tsx | nao-verificado |
 | FTT-30-60-30-400A | Comercial › Documentos › Orçamento para o cliente (impressão em PDF) | src/features/30-comercial/60-contrato/components/TelaOrcamento.tsx | nao-verificado |

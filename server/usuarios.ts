@@ -11,13 +11,14 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import express, { type Request, type Response } from 'express';
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
+import { ErroCadastro, lerCadastros, ligarAoCadastro, soltarDoCadastro } from './cadastro-equipe.ts';
 
 const PAPEIS = [
   'diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'supervisao_tecnica', 'financeiro', 'coordenacao_pos_venda', 'montador',
 ] as const;
 type Papel = (typeof PAPEIS)[number];
 
-/** Quem tem papel de vendedor ou projetista ganha (ou é ligado a) um cadastro em profissionais. */
+/** Quem tem papel de vendedor ou projetista ganha (ou é ligado a) um cadastro em profissionais (ver cadastro-equipe.ts). */
 /** Gerente de projetos (supervisao_tecnica) também entra no cadastro de projetistas. */
 const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vendedor: 'vendedora', projetista: 'projetista', supervisao_tecnica: 'projetista' };
 const BANIDO = '876000h'; // ~100 anos: login desativado
@@ -42,7 +43,10 @@ const novoSchema = z.object({
   /** Senha inicial digitada pela diretoria; sem ela, o sistema gera uma provisória. */
   senha: z.string().min(SENHA_MINIMA).max(72).optional(),
   exigirTroca: z.boolean().default(false),
+  /** Cadastro da equipe (vendedor ou projetista) que a diretoria escolheu ligar a este login. */
+  profissionalId: z.uuid().optional(),
 });
+const ligacaoSchema = z.object({ profissionalId: z.uuid().nullable() });
 const senhaSchema = z.object({
   senha: z.string().min(SENHA_MINIMA).max(72).optional(),
   exigirTroca: z.boolean().default(false),
@@ -54,7 +58,7 @@ const alteracaoSchema = z.object({
   telefone: z.string().trim().max(30).optional(),
 });
 const idSchema = z.uuid();
-const perfilSchema = z.object({ nome: z.string(), papel: z.enum(PAPEIS), ativo: z.boolean() });
+const perfilSchema = z.object({ nome: z.string(), papel: z.enum(PAPEIS), ativo: z.boolean(), email: z.string().nullish() });
 const linhaSchema = z.object({
   id: z.uuid(), nome: z.string(), papel: z.enum(PAPEIS), ativo: z.boolean(),
   email: z.string(), telefone: z.string(), trocar_senha: z.boolean(), created_at: z.string(),
@@ -93,18 +97,18 @@ async function auditar(adm: SupabaseClient, quem: Quem, acao: string, detalhe: s
   await adm.from('auditoria').insert({ usuario_id: quem.id, usuario_nome: quem.nome, acao, detalhe: detalhe.slice(0, 1000) });
 }
 
-/** Liga o login ao cadastro de vendedora ou projetista (pelo nome) ou cria um. Devolve um aviso se não der. */
-async function vincularProfissional(adm: SupabaseClient, perfilId: string, nome: string, papel: Papel): Promise<string> {
-  const tipo = TIPO_DO_PAPEL[papel];
-  if (tipo === undefined) return '';
-  const { data: ja } = await adm.from('profissionais').select('id').eq('perfil_id', perfilId).eq('tipo', tipo).limit(1);
-  if ((ja ?? []).length > 0) return '';
-  const { data: livre } = await adm.from('profissionais').select('id').eq('tipo', tipo).ilike('nome', nome).is('perfil_id', null).limit(1);
-  const alvo = z.array(z.object({ id: z.uuid() })).catch([]).parse(livre)[0];
-  const { error } = alvo
-    ? await adm.from('profissionais').update({ perfil_id: perfilId, ativo: true }).eq('id', alvo.id)
-    : await adm.from('profissionais').insert({ tipo, nome, perfil_id: perfilId });
-  return error === null ? '' : `O login foi criado, mas não deu para ligar ao cadastro de ${tipo}: ${error.message}`;
+interface Pessoa { readonly nome: string; readonly email: string; readonly papel: Papel }
+
+/** Liga o login ao cadastro da equipe (escolhido, achado pelo e-mail ou nome, ou novo). Devolve um aviso se não der. */
+async function vincularProfissional(adm: SupabaseClient, perfilId: string, pessoa: Pessoa, escolhido?: string): Promise<string> {
+  const tipo = TIPO_DO_PAPEL[pessoa.papel];
+  if (tipo === undefined && escolhido === undefined) return '';
+  try {
+    await ligarAoCadastro(adm, { perfilId, nome: pessoa.nome, email: pessoa.email, tipo: tipo ?? 'vendedora', escolhido });
+    return '';
+  } catch (erro) {
+    return `O login foi salvo, mas não deu para ligar ao cadastro da equipe: ${erro instanceof Error ? erro.message : String(erro)}`;
+  }
 }
 
 async function listar(adm: SupabaseClient): Promise<unknown> {
@@ -113,8 +117,10 @@ async function listar(adm: SupabaseClient): Promise<unknown> {
   if (error !== null) throw new ErroHttp(500, `Não foi possível ler os usuários: ${error.message}`);
   const { data: auth } = await adm.auth.admin.listUsers({ perPage: 1000 });
   const acessos = new Map((auth.users ?? []).map((u) => [u.id, { ultimo: u.last_sign_in_at ?? null, email: u.email ?? '' }]));
+  const cadastros = await lerCadastros(adm);
   return z.array(linhaSchema).parse(data).map((p) => ({
     ...p, email: p.email || (acessos.get(p.id)?.email ?? ''), ultimo_acesso: acessos.get(p.id)?.ultimo ?? null,
+    cadastros: cadastros.filter((c) => c.perfil_id === p.id).map(({ id, tipo, nome }) => ({ id, tipo, nome })),
   }));
 }
 
@@ -126,7 +132,7 @@ function escolherSenha(pedido: { readonly senha?: string | undefined; readonly e
 }
 
 async function criar(adm: SupabaseClient, quem: Quem, corpo: unknown): Promise<unknown> {
-  const { senha: digitada, exigirTroca, ...novo } = novoSchema.parse(corpo);
+  const { senha: digitada, exigirTroca, profissionalId, ...novo } = novoSchema.parse(corpo);
   const { senha, trocar, gerada } = escolherSenha({ senha: digitada, exigirTroca });
   const { data, error } = await adm.auth.admin.createUser({ email: novo.email, password: senha, email_confirm: true, user_metadata: { nome: novo.nome } });
   if (error !== null) {
@@ -140,7 +146,7 @@ async function criar(adm: SupabaseClient, quem: Quem, corpo: unknown): Promise<u
     await adm.auth.admin.deleteUser(id);
     throw new ErroHttp(500, `Não foi possível gravar o perfil: ${erroPerfil.message}`);
   }
-  const aviso = await vincularProfissional(adm, id, novo.nome, novo.papel);
+  const aviso = await vincularProfissional(adm, id, novo, profissionalId);
   await auditar(adm, quem, 'Login criado', `${novo.nome} (${novo.papel}), ${gerada ? 'senha provisória gerada' : 'senha definida pela diretoria'}`);
   return { id, senha: gerada ? senha : '', aviso };
 }
@@ -155,7 +161,7 @@ function conferirProprio(quem: Quem, id: string, mudanca: z.infer<typeof alterac
 async function alterar(adm: SupabaseClient, quem: Quem, id: string, corpo: unknown): Promise<unknown> {
   const mudanca = alteracaoSchema.parse(corpo);
   conferirProprio(quem, id, mudanca);
-  const { data, error } = await adm.from('perfis').update(mudanca).eq('id', id).select('nome, papel, ativo').maybeSingle();
+  const { data, error } = await adm.from('perfis').update(mudanca).eq('id', id).select('nome, papel, ativo, email').maybeSingle();
   if (error !== null) throw new ErroHttp(500, `Não foi possível salvar: ${error.message}`);
   const perfil = perfilSchema.safeParse(data);
   if (!perfil.success) throw new ErroHttp(404, 'Usuário não encontrado.');
@@ -163,7 +169,7 @@ async function alterar(adm: SupabaseClient, quem: Quem, id: string, corpo: unkno
     const { error: erroBan } = await adm.auth.admin.updateUserById(id, { ban_duration: mudanca.ativo ? 'none' : BANIDO });
     if (erroBan !== null) throw new ErroHttp(500, `Perfil salvo, mas o login não mudou: ${erroBan.message}`);
   }
-  const aviso = mudanca.papel === undefined ? '' : await vincularProfissional(adm, id, perfil.data.nome, perfil.data.papel);
+  const aviso = mudanca.papel === undefined ? '' : await vincularProfissional(adm, id, { ...perfil.data, email: perfil.data.email ?? '' });
   await auditar(adm, quem, 'Login alterado', `${perfil.data.nome}: ${JSON.stringify(mudanca)}`);
   return { aviso };
 }
@@ -178,10 +184,25 @@ async function novaSenha(adm: SupabaseClient, quem: Quem, id: string, corpo: unk
   return { senha: gerada ? senha : '' };
 }
 
+/** Diretoria liga o login a um cadastro da equipe, ou solta (profissionalId nulo). */
+async function ligarCadastro(adm: SupabaseClient, quem: Quem, id: string, corpo: unknown): Promise<unknown> {
+  const { profissionalId } = ligacaoSchema.parse(corpo);
+  const { data } = await adm.from('perfis').select('nome, papel, ativo, email').eq('id', id).maybeSingle();
+  const perfil = perfilSchema.safeParse(data);
+  if (!perfil.success) throw new ErroHttp(404, 'Usuário não encontrado.');
+  const tipo = TIPO_DO_PAPEL[perfil.data.papel] ?? 'vendedora';
+  const ligado = profissionalId === null
+    ? await soltarDoCadastro(adm, id).then(() => '')
+    : await ligarAoCadastro(adm, { perfilId: id, nome: perfil.data.nome, email: perfil.data.email ?? '', tipo, escolhido: profissionalId });
+  await auditar(adm, quem, 'Login e cadastro da equipe', `${perfil.data.nome}: ${ligado === '' ? 'sem cadastro' : `ligado a ${ligado}`}`);
+  return { ok: true };
+}
+
 type Acao = (adm: SupabaseClient, quem: Quem, req: Request) => Promise<unknown>;
 
 function responderErro(res: Response, erro: unknown): void {
   if (erro instanceof ErroHttp) { res.status(erro.status).json({ erro: erro.message }); return; }
+  if (erro instanceof ErroCadastro) { res.status(400).json({ erro: erro.message }); return; }
   if (erro instanceof z.ZodError) { res.status(400).json({ erro: 'Dados inválidos. Confira os campos.' }); return; }
   console.error(JSON.stringify({ nivel: 'erro', dmc: 'FTT-10-30-00-500A', msg: String(erro) }));
   res.status(500).json({ erro: 'Erro inesperado no servidor.' });
@@ -207,8 +228,10 @@ export function rotasUsuarios(): express.Router {
   const r = express.Router();
   r.use(express.json({ limit: '20kb' }));
   r.get('/', rota((adm) => listar(adm)));
+  r.get('/equipe', rota((adm) => lerCadastros(adm)));
   r.post('/', rota((adm, quem, req) => criar(adm, quem, req.body)));
   r.patch('/:id', rota((adm, quem, req) => alterar(adm, quem, idDe(req), req.body)));
+  r.put('/:id/cadastro', rota((adm, quem, req) => ligarCadastro(adm, quem, idDe(req), req.body)));
   r.post('/:id/senha', rota((adm, quem, req) => novaSenha(adm, quem, idDe(req), req.body)));
   return r;
 }
