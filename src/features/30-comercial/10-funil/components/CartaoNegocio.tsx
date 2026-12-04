@@ -15,6 +15,7 @@ import { ROTULO_ETAPA, type Bloqueio, type Cliente, type Negocio } from '../../0
 import { useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import type { Proposta } from '../../30-negociacao/logic';
+import { useCartaoArrastavel } from './Arraste';
 import { BotaoAcao } from './BotaoAcao';
 import { MenuCartao } from './MenuCartao';
 import { SeletorStatus } from './SeletorStatus';
@@ -88,7 +89,27 @@ interface Props {
   readonly abrir?: string | undefined;
 }
 
-export function CartaoNegocio({ negocio, cliente, autor, abrir }: Props) {
+/** Card do funil, arrastável quando está dentro de um QuadroArrastavel com permissão. */
+export function CartaoNegocio(props: Props) {
+  const { prender, props: doArraste, arrastando, pousou } = useCartaoArrastavel(props.negocio.id);
+  const estado = arrastando ? 'cartao-origem' : pousou ? 'cartao-pousou' : '';
+  return (
+    <article ref={prender} {...doArraste} className={`cartao-funil clay cursor-grab rounded-[1.25rem] p-3.5 outline-none active:cursor-grabbing ${estado} ${borda(props.negocio.bloqueio !== undefined, alertaDoNegocio(props.negocio, agoraNaLoja()) !== null)}`}>
+      <CorpoDoCartao {...props} />
+    </article>
+  );
+}
+
+/** O mesmo card, solto, para flutuar sob o dedo ou o ponteiro enquanto é arrastado. */
+export function CartaoFlutuante(props: Props) {
+  return (
+    <article className={`clay rounded-[1.25rem] p-3.5 ${borda(props.negocio.bloqueio !== undefined, alertaDoNegocio(props.negocio, agoraNaLoja()) !== null)}`}>
+      <CorpoDoCartao {...props} />
+    </article>
+  );
+}
+
+function CorpoDoCartao({ negocio, cliente, autor, abrir }: Props) {
   const agora = agoraNaLoja();
   const alerta = alertaDoNegocio(negocio, agora);
   const acao = acaoPrincipal(negocio, agora);
@@ -96,11 +117,7 @@ export function CartaoNegocio({ negocio, cliente, autor, abrir }: Props) {
   const resp = responsavelDaEtapa(negocio, useComercial().config.responsaveis);
   const quem = compromissoDaEtapa(negocio)?.responsavel || resp.nome;
   return (
-    <article
-      draggable
-      onDragStart={(e) => e.dataTransfer.setData('text/plain', negocio.id)}
-      className={`clay cursor-grab rounded-[1.25rem] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 active:cursor-grabbing ${borda(negocio.bloqueio !== undefined, alerta !== null)}`}
-    >
+    <>
       <div className="flex items-center justify-between gap-2">
         <SeletorStatus negocio={negocio} nomeCliente={nome} autor={autor} />
         <MenuCartao negocio={negocio} nomeCliente={nome} autor={autor} />
@@ -114,6 +131,6 @@ export function CartaoNegocio({ negocio, cliente, autor, abrir }: Props) {
       {alerta ? <p className="mt-1.5 text-xs font-semibold text-erro">{textoDoAlerta(alerta)}</p> : null}
       {acao ? <BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={autor} /> : null}
       <Setas negocio={negocio} autor={autor} />
-    </article>
+    </>
   );
 }

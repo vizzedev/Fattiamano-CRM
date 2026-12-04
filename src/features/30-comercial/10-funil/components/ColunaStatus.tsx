@@ -10,6 +10,7 @@ import { MostrarMais } from '@/components/ui';
 import type { Cliente, Etapa, Negocio } from '../../00-base/schemas';
 import { clienteDe } from '../../00-base/store';
 import type { Faixa } from '../logic';
+import { classeDoAlvo, EspacoDeSoltar, useColunaAlvo } from './Arraste';
 import { CartaoNegocio } from './CartaoNegocio';
 import { PASTEL_ETAPA } from './ColunaFunil';
 
@@ -26,29 +27,29 @@ interface Props {
   readonly negocios: readonly Negocio[];
   readonly clientes: readonly Cliente[];
   readonly autor: string;
-  readonly soltar: (id: string, faixa: Faixa) => void;
   readonly abrir: (id: string) => string;
 }
 
-export function ColunaStatus({ ordem, etapa, faixa, negocios, clientes, autor, soltar, abrir }: Props) {
+export function ColunaStatus({ ordem, etapa, faixa, negocios, clientes, autor, abrir }: Props) {
+  const { prender, ...alvo } = useColunaAlvo(`faixa:${faixa.id}`);
   const pastel = PASTEL_ETAPA[etapa];
   const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, CARTOES_POR_VEZ);
   const estilo: EstiloColuna = { backgroundColor: `var(--clay-${pastel})`, '--col': ordem };
   const recebe = faixa.alvo.tipo !== 'nenhum';
   return (
     <section
+      ref={prender}
       data-pag
       aria-label={`${faixa.rotulo}: ${negocios.length}`}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), faixa)}
       style={estilo}
-      className="flex min-w-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
+      className={`coluna-quadro ${classeDoAlvo(alvo)} flex min-w-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]`}
     >
       <h2 title={recebe ? undefined : 'Muda sozinho, não por arraste.'} className="flex items-center justify-between gap-2 rounded-full bg-superficie/55 py-1.5 pr-1.5 pl-3 text-sm font-semibold">
         <span className="flex min-w-0 items-center gap-1.5"><span className="truncate">{faixa.rotulo}</span>{recebe ? null : <Lock size={11} aria-hidden className="shrink-0 opacity-50" />}</span>
         <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/80 px-1.5 text-xs">{negocios.length}</span>
       </h2>
-      {negocios.length === 0 ? <p className="px-1 py-4 text-center text-xs text-texto-suave">{recebe ? 'Arraste um card para cá.' : 'Nenhum negócio aqui.'}</p> : null}
+      <EspacoDeSoltar emCima={alvo.emCima} motivo={alvo.motivo} altura={alvo.altura} />
+      {negocios.length === 0 && !alvo.emCima ? <p className="px-1 py-4 text-center text-xs text-texto-suave">{recebe ? 'Arraste um card para cá.' : 'Nenhum negócio aqui.'}</p> : null}
       <div className="cascata flex flex-col gap-2.5">
         {visiveis.map((n) => <CartaoNegocio key={n.id} negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={autor} abrir={abrir(n.id)} />)}
       </div>

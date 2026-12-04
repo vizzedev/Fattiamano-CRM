@@ -6,23 +6,54 @@
  * Funil, pessoa e visão vêm do endereço (voltar e recarregar não perdem o filtro). Clicar no
  * cabeçalho de uma etapa abre o workspace dela, com transição.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { irPara } from '../../00-base/acoes-agenda';
 import { doFunil, etapasDoFunil } from '../../00-base/funis';
 import { checarMudancaDeEtapa } from '../../00-base/logic';
-import type { Etapa } from '../../00-base/schemas';
-import { useComercial } from '../../00-base/store';
+import { ROTULO_ETAPA, type Etapa } from '../../00-base/schemas';
+import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { etapaDaRota } from '../logic';
 import { abrirEtapa, useEntrouPorTransicao } from '../transicao';
 import { useContextoFunil, useMemoriaDeRolagem } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
+import { QuadroArrastavel } from './Arraste';
+import { CartaoFlutuante } from './CartaoNegocio';
 import { ColunaFunil } from './ColunaFunil';
 import { BarraFunil, FiltroPessoas, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './FiltrosFunil';
 import { ParaHoje } from './ParaHoje';
 import { TabelaFunil } from './TabelaFunil';
+
+const etapaDoAlvo = (alvo: string): Etapa | undefined => etapaDaRota(alvo.replace(/^etapa:/, ''));
+
+interface PropsArraste {
+  readonly perfil: Perfil;
+  readonly edita: boolean;
+  readonly mover: (id: string, etapa: Etapa) => void;
+  readonly children: ReactNode;
+}
+
+/** Arraste entre as etapas do funil, com as mesmas regras do mover (pular etapa só a gestão). */
+function ArrasteDoFunil({ perfil, edita, mover, children }: PropsArraste) {
+  const { negocios, clientes } = useComercial();
+  const achar = (id: string) => negocios.find((n) => n.id === id);
+  const motivo = (id: string, alvo: string) => {
+    const n = achar(id);
+    const destino = etapaDoAlvo(alvo);
+    return n && destino && n.etapa !== destino ? checarMudancaDeEtapa(n, destino, perfil.papel) : '';
+  };
+  const flutuante = (id: string) => { const n = achar(id); return n ? <CartaoFlutuante negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={perfil.nome} /> : null; };
+  const nomeDoCard = (id: string) => { const n = achar(id); return n ? clienteDe(clientes, n.clienteId)?.nome ?? n.titulo : 'card'; };
+  const nomeDaColuna = (alvo: string) => { const e = etapaDoAlvo(alvo); return e ? ROTULO_ETAPA[e] : alvo; };
+  return (
+    <QuadroArrastavel habilitado={edita} motivo={motivo} soltar={(id, alvo) => { const e = etapaDoAlvo(alvo); if (e) mover(id, e); }} colunaDe={(id) => `etapa:${achar(id)?.etapa ?? ''}`} flutuante={flutuante} nomeDoCard={nomeDoCard} nomeDaColuna={nomeDaColuna}>
+      {children}
+    </QuadroArrastavel>
+  );
+}
 
 export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes, config } = useComercial();
@@ -61,11 +92,13 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}
       <SoLeitura editar={edita}>
       {ctx.visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} etapaPara={endereco} /> : (
-        <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
-          {etapasDoFunil(funil).map((etapa, i) => (
-            <ColunaFunil key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={visiveis.filter((n) => n.etapa === etapa)} clientes={clientes} soltar={mover} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
-          ))}
-        </div>
+        <ArrasteDoFunil perfil={perfil} edita={edita} mover={mover}>
+          <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+            {etapasDoFunil(funil).map((etapa, i) => (
+              <ColunaFunil key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={visiveis.filter((n) => n.etapa === etapa)} clientes={clientes} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
+            ))}
+          </div>
+        </ArrasteDoFunil>
       )}
       </SoLeitura>
     </section>
