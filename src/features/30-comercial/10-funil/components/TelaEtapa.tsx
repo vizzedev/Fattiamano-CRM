@@ -24,11 +24,13 @@ import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, orden
 import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
 import { useContextoFunil } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
+import { useRolarQuadro } from '../useRolarQuadro';
 import { QuadroArrastavel } from './Arraste';
 import { CartaoFlutuante } from './CartaoNegocio';
 import { ColunaStatus } from './ColunaStatus';
 import { Dialogo } from './Dialogo';
-import { FiltroPessoas, LinhaDeFiltros, SeletorVisao } from './FiltrosFunil';
+import { LinhaDeFiltros, SeletorVisao } from './FiltrosFunil';
+import { FiltroPessoas } from './FiltroPessoas';
 import { ParaHoje } from './ParaHoje';
 import { useTrocaDeStatus } from './SeletorStatus';
 import { TabelaFunil } from './TabelaFunil';
@@ -196,6 +198,7 @@ function ArrasteDaEtapa({ etapa, daEtapa, hoje, perfil, acoes, children }: Omit<
   };
   return (
     <QuadroArrastavel habilitado={pode(perfil, 'funil', true)} motivo={motivo} soltar={(id, alvo) => { const f = faixaDoAlvo(alvo); if (f) acoes.soltar(id, f); }} posicionar={posicionar}
+      pedeConfirmacao={(_id, alvo) => faixaDoAlvo(alvo)?.alvo.tipo !== 'assinar'}
       colunaDe={(id) => { const n = achar(id); return n ? `faixa:${faixaDoNegocio(n, hoje)}` : ''; }} flutuante={flutuante} nomeDoCard={nomeDoCard} nomeDaColuna={(alvo) => faixaDoAlvo(alvo)?.rotulo ?? alvo}>
       {children}
     </QuadroArrastavel>
@@ -207,10 +210,11 @@ function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: Pr
   const { clientes } = useComercial();
   const quadro = useRef<HTMLDivElement>(null);
   useAteOFundo(quadro, `${etapa}-${visao}`);
+  useRolarQuadro(quadro, `${etapa}-${visao}`);
   if (visao === 'tabela') return <div data-pag><TabelaFunil negocios={daEtapa} clientes={clientes} mover={acoes.mover} abrir={abrir} /></div>;
   return (
     <ArrasteDaEtapa etapa={etapa} daEtapa={daEtapa} hoje={hoje} perfil={perfil} acoes={acoes}>
-      <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(15rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+      <div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[20rem] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
         {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
           <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daFaixa(daEtapa, f.id, hoje)} clientes={clientes} autor={perfil.nome} abrir={abrir} />
         ))}
@@ -244,7 +248,8 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section ref={raiz} data-workspace className="flex flex-col gap-4">
       <TrilhaEtapa etapa={etapa} numero={etapas.indexOf(etapa) + 1} total={etapas.length} antes={antes} depois={depois} enderecoFunil={enderecoFunil} enderecoEtapa={enderecoEtapa} voltar={voltar} irPara={(e) => ir(e === antes ? -1 : 1)} />
-      <LinhaDeFiltros pessoas={<FiltroPessoas pessoa={ctx.pessoa} setPessoa={(pessoa) => ctx.mudar({ pessoa })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />}>
+      <LinhaDeFiltros>
+        <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Por status" />
       </LinhaDeFiltros>
       <ResumoDaEtapa etapa={etapa} quantos={daEtapa.length} papel={config.responsaveis[etapa]} />

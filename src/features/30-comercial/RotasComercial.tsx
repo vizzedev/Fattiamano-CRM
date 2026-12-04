@@ -9,6 +9,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { sobDemanda } from '@/lib/sobDemanda';
+import { JanelaNovoLead } from './40-clientes/components/JanelaNovoLead';
 
 /** Moldura do comercial (abas, banco e avisos): também à parte, para o login e o Início não baixarem o comercial. */
 const LayoutComercial = sobDemanda(() => import('./00-base/components/LayoutComercial').then((m) => m.LayoutComercial), { animar: false });
@@ -51,6 +52,8 @@ function Exige({ perfil, recurso, editar = false, children }: { readonly perfil:
 
 export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
   return (
+    <>
+    {criaLead(perfil) ? <JanelaNovoLead perfil={perfil} /> : null}
     <Routes>
       <Route element={<LayoutComercial perfil={perfil} />}>
         <Route index element={<Exige perfil={perfil} recurso="funil"><TelaFunil perfil={perfil} /></Exige>} />
@@ -81,5 +84,6 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="parametros" element={<Exige perfil={perfil} recurso="parametros"><TelaParametros perfil={perfil} /></Exige>} />
       </Route>
     </Routes>
+    </>
   );
 }

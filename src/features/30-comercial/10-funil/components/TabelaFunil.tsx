@@ -33,7 +33,7 @@ function CelulaNegocio({ n, abrir }: { readonly n: Negocio; readonly abrir: stri
   const { pathname, search } = useLocation();
   return (
     <td className={TD}>
-      <p className="font-mono text-[11px] text-texto-suave">{codigoDoNegocio(n)}</p>
+      <p className="text-[11px] text-texto-suave"><span className="font-mono">{codigoDoNegocio(n)}</span> · {n.tipo === 'planejados' ? 'Planejados' : 'Móveis soltos'}</p>
       <Link to={abrir} state={{ de: `${pathname}${search}` }} className="font-semibold hover:text-primaria">{n.titulo}</Link>
       <p className="text-xs text-texto-suave">Vendedor(a): {n.vendedora}{n.projetista ? ` · Projetista: ${n.projetista}` : ''}</p>
     </td>
@@ -69,7 +69,6 @@ function Linha({ n, cliente, mover, etapaPara, abrir }: PropsLinha) {
     <tr className="border-t border-borda">
       <CelulaNegocio n={n} abrir={abrir} />
       <CelulaCliente n={n} cliente={cliente} />
-      <td className={TD}><span className="rounded-full border border-primaria/40 px-2 py-0.5 text-[11px] font-semibold text-primaria uppercase">{n.tipo === 'planejados' ? 'Planejados' : 'Soltos'}</span></td>
       <td className={TD}>
         <p className="text-[11px] font-semibold text-texto-suave">{etapas.indexOf(n.etapa) + 1}/{etapas.length} · {SLA_ETAPA[n.etapa]}{etapaPara ? <> · <Link to={etapaPara(n.etapa)} className="text-primaria underline-offset-2 hover:underline">abrir etapa</Link></> : null}</p>
         <select aria-label={`Etapa de ${n.titulo}`} value={n.etapa} onChange={(e) => { const v = etapas.find((x) => x === e.currentTarget.value); if (v) mover(n.id, v); }} className="mt-1 h-9 clay-campo rounded-xl px-2 text-sm">
@@ -96,9 +95,9 @@ export function TabelaFunil({ negocios, clientes, mover, etapaPara, abrir }: Pro
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold tracking-wide uppercase">Visão em tabela do pipeline</h2>
       <p className="text-sm text-texto-suave">Exibindo {negocios.length} {negocios.length === 1 ? 'negócio' : 'negócios'}.</p>
-      <div className="overflow-x-auto clay rounded-3xl">
-        <table className="w-full min-w-[64rem] text-sm">
-          <thead className="bg-borda/25"><tr><th className={TH}>Código e negócio</th><th className={TH}>Cliente e contato</th><th className={TH}>Tipo</th><th className={TH}>Etapa e status</th><th className={TH}>Valor</th><th className={TH}>Próxima ação</th><th className={TH}>Situação</th><th className={TH}>Ações</th></tr></thead>
+      <div className="deslizar-x overflow-x-auto clay rounded-3xl">
+        <table className="w-full min-w-[52rem] text-sm">
+          <thead className="bg-borda/25"><tr><th className={TH}>Código e negócio</th><th className={TH}>Cliente e contato</th><th className={TH}>Etapa e status</th><th className={TH}>Valor</th><th className={TH}>Próxima ação</th><th className={TH}>Situação</th><th className={TH}>Ações</th></tr></thead>
           <tbody className="cascata">{visiveis.map((n) => <Linha key={n.id} n={n} cliente={clienteDe(clientes, n.clienteId)} mover={mover} etapaPara={etapaPara} abrir={abrir ? abrir(n.id) : `/comercial/negocios/${n.id}`} />)}</tbody>
         </table>
       </div>

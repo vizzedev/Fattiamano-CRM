@@ -5,13 +5,14 @@
  */
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { agruparPor } from '@/lib/dados';
 import { usePaginacaoLocal } from '@/lib/usePaginacao';
 import { Etiqueta, MostrarMais } from '@/components/ui';
 import { criaLead, type Perfil } from '@/features/10-acesso';
 import { ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
+import { BotaoNovoLead } from './JanelaNovoLead';
 
 const normal = (s: string): string => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const digitos = (s: string): string => s.replace(/\D/g, '');
@@ -37,7 +38,7 @@ export function TelaClientes({ perfil }: { readonly perfil: Perfil }) {
     <section className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-texto-suave">{clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'}</p>
-        {criaLead(perfil) ? <Link to="/comercial/novo-lead" className="clay-primario inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-white hover:brightness-105"><Plus size={16} aria-hidden /> Novo lead</Link> : null}
+        {criaLead(perfil) ? <BotaoNovoLead /> : null}
       </div>
       <label className="relative">
         <Search size={16} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-texto-suave" />

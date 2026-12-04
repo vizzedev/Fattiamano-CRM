@@ -153,6 +153,11 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-50-00-720A | Comercial › Cadastros › Testes dos gerentes na equipe (banco) | supabase/testes/80_gerentes.sql | nao-verificado |
 | FTT-30-10-00-600A | Comercial › Funil › Ordem manual dos cards na coluna (banco) | supabase/migrations/20261204000010_ordem_dos_cards.sql | nao-verificado |
 | FTT-30-10-00-720A | Comercial › Funil › Testes da ordem manual dos cards (banco) | supabase/testes/90_ordem_dos_cards.sql | nao-verificado |
+| FTT-30-10-09-300A | Comercial › Funil › Andar de lado no quadro: Shift + rolagem e arrastar o fundo com o mouse | src/features/30-comercial/10-funil/useRolarQuadro.ts | nao-verificado |
+| FTT-30-10-17-400A | Comercial › Funil › Confirmação ao soltar um card em outra coluna ("Mover X de A para B?") | src/features/30-comercial/10-funil/components/ConfirmarMovimento.tsx | nao-verificado |
+| FTT-30-10-76-400A | Comercial › Funil › Filtro de pessoas: "Todos" ou busca que escolhe uma ou mais pessoas | src/features/30-comercial/10-funil/components/FiltroPessoas.tsx | nao-verificado |
+| FTT-30-00-10-350A | Comercial › Base › Estado da janela de novo lead (aberta, minimizada com rascunho, fechada) | src/features/30-comercial/00-base/janelaNovoLead.ts | nao-verificado |
+| FTT-30-40-20-410A | Comercial › Clientes › Janela de novo lead por cima da tela, com rascunho minimizado no rodapé | src/features/30-comercial/40-clientes/components/JanelaNovoLead.tsx | nao-verificado |
 | FTT-30-60-20-400A | Comercial › Contrato › Documento do contrato e Anexo 01 (impressão) | src/features/30-comercial/60-contrato/components/DocumentoContrato.tsx | nao-verificado |
 | FTT-30-60-00-400A | Comercial › Contrato › Emissão do contrato | src/features/30-comercial/60-contrato/components/TelaContrato.tsx | nao-verificado |
 | FTT-30-60-30-400A | Comercial › Documentos › Orçamento para o cliente (impressão em PDF) | src/features/30-comercial/60-contrato/components/TelaOrcamento.tsx | nao-verificado |

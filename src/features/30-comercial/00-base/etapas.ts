@@ -50,7 +50,7 @@ export const STATUS_INICIAL: Readonly<Record<Etapa, StatusManual>> = {
 export const ROTULO_STATUS: Readonly<Record<StatusEtapa, string>> = {
   a_agendar: 'A agendar', agendado: 'Agendado', confirmado: 'Confirmado', remarcado: 'Remarcado', realizado: 'Realizado',
   nao_compareceu: 'Não compareceu', cancelado: 'Cancelado', novo: 'Novo', em_contato: 'Em contato', qualificado: 'Qualificado',
-  em_desenvolvimento: 'Em desenvolvimento', pronto: 'Pronto', em_revisao: 'Em revisão', versao_pronta: 'Nova versão pronta',
+  em_desenvolvimento: 'Desenvolvendo', pronto: 'Pronto', em_revisao: 'Em revisão', versao_pronta: 'Nova versão pronta',
   aguardando: 'Aguardando retorno', em_negociacao: 'Em negociação', aguardando_aprovacao: 'Aguardando aprovação', aprovado: 'Desconto aprovado',
   a_emitir: 'A emitir', emitido: 'Emitido', assinado: 'Assinado',
 };

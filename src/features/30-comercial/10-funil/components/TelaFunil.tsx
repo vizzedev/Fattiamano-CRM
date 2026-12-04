@@ -21,10 +21,13 @@ import { etapaDaRota, ordenarNaColuna, reposicionar } from '../logic';
 import { abrirEtapa, useEntrouPorTransicao } from '../transicao';
 import { useContextoFunil, useMemoriaDeRolagem } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
+import { useRolarQuadro } from '../useRolarQuadro';
 import { QuadroArrastavel } from './Arraste';
+import { BotaoNovoLead } from '../../40-clientes/components/JanelaNovoLead';
 import { CartaoFlutuante } from './CartaoNegocio';
 import { ColunaFunil } from './ColunaFunil';
-import { BarraFunil, FiltroPessoas, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './FiltrosFunil';
+import { BarraFunil, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './FiltrosFunil';
+import { FiltroPessoas } from './FiltroPessoas';
 import { ParaHoje } from './ParaHoje';
 import { TabelaFunil } from './TabelaFunil';
 
@@ -76,6 +79,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const carteira = visiveis.filter((n) => n.situacao === 'aberto').reduce((s, n) => s + (propostaDoNegocio(n, config.parametros)?.negociado ?? 0), 0);
   useMemoriaDeRolagem(`ftt-funil:${ctx.busca}`, quadro);
   useAteOFundo(quadro, ctx.visao);
+  useRolarQuadro(quadro, ctx.visao);
 
   function mover(negocioId: string, etapa: Etapa) {
     const n = negocios.find((x) => x.id === negocioId);
@@ -89,8 +93,9 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
 
   return (
     <section data-funil className={`flex flex-col gap-4 ${semEntrada ? 'sem-entrada-dupla' : ''}`}>
-      <BarraFunil carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} podeCriar={criaLead(perfil)} />
-      <LinhaDeFiltros pessoas={<FiltroPessoas pessoa={ctx.pessoa} setPessoa={(pessoa) => ctx.mudar({ pessoa })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />}>
+      <BarraFunil carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} />
+      <LinhaDeFiltros direita={criaLead(perfil) ? <BotaoNovoLead /> : null}>
+        <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Kanban" />
         <SeletorFunil funil={funil} setFunil={(f) => ctx.mudar({ funil: f })} />
       </LinhaDeFiltros>
@@ -100,7 +105,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       <SoLeitura editar={edita}>
       {ctx.visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} etapaPara={endereco} /> : (
         <ArrasteDoFunil perfil={perfil} edita={edita} mover={mover} visiveis={visiveis}>
-          <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
+          <div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
             {etapasDoFunil(funil).map((etapa, i) => (
               <ColunaFunil key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={daColuna(visiveis, etapa)} clientes={clientes} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
             ))}
