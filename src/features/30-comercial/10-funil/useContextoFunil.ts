@@ -26,7 +26,7 @@ export interface Contexto extends ContextoFunil {
   readonly travado: boolean;
   /** Texto do chip travado. */
   readonly rotuloTravado: string;
-  /** "?funil=…&pessoa=…&visao=…" para levar o contexto nos links. */
+  /** "?funil=…&pessoa=…&pessoa=…&visao=…" para levar o contexto nos links. */
   readonly busca: string;
   readonly mudar: (m: Partial<ContextoFunil>) => void;
   readonly filtrar: (n: Negocio) => boolean;
@@ -43,8 +43,8 @@ export function useContextoFunil(perfil: Perfil): Contexto {
   const travado = perfil.papel === 'vendedor' || perfil.papel === 'projetista';
   const ligado = profissionais.some((p) => p.perfilId === perfil.id);
   const primeiroNome = perfil.nome.split(' ')[0] ?? '';
-  const pessoa = travado ? (ligado ? '' : primeiroNome) : ctx.pessoa;
-  const atual: ContextoFunil = { ...ctx, pessoa };
+  const pessoas = travado ? (ligado ? [] : [primeiroNome]) : ctx.pessoas;
+  const atual: ContextoFunil = { ...ctx, pessoas };
   function mudar(m: Partial<ContextoFunil>): void {
     if (m.visao) gravarVisao(m.visao);
     setParams(paramsDoContexto({ ...atual, ...m }), { replace: true });
@@ -55,7 +55,7 @@ export function useContextoFunil(perfil: Perfil): Contexto {
     rotuloTravado: ligado ? 'Seus negócios' : primeiroNome,
     busca: `?${paramsDoContexto(atual).toString()}`,
     mudar,
-    filtrar: (n) => pessoa === '' || n.vendedora === pessoa || n.projetista === pessoa,
+    filtrar: (n) => pessoas.length === 0 || pessoas.some((p) => n.vendedora === p || n.projetista === p),
   };
 }
 

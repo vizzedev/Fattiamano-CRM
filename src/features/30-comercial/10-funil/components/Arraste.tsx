@@ -12,6 +12,7 @@
  * Esc cancela.
  */
 import { createContext, Fragment, useContext, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type SyntheticEvent } from 'react';
+import { ConfirmarMovimento } from './ConfirmarMovimento';
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors,
   type Activators, type Announcements, type CollisionDetection, type KeyboardSensorOptions, type DragEndEvent, type DragMoveEvent, type DragOverEvent, type DragStartEvent, type DropAnimation, type KeyboardCoordinateGetter,
@@ -82,7 +83,16 @@ interface PropsQuadro {
   /** Nomes para o leitor de tela. */
   readonly nomeDoCard: (id: string) => string;
   readonly nomeDaColuna: (alvo: string) => string;
+  /** Se soltar o card `id` em `alvo` pede confirmação (padrão: sim, ao trocar de coluna). */
+  readonly pedeConfirmacao?: (id: string, alvo: string) => boolean;
   readonly children: ReactNode;
+}
+
+interface Pendente {
+  readonly id: string;
+  readonly de: string;
+  readonly alvo: string;
+  readonly indice: number;
 }
 
 function avisos(nomeDoCard: (id: string) => string, nomeDaColuna: (alvo: string) => string): Announcements {
@@ -164,7 +174,14 @@ function usePouso() {
   return { pousou, quietos, marcar };
 }
 
-export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colunaDe, flutuante, nomeDoCard, nomeDaColuna, children }: PropsQuadro) {
+/** O que acontece ao soltar: volta ao lugar, pede confirmação, troca de coluna e/ou só reordena. */
+function desfecho(mesmaColuna: boolean, motivo: string, pede: () => boolean) {
+  const vale = mesmaColuna || motivo === '';
+  const confirma = vale && !mesmaColuna && pede();
+  return { vale, troca: !mesmaColuna, confirma, voltar: !vale || confirma };
+}
+
+export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colunaDe, flutuante, nomeDoCard, nomeDaColuna, pedeConfirmacao = () => true, children }: PropsQuadro) {
   const sensores = useSensores();
   const [ativo, setAtivo] = useState<string | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
@@ -173,6 +190,12 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
   const [voltar, setVoltar] = useState(true);
   const [origem, setOrigem] = useState<string | null>(null);
   const { pousou, quietos, marcar } = usePouso();
+  const [pendente, setPendente] = useState<Pendente | null>(null);
+  const concluir = (p: Pendente) => {
+    soltar(p.id, p.alvo);
+    if (ORDEM_MANUAL_LIGADA) posicionar(p.id, p.alvo, p.indice);
+    marcar(p.id);
+  };
   const motivoSobre = ativo !== null && sobre !== null && sobre !== origem ? motivo(ativo, sobre) : '';
   const estado = useMemo(() => ({ ativo, sobre, motivo: motivoSobre, altura, pousou, quietos, habilitado, origem, indice }), [ativo, sobre, motivoSobre, altura, pousou, quietos, habilitado, origem, indice]);
   const acompanhar = (e: DragMoveEvent | DragOverEvent) => {
@@ -191,12 +214,13 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
   const fim = (e: DragEndEvent) => {
     const id = String(e.active.id);
     const alvo = e.over ? String(e.over.id) : null;
-    const vale = alvo !== null && (alvo === origem || motivo(id, alvo) === '');
-    setVoltar(!vale);
     parar();
-    if (alvo === null) return;
-    if (alvo !== origem) soltar(id, alvo);
-    if (!vale) return;
+    if (alvo === null || origem === null) { setVoltar(true); return; }
+    const d = desfecho(alvo === origem, alvo === origem ? '' : motivo(id, alvo), () => pedeConfirmacao(id, alvo));
+    setVoltar(d.voltar);
+    if (d.confirma) { setPendente({ id, de: origem, alvo, indice }); return; }
+    if (d.troca) soltar(id, alvo);
+    if (!d.vale) return;
     if (ORDEM_MANUAL_LIGADA) posicionar(id, alvo, indice);
     marcar(id);
   };
@@ -209,6 +233,7 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colun
           {ativo !== null ? <div className="cartao-flutuante">{flutuante(ativo)}</div> : null}
         </DragOverlay>
       </DndContext>
+      {pendente ? <ConfirmarMovimento card={nomeDoCard(pendente.id)} de={nomeDaColuna(pendente.de)} para={nomeDaColuna(pendente.alvo)} cancelar={() => setPendente(null)} confirmar={() => { setPendente(null); concluir(pendente); }} /> : null}
     </Contexto.Provider>
   );
 }

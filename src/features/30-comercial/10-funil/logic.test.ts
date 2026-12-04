@@ -17,15 +17,16 @@ const HOJE = '2026-12-04';
 
 describe('contexto na URL', () => {
   it('lê funil, pessoa e visão, e volta ao padrão quando falta ou vem errado', () => {
-    expect(lerContexto(new URLSearchParams('funil=soltos&pessoa=Gabriel&visao=tabela'), 'kanban')).toEqual({ funil: 'soltos', pessoa: 'Gabriel', visao: 'tabela' });
-    expect(lerContexto(new URLSearchParams('funil=xyz&visao=grade'), 'tabela')).toEqual({ funil: 'planejados', pessoa: '', visao: 'tabela' });
+    expect(lerContexto(new URLSearchParams('funil=soltos&pessoa=Gabriel&visao=tabela'), 'kanban')).toEqual({ funil: 'soltos', pessoas: ['Gabriel'], visao: 'tabela' });
+    expect(lerContexto(new URLSearchParams('pessoa=Ana&pessoa=Bia&pessoa=Ana'), 'kanban').pessoas).toEqual(['Ana', 'Bia']);
+    expect(lerContexto(new URLSearchParams('funil=xyz&visao=grade'), 'tabela')).toEqual({ funil: 'planejados', pessoas: [], visao: 'tabela' });
   });
   it('ida e volta: escrever e ler dá o mesmo contexto', () => {
-    const c = { funil: 'todos', pessoa: 'Ana Flávia', visao: 'kanban' } as const;
+    const c = { funil: 'todos', pessoas: ['Ana Flávia', 'Gabriel'], visao: 'kanban' } as const;
     expect(lerContexto(paramsDoContexto(c), 'tabela')).toEqual(c);
   });
   it('o funil padrão não entra no link', () => {
-    expect(paramsDoContexto({ funil: 'planejados', pessoa: '', visao: 'kanban' }).toString()).toBe('visao=kanban');
+    expect(paramsDoContexto({ funil: 'planejados', pessoas: [], visao: 'kanban' }).toString()).toBe('visao=kanban');
   });
   it('só aceita as 9 etapas na rota', () => {
     expect(etapaDaRota('projeto')).toBe('projeto');
@@ -77,7 +78,8 @@ describe('colunas por status do workspace', () => {
     expect(somarDias('2026-12-30', 3)).toBe('2027-01-02');
   });
   it('acha as etapas vizinhas no funil escolhido', () => {
-    expect(vizinhasNoFunil(ETAPAS_PLANEJADOS, 'lead')).toEqual({ antes: undefined, depois: 'visita' });
+    expect(vizinhasNoFunil(ETAPAS_PLANEJADOS, 'lead')).toEqual({ antes: 'nutricao', depois: 'visita' });
+    expect(vizinhasNoFunil(ETAPAS_PLANEJADOS, 'nutricao')).toEqual({ antes: 'contrato', depois: 'lead' });
     expect(vizinhasNoFunil(['lead', 'visita', 'negociacao', 'contrato', 'nutricao'], 'negociacao')).toEqual({ antes: 'visita', depois: 'contrato' });
   });
 });

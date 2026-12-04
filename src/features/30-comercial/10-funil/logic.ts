@@ -3,7 +3,7 @@
  * Título: Comercial › Funil › Contexto na URL e colunas por status de cada etapa (workspaces)
  * BREX:   FTT-00-00-00-022A
  *
- * O funil escolhido, a pessoa filtrada e a visão ficam no endereço da página: voltar, recarregar
+ * O funil escolhido, as pessoas filtradas e a visão ficam no endereço da página: voltar, recarregar
  * e abrir por link dão a mesma tela. Cada etapa aberta como workspace mostra os mesmos negócios do
  * funil, espalhados em colunas pelos status daquela etapa.
  */
@@ -15,7 +15,8 @@ export type Visao = 'kanban' | 'tabela';
 
 export interface ContextoFunil {
   readonly funil: Funil;
-  readonly pessoa: string;
+  /** Pessoas escolhidas no filtro (vazio = todos). */
+  readonly pessoas: readonly string[];
   readonly visao: Visao;
 }
 
@@ -26,14 +27,15 @@ export function lerContexto(params: URLSearchParams, visaoPadrao: Visao): Contex
   const funil = FUNIS.find((f) => f === params.get('funil')) ?? FUNIL_PADRAO;
   const v = params.get('visao');
   const visao: Visao = v === 'tabela' || v === 'kanban' ? v : visaoPadrao;
-  return { funil, pessoa: (params.get('pessoa') ?? '').trim().slice(0, 80), visao };
+  const pessoas = [...new Set(params.getAll('pessoa').map((p) => p.trim().slice(0, 80)).filter(Boolean))].slice(0, 20);
+  return { funil, pessoas, visao };
 }
 
 /** Parâmetros do endereço para o contexto; o funil padrão não aparece, para o link ficar curto. */
 export function paramsDoContexto(c: ContextoFunil): URLSearchParams {
   const p = new URLSearchParams();
   if (c.funil !== FUNIL_PADRAO) p.set('funil', c.funil);
-  if (c.pessoa !== '') p.set('pessoa', c.pessoa);
+  for (const pessoa of c.pessoas) p.append('pessoa', pessoa);
   p.set('visao', c.visao);
   return p;
 }
@@ -79,7 +81,7 @@ export const FAIXAS_DA_ETAPA: Readonly<Record<Etapa, readonly Faixa[]>> = {
   visita: FAIXAS_COMPROMISSO,
   briefing: FAIXAS_COMPROMISSO,
   projeto: [
-    { id: 'em_desenvolvimento', rotulo: 'Em desenvolvimento', alvo: status('em_desenvolvimento') },
+    { id: 'em_desenvolvimento', rotulo: 'Desenvolvendo', alvo: status('em_desenvolvimento') },
     { id: 'pronto', rotulo: 'Pronto', alvo: status('pronto') },
   ],
   apresentacao: FAIXAS_COMPROMISSO,
@@ -141,8 +143,10 @@ export function impedimentoDaFaixa(n: Negocio, faixa: Faixa, hoje: string): stri
 /** Etapa anterior e seguinte na ordem do funil escolhido (para o atalho do workspace). */
 export function vizinhasNoFunil(etapas: readonly Etapa[], etapa: Etapa): { readonly antes?: Etapa | undefined; readonly depois?: Etapa | undefined } {
   const i = etapas.indexOf(etapa);
-  if (i < 0) return {};
-  return { antes: i > 0 ? etapas.at(i - 1) : undefined, depois: etapas.at(i + 1) };
+  const n = etapas.length;
+  if (i < 0 || n < 2) return {};
+  // Dá a volta: depois da última vem a primeira, e antes da primeira, a última.
+  return { antes: etapas.at((i - 1 + n) % n), depois: etapas.at((i + 1) % n) };
 }
 
 /**

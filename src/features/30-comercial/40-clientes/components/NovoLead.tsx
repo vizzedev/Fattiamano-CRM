@@ -3,7 +3,7 @@
  * Título: Comercial › Clientes › Cadastro rápido de lead
  * BREX:   FTT-00-00-00-022A
  */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Botao, Campo } from '@/components/ui';
 import type { Perfil } from '@/features/10-acesso';
@@ -75,8 +75,17 @@ function SeletorVendedora({ valor, vendedoras, erro, aoMudar }: { readonly valor
   );
 }
 
-export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
-  const navegar = useNavigate();
+interface PropsForm {
+  readonly perfil: Perfil;
+  /** Depois de cadastrar: id do cliente novo e o nome. */
+  readonly aoCriar: (id: string, nome: string) => void;
+  /** A cada mudança: o nome digitado e se já há algo preenchido (rascunho). */
+  readonly aoMexer?: (nome: string, preenchido: boolean) => void;
+  readonly className?: string;
+}
+
+/** Formulário do lead, usado na página e na janela que abre por cima do funil. */
+export function FormNovoLead({ perfil, aoCriar, aoMexer, className = '' }: PropsForm) {
   const { profissionais, config } = useComercial();
   const vendedoras = profissionais.filter((p) => p.ativo && p.tipo === 'vendedora');
   const [vendedora, setVendedora] = useState(() => vendedoraInicial(perfil, vendedoras));
@@ -88,6 +97,8 @@ export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
   const [erros, setErros] = useState<Erros>({});
   const limpar = (campo: keyof Erros) => setErros((e) => ({ ...e, [campo]: undefined }));
   const alternar = (t: TipoNegocio) => { limpar('tipos'); setTipos(tipos.includes(t) ? tipos.filter((x) => x !== t) : [...tipos, t]); };
+  const preenchido = nome.trim() !== '' || telefone !== '';
+  useEffect(() => { aoMexer?.(nome.trim(), preenchido); }, [aoMexer, nome, preenchido]);
 
   function trocarOrigem(o: Origem) {
     setOrigem(o);
@@ -111,27 +122,34 @@ export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
     if (Object.values(encontrados).some(Boolean)) return;
     const rtPct = profissionais.find((p) => p.nome === captacao.arquiteto)?.percentualPadrao ?? config.parametros.comissaoArquitetoPct;
     const id = criarLead({ nome: nome.trim(), telefone: mascararTelefone(telefone), origem, tipos, vendedora, rtPct, ...captacao });
-    void navegar(`/comercial/clientes/${id}`);
+    aoCriar(id, nome.trim());
   }
 
   return (
+    <form onSubmit={enviar} noValidate className={`flex flex-col gap-4 ${className}`}>
+      <Campo rotulo="Nome do cliente" name="nome" autoComplete="off" value={nome} erro={erros.nome} onChange={(e) => { limpar('nome'); setNome(e.currentTarget.value); }} />
+      <Campo rotulo="Telefone (WhatsApp)" name="telefone" inputMode="tel" placeholder="(67) 99999-9999" value={telefone} erro={erros.telefone}
+        onChange={(e) => { limpar('telefone'); setTelefone(mascararTelefone(e.currentTarget.value)); }} />
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        Como chegou
+        <select name="origem" value={origem} onChange={(e) => trocarOrigem(ORIGENS.find((o) => o === e.currentTarget.value) ?? 'loja')} className={SELECT}>
+          {ORIGENS.map((o) => <option key={o} value={o}>{ROTULO_ORIGEM[o]}</option>)}
+        </select>
+      </label>
+      <SeletorVendedora valor={vendedora} vendedoras={vendedoras} erro={erros.vendedora} aoMudar={trocarVendedora} />
+      <SeletorCaptacao valor={captacao} profissionais={profissionais} vendedora={vendedora} aoMudar={setCaptacao} />
+      <Interesse tipos={tipos} erro={erros.tipos} alternar={alternar} />
+      <Botao type="submit" className="h-11">Cadastrar lead</Botao>
+    </form>
+  );
+}
+
+export function NovoLead({ perfil }: { readonly perfil: Perfil }) {
+  const navegar = useNavigate();
+  return (
     <section className="mx-auto flex w-full max-w-xl flex-col gap-4">
       <h1 className="sr-only">Novo lead</h1>
-      <form onSubmit={enviar} noValidate className="flex flex-col gap-4 clay rounded-3xl p-4 sm:p-5">
-        <Campo rotulo="Nome do cliente" name="nome" autoComplete="off" value={nome} erro={erros.nome} onChange={(e) => { limpar('nome'); setNome(e.currentTarget.value); }} />
-        <Campo rotulo="Telefone (WhatsApp)" name="telefone" inputMode="tel" placeholder="(67) 99999-9999" value={telefone} erro={erros.telefone}
-          onChange={(e) => { limpar('telefone'); setTelefone(mascararTelefone(e.currentTarget.value)); }} />
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Como chegou
-          <select name="origem" value={origem} onChange={(e) => trocarOrigem(ORIGENS.find((o) => o === e.currentTarget.value) ?? 'loja')} className={SELECT}>
-            {ORIGENS.map((o) => <option key={o} value={o}>{ROTULO_ORIGEM[o]}</option>)}
-          </select>
-        </label>
-        <SeletorVendedora valor={vendedora} vendedoras={vendedoras} erro={erros.vendedora} aoMudar={trocarVendedora} />
-        <SeletorCaptacao valor={captacao} profissionais={profissionais} vendedora={vendedora} aoMudar={setCaptacao} />
-        <Interesse tipos={tipos} erro={erros.tipos} alternar={alternar} />
-        <Botao type="submit" className="h-11">Cadastrar lead</Botao>
-      </form>
+      <FormNovoLead perfil={perfil} aoCriar={(id) => void navegar(`/comercial/clientes/${id}`)} className="clay rounded-3xl p-4 sm:p-5" />
     </section>
   );
 }
