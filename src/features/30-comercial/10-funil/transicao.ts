@@ -3,8 +3,8 @@
  * Título: Comercial › Funil › Transição com continuidade entre o funil e o workspace da etapa
  * BREX:   FTT-00-00-00-022A
  *
- * Usa as transições de visão do navegador: a pílula da etapa vira o título do workspace e cada card
- * viaja até a coluna de status dele. Sem suporte no navegador, a tela só troca (nada quebra).
+ * Usa as transições de visão do navegador: a coluna da etapa cresce até virar o workspace, as outras
+ * colunas saem pelos lados, a pílula vira o título e cada card viaja até a coluna de status dele. Sem suporte no navegador, a tela só troca (nada quebra).
  * Com "menos movimento" ligado no sistema, vira um esmaecer curto, sem deslocamento (tokens.css).
  */
 import { useState } from 'react';
@@ -24,16 +24,32 @@ function esperarElemento(seletor: string): Promise<void> {
 }
 
 /**
- * Troca de tela com transição. `mudar` navega; `pronto` é o seletor de um elemento da tela nova,
- * esperado antes da foto final (a tela pode estar sendo baixada sob demanda).
+ * Marca de que lado da etapa aberta cada coluna do funil está: na transição, a coluna aberta
+ * cresce até virar o workspace e as outras saem (ou voltam) pelos lados (tokens.css).
  */
-export function transicionar(mudar: () => void, pronto: string): void {
+function marcarLados(etapa: string): void {
+  const colunas = [...document.querySelectorAll<HTMLElement>('[data-coluna]')];
+  const aberta = colunas.findIndex((c) => c.dataset.coluna === etapa);
+  colunas.forEach((c, i) => {
+    if (i === aberta) c.removeAttribute('data-lado');
+    else c.setAttribute('data-lado', i < aberta ? 'esq' : 'dir');
+  });
+}
+
+/**
+ * Troca de tela com transição. `mudar` navega; `pronto` é o seletor de um elemento da tela nova,
+ * esperado antes da foto final (a tela pode estar sendo baixada sob demanda). `coluna` diz qual
+ * etapa está abrindo ou fechando: a coluna dela vira o workspace e as vizinhas abrem caminho.
+ */
+export function transicionar(mudar: () => void, pronto: string, coluna?: { readonly etapa: string; readonly abrindo: boolean }): void {
   const raiz = document.documentElement;
   if (typeof document.startViewTransition !== 'function') { mudar(); return; }
-  raiz.dataset.vt = 'etapa';
+  raiz.dataset.vt = coluna?.abrindo === false ? 'fechar' : 'abrir';
+  if (coluna) marcarLados(coluna.etapa);
   const t = document.startViewTransition(async () => {
     flushSync(mudar);
     await esperarElemento(pronto);
+    if (coluna) marcarLados(coluna.etapa);
   });
   void t.finished.catch(() => undefined).finally(() => { delete raiz.dataset.vt; });
 }
