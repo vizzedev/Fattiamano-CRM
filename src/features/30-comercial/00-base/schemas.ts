@@ -105,6 +105,8 @@ export interface Profissional {
   /** RT padrão (arquiteto) ou comissão de indicação; vazio usa os parâmetros. */
   readonly percentualPadrao?: number | undefined;
   readonly ativo: boolean;
+  /** Login ligado (vendedor ou projetista). Só a diretoria liga, em Usuários e acessos. */
+  readonly perfilId?: string | undefined;
 }
 
 /** Quem trouxe o contato. */

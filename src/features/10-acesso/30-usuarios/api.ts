@@ -11,6 +11,20 @@ import { lerConfig } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 import { papelSchema, type Papel } from '../10-sessao/schemas';
 
+/** Tipos do cadastro da equipe que se ligam a um login. */
+export const TIPOS_EQUIPE = ['vendedora', 'projetista'] as const;
+export type TipoEquipe = (typeof TIPOS_EQUIPE)[number];
+export const ROTULO_EQUIPE: Readonly<Record<TipoEquipe, string>> = { vendedora: 'Vendedor(a)', projetista: 'Projetista' };
+/** Perfis que entram no cadastro da equipe ao ganhar login (o mesmo mapa do servidor). */
+export const TIPO_DO_PAPEL: Partial<Record<Papel, TipoEquipe>> = { vendedor: 'vendedora', projetista: 'projetista', supervisao_tecnica: 'projetista' };
+
+/** Vendedor(a) ou projetista do cadastro "Especificadores e equipe", com o login ligado (se houver). */
+export const cadastroEquipeSchema = z.object({
+  id: z.string(), tipo: z.enum(TIPOS_EQUIPE), nome: z.string(), email: z.string(), perfil_id: z.string().nullable(), ativo: z.boolean(),
+});
+export type CadastroEquipe = Readonly<z.infer<typeof cadastroEquipeSchema>>;
+const ligadoSchema = z.object({ id: z.string(), tipo: z.enum(TIPOS_EQUIPE), nome: z.string() });
+
 export const usuarioSchema = z.object({
   id: z.string(),
   nome: z.string(),
@@ -21,6 +35,8 @@ export const usuarioSchema = z.object({
   trocar_senha: z.boolean(),
   created_at: z.string(),
   ultimo_acesso: z.string().nullable(),
+  /** Cadastros da equipe ligados a este login. */
+  cadastros: z.array(ligadoSchema).default([]),
 });
 export type Usuario = Readonly<z.infer<typeof usuarioSchema>>;
 
@@ -36,6 +52,8 @@ export const novoUsuarioSchema = z.object({
   /** Vazio: o sistema gera uma senha provisória. */
   senha: senhaDigitada.optional(),
   exigirTroca: z.boolean().default(false),
+  /** Cadastro da equipe escolhido; vazio: o servidor procura pelo e-mail ou nome, ou cria um. */
+  profissionalId: z.string().optional(),
 });
 
 /** Senha que a diretoria define para alguém: digitada ou, sem ela, provisória gerada pelo sistema. */
@@ -56,7 +74,7 @@ const erroSchema = z.object({ erro: z.string() });
 
 const emPrototipo = (): boolean => lerConfig().ambiente === 'prototipo';
 
-async function chamar(caminho: string, metodo: 'GET' | 'POST' | 'PATCH', corpo?: unknown): Promise<unknown> {
+async function chamar(caminho: string, metodo: 'GET' | 'POST' | 'PATCH' | 'PUT', corpo?: unknown): Promise<unknown> {
   const { data } = await supabase.auth.getSession();
   const resposta = await fetch(`/api/usuarios${caminho}`, {
     method: metodo,
@@ -70,11 +88,30 @@ async function chamar(caminho: string, metodo: 'GET' | 'POST' | 'PATCH', corpo?:
 
 // ---------------------------------------------------------------- protótipo (em memória)
 const memoria: Usuario[] = [
-  { id: 'u-dir', nome: 'Diretoria (exemplo)', papel: 'diretoria', ativo: true, email: 'diretoria@exemplo.com', telefone: '', trocar_senha: false, created_at: '2026-12-01T12:00:00Z', ultimo_acesso: '2026-12-03T12:00:00Z' },
-  { id: 'u-ana', nome: 'Ana Exemplo', papel: 'vendedor', ativo: true, email: 'ana@exemplo.com', telefone: '(67) 99999-0001', trocar_senha: true, created_at: '2026-12-02T12:00:00Z', ultimo_acesso: null },
-  { id: 'u-leo', nome: 'Léo Exemplo', papel: 'projetista', ativo: false, email: 'leo@exemplo.com', telefone: '', trocar_senha: false, created_at: '2026-12-02T12:00:00Z', ultimo_acesso: '2026-12-02T15:00:00Z' },
+  { id: 'u-dir', nome: 'Diretoria (exemplo)', papel: 'diretoria', ativo: true, email: 'diretoria@exemplo.com', telefone: '', trocar_senha: false, created_at: '2026-12-01T12:00:00Z', ultimo_acesso: '2026-12-03T12:00:00Z', cadastros: [] },
+  { id: 'u-ana', nome: 'Ana Exemplo', papel: 'vendedor', ativo: true, email: 'ana@exemplo.com', telefone: '(67) 99999-0001', trocar_senha: true, created_at: '2026-12-02T12:00:00Z', ultimo_acesso: null, cadastros: [] },
+  { id: 'u-leo', nome: 'Léo Exemplo', papel: 'projetista', ativo: false, email: 'leo@exemplo.com', telefone: '', trocar_senha: false, created_at: '2026-12-02T12:00:00Z', ultimo_acesso: '2026-12-02T15:00:00Z', cadastros: [] },
 ];
 const SENHA_EXEMPLO = 'Exemplo2026x';
+const equipeNaMemoria: CadastroEquipe[] = [
+  { id: 'p-ana', tipo: 'vendedora', nome: 'Ana Exemplo', email: 'ana@exemplo.com', perfil_id: 'u-ana', ativo: true },
+  { id: 'p-bia', tipo: 'vendedora', nome: 'Bia Exemplo', email: 'bia@exemplo.com', perfil_id: null, ativo: true },
+  { id: 'p-leo', tipo: 'projetista', nome: 'Léo Exemplo', email: 'leo@exemplo.com', perfil_id: null, ativo: true },
+];
+
+function ligarNaMemoria(perfilId: string, profissionalId: string | null): void {
+  const alvo = equipeNaMemoria.find((c) => c.id === profissionalId);
+  equipeNaMemoria.forEach((c, i) => {
+    if (c.perfil_id === perfilId && (alvo === undefined || c.tipo === alvo.tipo)) equipeNaMemoria[i] = { ...c, perfil_id: null };
+  });
+  const i = equipeNaMemoria.findIndex((c) => c.id === profissionalId);
+  const atual = equipeNaMemoria[i];
+  if (atual) equipeNaMemoria[i] = { ...atual, perfil_id: perfilId };
+}
+
+function comCadastros(u: Usuario): Usuario {
+  return { ...u, cadastros: equipeNaMemoria.filter((c) => c.perfil_id === u.id).map(({ id, tipo, nome }) => ({ id, tipo, nome })) };
+}
 
 function alterarNaMemoria(id: string, mudanca: Partial<Usuario>): void {
   const i = memoria.findIndex((u) => u.id === id);
@@ -84,7 +121,7 @@ function alterarNaMemoria(id: string, mudanca: Partial<Usuario>): void {
 
 // ---------------------------------------------------------------- chamadas
 export async function listarUsuarios(): Promise<readonly Usuario[]> {
-  if (emPrototipo()) return [...memoria];
+  if (emPrototipo()) return memoria.map(comCadastros);
   return z.array(usuarioSchema).parse(await chamar('', 'GET'));
 }
 
@@ -92,8 +129,9 @@ export async function criarUsuario(novo: NovoUsuario): Promise<z.infer<typeof cr
   if (emPrototipo()) {
     if (memoria.some((u) => u.email === novo.email.toLowerCase())) throw new Error('Já existe um login com este e-mail.');
     const id = `u-${Date.now()}`;
-    const { senha, exigirTroca, ...dados } = novo;
-    memoria.push({ ...dados, id, email: novo.email.toLowerCase(), ativo: true, trocar_senha: senha === undefined || exigirTroca, created_at: new Date().toISOString(), ultimo_acesso: null });
+    const { senha, exigirTroca, profissionalId, ...dados } = novo;
+    memoria.push({ ...dados, id, email: novo.email.toLowerCase(), ativo: true, trocar_senha: senha === undefined || exigirTroca, created_at: new Date().toISOString(), ultimo_acesso: null, cadastros: [] });
+    if (profissionalId !== undefined) ligarNaMemoria(id, profissionalId);
     return { id, senha: senha === undefined ? SENHA_EXEMPLO : '', aviso: '' };
   }
   return criadoSchema.parse(await chamar('', 'POST', novo));
@@ -114,4 +152,16 @@ export async function definirSenha(id: string, pedido: PedidoSenha): Promise<str
     return pedido.senha === undefined ? SENHA_EXEMPLO : '';
   }
   return senhaSchema.parse(await chamar(`/${id}/senha`, 'POST', pedido)).senha;
+}
+
+/** Vendedores e projetistas do cadastro da equipe, com o login de cada um. */
+export async function listarEquipe(): Promise<readonly CadastroEquipe[]> {
+  if (emPrototipo()) return [...equipeNaMemoria];
+  return z.array(cadastroEquipeSchema).parse(await chamar('/equipe', 'GET'));
+}
+
+/** Liga o login a um cadastro da equipe; nulo solta o login de todos. */
+export async function ligarCadastro(id: string, profissionalId: string | null): Promise<void> {
+  if (emPrototipo()) { ligarNaMemoria(id, profissionalId); return; }
+  await chamar(`/${id}/cadastro`, 'PUT', { profissionalId });
 }

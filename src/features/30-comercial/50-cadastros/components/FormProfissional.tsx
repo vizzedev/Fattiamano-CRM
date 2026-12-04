@@ -12,6 +12,8 @@ import { ROTULO_PROFISSIONAL, type Profissional, type TipoProfissional } from '.
 
 const TIPOS = Object.keys(ROTULO_PROFISSIONAL).filter((t): t is TipoProfissional => t in ROTULO_PROFISSIONAL);
 const COM_PERCENTUAL: ReadonlySet<TipoProfissional> = new Set<TipoProfissional>(['arquiteto', 'indicador']);
+/** Cadastro novo só de arquiteto ou indicador: vendedor e projetista nascem do login. */
+const TIPOS_NOVOS = TIPOS.filter((t) => COM_PERCENTUAL.has(t));
 
 interface Props {
   readonly inicial?: Profissional | undefined;
@@ -29,14 +31,21 @@ function lerProfissional(f: FormData, tipo: TipoProfissional, inicial: Profissio
   return {
     id: inicial?.id, tipo, nome: textoDoCampo(f, 'nome'), escritorio: textoDoCampo(f, 'escritorio'), telefone: textoDoCampo(f, 'telefone'), email: textoDoCampo(f, 'email'),
     documento: textoDoCampo(f, 'documento'), chavePix: textoDoCampo(f, 'chavePix'), percentualPadrao: COM_PERCENTUAL.has(tipo) ? percentual(textoDoCampo(f, 'percentual')) : undefined,
-    ativo: inicial?.ativo ?? true,
+    ativo: inicial?.ativo ?? true, perfilId: inicial?.perfilId,
   };
+}
+
+/** Tipo de partida e tipos que o formulário oferece (cadastro da equipe não troca de tipo). */
+function tiposDoForm(inicial: Profissional | undefined, tipoInicial: TipoProfissional): { readonly partida: TipoProfissional; readonly tipos: readonly TipoProfissional[] } {
+  if (inicial) return { partida: inicial.tipo, tipos: COM_PERCENTUAL.has(inicial.tipo) ? TIPOS_NOVOS : [inicial.tipo] };
+  return { partida: COM_PERCENTUAL.has(tipoInicial) ? tipoInicial : 'arquiteto', tipos: TIPOS_NOVOS };
 }
 
 const VAZIO: Profissional = { id: '', tipo: 'arquiteto', nome: '', escritorio: '', telefone: '', email: '', documento: '', chavePix: '', ativo: true };
 
 export function FormProfissional({ inicial, tipoInicial, autor, aoTerminar }: Props) {
-  const [tipo, setTipo] = useState<TipoProfissional>(inicial?.tipo ?? tipoInicial);
+  const { partida, tipos } = tiposDoForm(inicial, tipoInicial);
+  const [tipo, setTipo] = useState<TipoProfissional>(partida);
   const [erros, setErros] = useState<ErrosProfissional>({});
   const v = inicial ?? VAZIO;
   const [telefone, setTelefone] = useState(v.telefone);
@@ -55,8 +64,8 @@ export function FormProfissional({ inicial, tipoInicial, autor, aoTerminar }: Pr
     <form onSubmit={enviar} className="grid gap-3 sm:grid-cols-2" noValidate>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Função
-        <select value={tipo} onChange={(e) => setTipo(TIPOS.find((t) => t === e.currentTarget.value) ?? tipo)} className="h-11 clay-campo rounded-xl px-3 font-normal">
-          {TIPOS.map((t) => <option key={t} value={t}>{ROTULO_PROFISSIONAL[t]}</option>)}
+        <select value={tipo} onChange={(e) => setTipo(tipos.find((t) => t === e.currentTarget.value) ?? tipo)} className="h-11 clay-campo rounded-xl px-3 font-normal">
+          {tipos.map((t) => <option key={t} value={t}>{ROTULO_PROFISSIONAL[t]}</option>)}
         </select>
       </label>
       <Campo rotulo="Nome" name="nome" defaultValue={v.nome} erro={erros.nome} onChange={() => limpar('nome')} />

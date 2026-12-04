@@ -9,17 +9,19 @@ import { Plus, Search } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
 import type { Perfil } from '../../10-sessao/schemas';
 import { MatrizPermissoes } from '../../20-permissoes/components/MatrizPermissoes';
-import { alterarUsuario, criarUsuario, definirSenha, listarUsuarios, type Alteracao, type NovoUsuario, type PedidoSenha, type Usuario } from '../api';
+import { alterarUsuario, criarUsuario, definirSenha, ligarCadastro, listarEquipe, listarUsuarios, type Alteracao, type NovoUsuario, type PedidoSenha, type Usuario } from '../api';
 import { CartaoSenha, FormNovoUsuario, type SenhaGerada } from './FormNovoUsuario';
-import { ListaUsuarios } from './ListaUsuarios';
+import { ListaUsuarios, type AcoesUsuario } from './ListaUsuarios';
 
 type Aba = 'equipe' | 'permissoes';
 const CHAVE = ['usuarios'];
+const CHAVE_EQUIPE = ['usuarios', 'equipe'];
 
 function useEquipe(aoGerar: (s: SenhaGerada) => void) {
   const cliente = useQueryClient();
   const recarregar = () => cliente.invalidateQueries({ queryKey: CHAVE });
   const lista = useQuery({ queryKey: CHAVE, queryFn: listarUsuarios, retry: false });
+  const equipe = useQuery({ queryKey: CHAVE_EQUIPE, queryFn: listarEquipe, retry: false });
   const criar = useMutation({
     mutationFn: criarUsuario,
     onSuccess: (r, novo: NovoUsuario) => { aoGerar({ nome: novo.nome, email: novo.email, senha: r.senha, aviso: r.aviso }); void recarregar(); },
@@ -32,7 +34,11 @@ function useEquipe(aoGerar: (s: SenhaGerada) => void) {
     mutationFn: async ({ u, pedido }: { readonly u: Usuario; readonly pedido: PedidoSenha }) => ({ u, senha: await definirSenha(u.id, pedido) }),
     onSuccess: ({ u, senha: s }) => { aoGerar({ nome: u.nome, email: u.email, senha: s, aviso: '' }); void recarregar(); },
   });
-  return { lista, criar, alterar, senha };
+  const ligar = useMutation({
+    mutationFn: ({ u, profissionalId }: { readonly u: Usuario; readonly profissionalId: string | null }) => ligarCadastro(u.id, profissionalId),
+    onSettled: recarregar,
+  });
+  return { lista, equipe, criar, alterar, senha, ligar };
 }
 
 function filtrar(usuarios: readonly Usuario[], busca: string): readonly Usuario[] {
@@ -47,6 +53,7 @@ function Equipe({ perfil }: { readonly perfil: Perfil }) {
   const [gerada, setGerada] = useState<SenhaGerada | null>(null);
   const equipe = useEquipe((s) => { setGerada(s); setNovo(false); });
   const { criar } = equipe;
+  const cadastros = equipe.equipe.data ?? [];
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {gerada ? <CartaoSenha gerada={gerada} aoFechar={() => setGerada(null)} /> : null}
@@ -60,7 +67,7 @@ function Equipe({ perfil }: { readonly perfil: Perfil }) {
       </header>
       {novo ? (
         <Painel titulo="Novo login">
-          <FormNovoUsuario enviando={criar.isPending} erro={criar.error?.message} aoCriar={(n) => criar.mutate(n)} aoCancelar={() => setNovo(false)} />
+          <FormNovoUsuario equipe={cadastros} enviando={criar.isPending} erro={criar.error?.message} aoCriar={(n) => criar.mutate(n)} aoCancelar={() => setNovo(false)} />
         </Painel>
       ) : null}
       <PainelEquipe equipe={equipe} busca={busca} meuId={perfil.id} />
@@ -68,9 +75,19 @@ function Equipe({ perfil }: { readonly perfil: Perfil }) {
   );
 }
 
+function acoesDa({ alterar, senha, ligar, equipe }: ReturnType<typeof useEquipe>): AcoesUsuario {
+  return {
+    ocupado: alterar.isPending || senha.isPending || ligar.isPending, equipe: equipe.data ?? [],
+    alterar: (u, mudanca) => alterar.mutate({ u, mudanca }),
+    novaSenha: (u, pedido) => senha.mutate({ u, pedido }),
+    ligar: (u, profissionalId) => ligar.mutate({ u, profissionalId }),
+  };
+}
+
 function PainelEquipe({ equipe, busca, meuId }: { readonly equipe: ReturnType<typeof useEquipe>; readonly busca: string; readonly meuId: string }) {
-  const { lista, alterar, senha } = equipe;
-  const erroAcao = alterar.error ?? senha.error;
+  const { lista, alterar, senha, ligar } = equipe;
+  const erroAcao = alterar.error ?? senha.error ?? ligar.error;
+  const acoes = acoesDa(equipe);
   return (
     <>
       {erroAcao ? <p role="alert" className="rounded-lg bg-erro/10 p-3 text-sm text-erro">{erroAcao.message}</p> : null}
@@ -79,8 +96,7 @@ function PainelEquipe({ equipe, busca, meuId }: { readonly equipe: ReturnType<ty
         {lista.isPending ? <p className="text-sm text-texto-suave">Carregando…</p> : null}
         {lista.error ? <p role="alert" className="text-sm text-erro">{lista.error.message}</p> : null}
         {lista.data ? (
-          <ListaUsuarios usuarios={filtrar(lista.data, busca)} meuId={meuId}
-            acoes={{ ocupado: alterar.isPending || senha.isPending, alterar: (u, mudanca) => alterar.mutate({ u, mudanca }), novaSenha: (u, pedido) => senha.mutate({ u, pedido }) }} />
+          <ListaUsuarios usuarios={filtrar(lista.data, busca)} meuId={meuId} acoes={acoes} />
         ) : null}
       </Painel>
     </>

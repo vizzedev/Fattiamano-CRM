@@ -1,0 +1,82 @@
+/**
+ * DMC:    FTT-10-30-00-510A
+ * Título: Identidade e acesso › Usuários › Ligação do login ao cadastro da equipe (vendedores e projetistas)
+ * BREX:   FTT-00-00-00-022A
+ *
+ * Cada vendedor(a) e projetista do cadastro "Especificadores e equipe" aponta para o login da pessoa
+ * (profissionais.perfil_id). É por essa ligação que o vendedor vê os próprios negócios e o projetista a própria fila.
+ * Ao criar o login, o servidor liga ao cadastro escolhido pela diretoria; sem escolha, procura pelo e-mail,
+ * depois pelo nome (sem acento e sem diferença de maiúsculas) e só cria um cadastro novo se não achar.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
+
+export type TipoEquipe = 'vendedora' | 'projetista';
+export const TIPOS_EQUIPE: readonly TipoEquipe[] = ['vendedora', 'projetista'];
+
+export const cadastroSchema = z.object({
+  id: z.string(), tipo: z.enum(['vendedora', 'projetista']), nome: z.string(), email: z.string(), perfil_id: z.string().nullable(), ativo: z.boolean(),
+});
+export type Cadastro = z.infer<typeof cadastroSchema>;
+
+/** Minúsculas, sem acento e com um espaço só entre as palavras. */
+export function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/** Cadastro livre (sem login) do tipo pedido que bate com o e-mail ou, na falta, com o nome. */
+export function acharCadastroLivre(cadastros: readonly Cadastro[], tipo: TipoEquipe, nome: string, email: string): Cadastro | undefined {
+  const livres = cadastros.filter((c) => c.tipo === tipo && c.perfil_id === null);
+  const mail = normalizar(email);
+  const porEmail = mail === '' ? undefined : livres.find((c) => normalizar(c.email) === mail);
+  return porEmail ?? livres.find((c) => normalizar(c.nome) === normalizar(nome));
+}
+
+export class ErroCadastro extends Error {}
+
+export async function lerCadastros(adm: SupabaseClient): Promise<Cadastro[]> {
+  const { data, error } = await adm.from('profissionais').select('id, tipo, nome, email, perfil_id, ativo').in('tipo', TIPOS_EQUIPE).order('nome');
+  if (error !== null) throw new ErroCadastro(`Não foi possível ler o cadastro da equipe: ${error.message}`);
+  return z.array(cadastroSchema).parse(data);
+}
+
+/** Tira o login dos cadastros do mesmo tipo e liga ao escolhido. */
+async function ligar(adm: SupabaseClient, perfilId: string, alvo: Cadastro): Promise<void> {
+  const { error: erroSolta } = await adm.from('profissionais').update({ perfil_id: null }).eq('perfil_id', perfilId).eq('tipo', alvo.tipo).neq('id', alvo.id);
+  if (erroSolta !== null) throw new ErroCadastro(erroSolta.message);
+  const { error } = await adm.from('profissionais').update({ perfil_id: perfilId, ativo: true }).eq('id', alvo.id);
+  if (error !== null) throw new ErroCadastro(error.message);
+}
+
+export interface PedidoLigacao {
+  readonly perfilId: string;
+  readonly nome: string;
+  readonly email: string;
+  readonly tipo: TipoEquipe;
+  /** Cadastro escolhido pela diretoria; sem ele, a busca é automática. */
+  readonly escolhido?: string | undefined;
+}
+
+/** Liga o login a um cadastro da equipe (escolhido, encontrado ou criado). Devolve o nome do cadastro ligado. */
+export async function ligarAoCadastro(adm: SupabaseClient, p: PedidoLigacao): Promise<string> {
+  const cadastros = await lerCadastros(adm);
+  if (p.escolhido !== undefined) {
+    const alvo = cadastros.find((c) => c.id === p.escolhido);
+    if (alvo === undefined) throw new ErroCadastro('Cadastro da equipe não encontrado.');
+    if (alvo.perfil_id !== null && alvo.perfil_id !== p.perfilId) throw new ErroCadastro(`${alvo.nome} já está ligado a outro login.`);
+    await ligar(adm, p.perfilId, alvo);
+    return alvo.nome;
+  }
+  if (cadastros.some((c) => c.tipo === p.tipo && c.perfil_id === p.perfilId)) return '';
+  const achado = acharCadastroLivre(cadastros, p.tipo, p.nome, p.email);
+  if (achado !== undefined) { await ligar(adm, p.perfilId, achado); return achado.nome; }
+  const { error } = await adm.from('profissionais').insert({ tipo: p.tipo, nome: p.nome, email: p.email, perfil_id: p.perfilId });
+  if (error !== null) throw new ErroCadastro(error.message);
+  return p.nome;
+}
+
+/** Solta o login de todos os cadastros da equipe (o cadastro continua, só fica sem login). */
+export async function soltarDoCadastro(adm: SupabaseClient, perfilId: string): Promise<void> {
+  const { error } = await adm.from('profissionais').update({ perfil_id: null }).eq('perfil_id', perfilId).in('tipo', TIPOS_EQUIPE);
+  if (error !== null) throw new ErroCadastro(error.message);
+}
