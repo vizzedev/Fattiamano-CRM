@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from '../00-base/exemplos';
 import { checarMudancaDeEtapa } from '../00-base/logic';
 import { ETAPAS_PLANEJADOS, type Compromisso, type Negocio } from '../00-base/schemas';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil } from './logic';
+import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar } from './logic';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
 if (!primeiro) throw new Error('Exemplos vazios');
@@ -98,5 +98,44 @@ describe('mudar de etapa (Kanban, Tabela, workspace e tela do negócio)', () => 
   });
   it('as regras de contrato continuam valendo para a gestão', () => {
     expect(checarMudancaDeEtapa({ ...base, etapa: 'negociacao' }, 'contrato', 'diretoria')).not.toBe('');
+  });
+});
+
+describe('ordem manual dos cards', () => {
+  const c = (id: string, posicao?: number) => ({ id, posicao });
+  it('põe os ordenados primeiro, pela posição, e mantém a ordem dos outros', () => {
+    expect(ordenarNaColuna([c('a'), c('b', 20), c('c'), c('d', 10)]).map((x) => x.id)).toEqual(['d', 'b', 'a', 'c']);
+  });
+  it('em coluna vazia, o card ganha a primeira posição', () => {
+    expect([...posicoesAoSoltar([], 'x', 0)]).toEqual([['x', 1024]]);
+  });
+  it('entre dois vizinhos com posição, só o card muda', () => {
+    expect([...posicoesAoSoltar([c('a', 1024), c('b', 2048)], 'x', 1)]).toEqual([['x', 1536]]);
+  });
+  it('no topo, fica antes do primeiro; no fim, depois do último', () => {
+    expect([...posicoesAoSoltar([c('a', 1024)], 'x', 0)]).toEqual([['x', 0]]);
+    expect([...posicoesAoSoltar([c('a', 1024)], 'x', 1)]).toEqual([['x', 2048]]);
+  });
+  it('depois do último ordenado e antes dos sem posição, só o card muda', () => {
+    expect([...posicoesAoSoltar([c('a', 1024), c('b')], 'x', 1)]).toEqual([['x', 2048]]);
+  });
+  it('entre cards sem posição, renumera a coluna toda com o card no lugar', () => {
+    expect([...posicoesAoSoltar([c('a'), c('b')], 'x', 1)]).toEqual([['a', 1024], ['x', 2048], ['b', 3072]]);
+  });
+  it('sem espaço entre os vizinhos, renumera', () => {
+    expect(posicoesAoSoltar([c('a', 1), c('b', 1 + 1e-9)], 'x', 1).size).toBe(3);
+  });
+});
+
+describe('reposicionar', () => {
+  const col = [{ id: 'a', posicao: 1024 }, { id: 'b', posicao: 2048 }, { id: 'c', posicao: 3072 }];
+  it('não muda nada quando o card cai onde estava', () => {
+    expect(reposicionar(col, 'b', 1).size).toBe(0);
+  });
+  it('sobe o card para o topo da própria coluna', () => {
+    expect(reposicionar(col, 'c', 0)).toEqual(new Map([['c', 0]]));
+  });
+  it('card de outra coluna entra entre dois', () => {
+    expect(reposicionar(col, 'x', 1)).toEqual(new Map([['x', 1536]]));
   });
 });

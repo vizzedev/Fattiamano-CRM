@@ -13,13 +13,14 @@ import { Botao } from '@/components/ui';
 import { agoraNaLoja } from '@/lib/formato';
 import { pode, type Perfil } from '@/features/10-acesso';
 import { irPara, marcarAssinado } from '../../00-base/acoes-agenda';
+import { posicionarCards } from '../../00-base/acoes-negocio';
 import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
 import { AUTOMACAO_ETAPA, doFunil, etapasDoFunil, ROTULO_FUNIL, SLA_ETAPA } from '../../00-base/funis';
 import { checarMudancaDeEtapa } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, vizinhasNoFunil, type Faixa } from '../logic';
+import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, ordenarNaColuna, reposicionar, vizinhasNoFunil, type Faixa } from '../logic';
 import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
 import { useContextoFunil } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
@@ -176,6 +177,9 @@ interface PropsQuadro {
   readonly abrir: (id: string) => string;
 }
 
+/** Cards de uma coluna de status, na ordem da tela (ordem manual primeiro). */
+const daFaixa = (daEtapa: readonly Negocio[], faixa: string, hoje: string): Negocio[] => ordenarNaColuna(daEtapa.filter((n) => faixaDoNegocio(n, hoje) === faixa));
+
 /** Arraste entre as colunas de status da etapa, com as mesmas regras do soltar. */
 function ArrasteDaEtapa({ etapa, daEtapa, hoje, perfil, acoes, children }: Omit<PropsQuadro, 'visao' | 'abrir'> & { readonly children: ReactNode }) {
   const { clientes } = useComercial();
@@ -184,8 +188,14 @@ function ArrasteDaEtapa({ etapa, daEtapa, hoje, perfil, acoes, children }: Omit<
   const motivo = (id: string, alvo: string) => { const n = achar(id); const f = faixaDoAlvo(alvo); return n && f ? impedimentoDaFaixa(n, f, hoje) : ''; };
   const flutuante = (id: string) => { const n = achar(id); return n ? <CartaoFlutuante negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={perfil.nome} /> : null; };
   const nomeDoCard = (id: string) => { const n = achar(id); return n ? clienteDe(clientes, n.clienteId)?.nome ?? n.titulo : 'card'; };
+  // Só reordena dentro da própria coluna: trocar de status passa por uma janela que pode ser cancelada.
+  const posicionar = (id: string, alvo: string, indice: number) => {
+    const n = achar(id);
+    const f = faixaDoAlvo(alvo);
+    if (n && f && faixaDoNegocio(n, hoje) === f.id) posicionarCards(reposicionar(daFaixa(daEtapa, f.id, hoje), id, indice));
+  };
   return (
-    <QuadroArrastavel habilitado={pode(perfil, 'funil', true)} motivo={motivo} soltar={(id, alvo) => { const f = faixaDoAlvo(alvo); if (f) acoes.soltar(id, f); }}
+    <QuadroArrastavel habilitado={pode(perfil, 'funil', true)} motivo={motivo} soltar={(id, alvo) => { const f = faixaDoAlvo(alvo); if (f) acoes.soltar(id, f); }} posicionar={posicionar}
       colunaDe={(id) => { const n = achar(id); return n ? `faixa:${faixaDoNegocio(n, hoje)}` : ''; }} flutuante={flutuante} nomeDoCard={nomeDoCard} nomeDaColuna={(alvo) => faixaDoAlvo(alvo)?.rotulo ?? alvo}>
       {children}
     </QuadroArrastavel>
@@ -202,7 +212,7 @@ function QuadroDaEtapa({ etapa, visao, daEtapa, hoje, perfil, acoes, abrir }: Pr
     <ArrasteDaEtapa etapa={etapa} daEtapa={daEtapa} hoje={hoje} perfil={perfil} acoes={acoes}>
       <div ref={quadro} className="deslizar-x sem-entrada colunas-entram -mx-4 grid auto-cols-[minmax(15rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
         {FAIXAS_DA_ETAPA[etapa].map((f, i) => (
-          <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daEtapa.filter((n) => faixaDoNegocio(n, hoje) === f.id)} clientes={clientes} autor={perfil.nome} abrir={abrir} />
+          <ColunaStatus key={f.id} ordem={i} etapa={etapa} faixa={f} negocios={daFaixa(daEtapa, f.id, hoje)} clientes={clientes} autor={perfil.nome} abrir={abrir} />
         ))}
       </div>
     </ArrasteDaEtapa>

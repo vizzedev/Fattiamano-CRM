@@ -265,6 +265,8 @@ export interface Negocio {
   readonly atividades: readonly Atividade[];
   readonly motivoPerda?: string | undefined;
   readonly retomarEm?: string | undefined;
+  /** Ordem manual do card na coluna do funil (menor em cima); sem valor = depois dos ordenados, na ordem de chegada. */
+  readonly posicao?: number | undefined;
   readonly bloqueio?: Bloqueio | undefined;
   readonly pedido?: PedidoOrcamento | undefined;
   readonly briefing?: Briefing | undefined;

@@ -53,6 +53,8 @@ export const linhaNegocio = z.object({
   bloqueio_motivo: z.enum(MOTIVOS_BLOQUEIO).nullable(), bloqueio_previsao: z.string().nullable(), bloqueio_proxima_acao: z.string(),
   /** Colunas da fila e do briefing (migração 20261203000006); faltam enquanto ela não for aplicada. */
   pedido: z.unknown().optional(), briefing: z.unknown().optional(),
+  /** Ordem manual do card (migração 20261204000010). */
+  posicao: z.number().nullable().optional(),
   /** Versões apresentadas (migração 20261203000007). */
   versoes: z.unknown().optional(),
 });
@@ -218,6 +220,7 @@ export function negocioDaLinha(l: LinhaNegocio, filhos: FilhosDoNegocio, equipe:
     contrato: l.contrato_numero ? { numero: l.contrato_numero, emitidoEm: l.contrato_emitido_em ?? '', emitidoPor: l.contrato_emitido_por } : undefined,
     aprovacao: aprovacaoDaLinha(l), atividades: filhos.atividades, motivoPerda: l.motivo_perda ?? undefined, retomarEm: l.retomar_em ?? undefined,
     bloqueio: bloqueioDaLinha(l), pedido: pedidoDaLinha(l.pedido), briefing: briefingDaLinha(l.briefing), versoes: versoesDaLinha(l.versoes),
+    posicao: l.posicao ?? undefined,
   };
 }
 
@@ -254,5 +257,6 @@ export function linhaDoNegocio(n: Negocio, equipe: Equipe): Record<string, unkno
     motivo_perda: n.motivoPerda ?? null, retomar_em: n.retomarEm ?? null, ...bloqueioDoNegocio(n.bloqueio),
     // Só vão ao banco quando existem: assim o app continua gravando antes da migração da fila.
     ...(n.pedido ? { pedido: n.pedido } : {}), ...(n.briefing ? { briefing: n.briefing } : {}),
+    ...(n.posicao !== undefined ? { posicao: n.posicao } : {}),
   };
 }

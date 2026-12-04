@@ -6,13 +6,15 @@
  * Usa o dnd-kit. O card só começa a andar depois de 6 px (mouse) ou de segurar 0,2 s (toque), então
  * clique e rolagem continuam normais. Enquanto arrasta: o card flutua inclinado, fica um espaço
  * vazio no lugar dele, a coluna embaixo reage (aceita ou diz por que não) e mostra onde ele vai cair.
- * Ao soltar numa coluna que aceita, o card pousa com um pequeno assentamento. Pelo teclado: foco no
- * card, Espaço pega, ← → trocam de coluna, Espaço solta, Esc cancela.
+ * Ao soltar numa coluna que aceita, o card pousa com um pequeno assentamento. A posição dentro da
+ * coluna vale: um espaço abre entre os cards onde ele vai cair (ordem manual, gravada no banco).
+ * Pelo teclado: foco no card, Espaço pega, ← → trocam de coluna, ↑ ↓ sobem e descem, Espaço solta,
+ * Esc cancela.
  */
-import { createContext, useContext, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { createContext, Fragment, useContext, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors,
-  type Activators, type Announcements, type CollisionDetection, type KeyboardSensorOptions, type DragEndEvent, type DragOverEvent, type DragStartEvent, type DropAnimation, type KeyboardCoordinateGetter,
+  type Activators, type Announcements, type CollisionDetection, type KeyboardSensorOptions, type DragEndEvent, type DragMoveEvent, type DragOverEvent, type DragStartEvent, type DropAnimation, type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
 
 interface EstadoArraste {
@@ -24,11 +26,13 @@ interface EstadoArraste {
   /** Card que acabou de pousar (ganha o assentamento). */
   readonly pousou: string | null;
   readonly habilitado: boolean;
-  /** Coluna de onde o card saiu (ali não aparece o "Solte aqui": o espaço vazio já está lá). */
+  /** Coluna de onde o card saiu. */
   readonly origem: string | null;
+  /** Onde o card cai na coluna embaixo (quantos cards ficam acima dele). */
+  readonly indice: number;
 }
 
-const Contexto = createContext<EstadoArraste>({ ativo: null, sobre: null, motivo: '', altura: 0, pousou: null, habilitado: false, origem: null });
+const Contexto = createContext<EstadoArraste>({ ativo: null, sobre: null, motivo: '', altura: 0, pousou: null, habilitado: false, origem: null, indice: 0 });
 
 /** Primeiro a coluna sob o ponteiro; no teclado (sem ponteiro), a que mais cobre o card. */
 const colisao: CollisionDetection = (args) => {
@@ -36,10 +40,15 @@ const colisao: CollisionDetection = (args) => {
   return sob.length > 0 ? sob : rectIntersection(args);
 };
 
-/** ← e → levam o card para o meio do topo da coluna vizinha; ↑ e ↓ não fazem nada (sem ordem manual). */
+/** ← e → levam o card para o topo da coluna vizinha; ↑ e ↓ andam meio card dentro da coluna. */
 const coordenadasDoTeclado: KeyboardCoordinateGetter = (evento, { context }) => {
   const atual = context.collisionRect;
-  if (!atual || (evento.code !== 'ArrowLeft' && evento.code !== 'ArrowRight')) return undefined;
+  if (!atual) return undefined;
+  if (evento.code === 'ArrowUp' || evento.code === 'ArrowDown') {
+    evento.preventDefault();
+    return { x: atual.left, y: atual.top + (evento.code === 'ArrowDown' ? 1 : -1) * Math.max(48, atual.height * 0.6) };
+  }
+  if (evento.code !== 'ArrowLeft' && evento.code !== 'ArrowRight') return undefined;
   evento.preventDefault();
   const centro = atual.left + atual.width / 2;
   const colunas = [...context.droppableRects.values()].sort((a, b) => a.left - b.left);
@@ -56,6 +65,8 @@ interface PropsQuadro {
   /** Por que o card `id` não pode ir para a coluna `alvo` (vazio quando pode). */
   readonly motivo: (id: string, alvo: string) => string;
   readonly soltar: (id: string, alvo: string) => void;
+  /** Grava a posição do card na coluna (depois de soltar numa coluna que aceita, mesmo a de origem). */
+  readonly posicionar: (id: string, alvo: string, indice: number) => void;
   /** Coluna em que o card está agora. */
   readonly colunaDe: (id: string) => string;
   /** Card desenhado flutuando (sem botões ativos). */
@@ -70,7 +81,7 @@ function avisos(nomeDoCard: (id: string) => string, nomeDaColuna: (alvo: string)
   const nome = (id: string | number) => nomeDoCard(String(id));
   const coluna = (id: string | number | undefined) => (id === undefined ? 'fora das colunas' : nomeDaColuna(String(id)));
   return {
-    onDragStart: ({ active }) => `Pegou ${nome(active.id)}. Use as setas para trocar de coluna, Espaço para soltar e Esc para cancelar.`,
+    onDragStart: ({ active }) => `Pegou ${nome(active.id)}. Setas ← → trocam de coluna, ↑ ↓ mudam a posição, Espaço solta e Esc cancela.`,
     onDragOver: ({ active, over }) => `${nome(active.id)} sobre ${coluna(over?.id)}.`,
     onDragEnd: ({ active, over }) => `${nome(active.id)} solto em ${coluna(over?.id)}.`,
     onDragCancel: ({ active }) => `Arraste de ${nome(active.id)} cancelado.`,
@@ -94,17 +105,62 @@ function useSensores() {
   );
 }
 
-export function QuadroArrastavel({ habilitado, motivo, soltar, colunaDe, flutuante, nomeDoCard, nomeDaColuna, children }: PropsQuadro) {
+function escala(): number {
+  const z = Number.parseFloat(getComputedStyle(document.documentElement).zoom);
+  return Number.isFinite(z) && z > 0 ? z : 1;
+}
+
+/**
+ * Quantos cards da coluna `alvo` ficam acima do card que está no ar (pelo meio dele). O espaço já
+ * aberto empurra os cards de baixo; essa folga é descontada para o espaço não ficar pulando.
+ */
+function indiceNaColuna(alvo: string, ativo: string, meioY: number): number {
+  const coluna = document.querySelector(`[data-alvo="${CSS.escape(alvo)}"]`);
+  if (!coluna) return 0;
+  const espaco = coluna.querySelector('.espaco-soltar:not(.espaco-soltar-nao)');
+  const folga = espaco ? espaco.getBoundingClientRect().height + 10 * escala() : 0;
+  const cards = [...coluna.querySelectorAll<HTMLElement>('[data-cartao]')].filter((c) => c.dataset.cartao !== ativo);
+  return cards.filter((c) => {
+    const r = c.getBoundingClientRect();
+    const depoisDoEspaco = espaco !== null && (espaco.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    return r.top + r.height / 2 - (depoisDoEspaco ? folga : 0) < meioY;
+  }).length;
+}
+
+const meioDoCard = (e: DragMoveEvent | DragOverEvent): number | null => {
+  const r = e.active.rect.current.translated;
+  return r ? r.top + r.height / 2 : null;
+};
+
+function usePouso() {
+  const [pousou, setPousou] = useState<string | null>(null);
+  const relogio = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const marcar = (id: string) => {
+    setPousou(id);
+    clearTimeout(relogio.current);
+    relogio.current = setTimeout(() => setPousou(null), POUSO_MS);
+  };
+  return { pousou, marcar };
+}
+
+export function QuadroArrastavel({ habilitado, motivo, soltar, posicionar, colunaDe, flutuante, nomeDoCard, nomeDaColuna, children }: PropsQuadro) {
   const sensores = useSensores();
   const [ativo, setAtivo] = useState<string | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
+  const [indice, setIndice] = useState(0);
   const [altura, setAltura] = useState(0);
-  const [pousou, setPousou] = useState<string | null>(null);
   const [voltar, setVoltar] = useState(true);
-  const relogio = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [origem, setOrigem] = useState<string | null>(null);
+  const { pousou, marcar } = usePouso();
   const motivoSobre = ativo !== null && sobre !== null && sobre !== origem ? motivo(ativo, sobre) : '';
-  const estado = useMemo(() => ({ ativo, sobre, motivo: motivoSobre, altura, pousou, habilitado, origem }), [ativo, sobre, motivoSobre, altura, pousou, habilitado, origem]);
+  const estado = useMemo(() => ({ ativo, sobre, motivo: motivoSobre, altura, pousou, habilitado, origem, indice }), [ativo, sobre, motivoSobre, altura, pousou, habilitado, origem, indice]);
+  const acompanhar = (e: DragMoveEvent | DragOverEvent) => {
+    const alvo = e.over ? String(e.over.id) : null;
+    setSobre(alvo);
+    const meio = meioDoCard(e);
+    if (alvo !== null && meio !== null) setIndice(indiceNaColuna(alvo, String(e.active.id), meio));
+  };
+  const parar = () => { setAtivo(null); setSobre(null); setOrigem(null); };
   const inicio = (e: DragStartEvent) => {
     setAtivo(String(e.active.id));
     setOrigem(colunaDe(String(e.active.id)));
@@ -114,21 +170,19 @@ export function QuadroArrastavel({ habilitado, motivo, soltar, colunaDe, flutuan
   const fim = (e: DragEndEvent) => {
     const id = String(e.active.id);
     const alvo = e.over ? String(e.over.id) : null;
-    const vale = alvo !== null && alvo !== origem && motivo(id, alvo) === '';
+    const vale = alvo !== null && (alvo === origem || motivo(id, alvo) === '');
     setVoltar(!vale);
-    setAtivo(null);
-    setSobre(null);
-    if (alvo === null || alvo === origem) return;
-    soltar(id, alvo);
+    parar();
+    if (alvo === null) return;
+    if (alvo !== origem) soltar(id, alvo);
     if (!vale) return;
-    setPousou(id);
-    clearTimeout(relogio.current);
-    relogio.current = setTimeout(() => setPousou(null), POUSO_MS);
+    posicionar(id, alvo, indice);
+    marcar(id);
   };
   return (
     <Contexto.Provider value={estado}>
-      <DndContext sensors={sensores} collisionDetection={colisao} onDragStart={inicio} onDragOver={(e: DragOverEvent) => setSobre(e.over ? String(e.over.id) : null)} onDragEnd={fim} onDragCancel={() => { setAtivo(null); setSobre(null); }}
-        accessibility={{ announcements: avisos(nomeDoCard, nomeDaColuna), screenReaderInstructions: { draggable: 'Para mover este card: Espaço pega, setas ← → trocam de coluna, Espaço solta, Esc cancela.' } }}>
+      <DndContext sensors={sensores} collisionDetection={colisao} onDragStart={inicio} onDragMove={acompanhar} onDragOver={acompanhar} onDragEnd={fim} onDragCancel={parar}
+        accessibility={{ announcements: avisos(nomeDoCard, nomeDaColuna), screenReaderInstructions: { draggable: 'Para mover este card: Espaço pega, setas ← → trocam de coluna, ↑ ↓ mudam a posição, Espaço solta, Esc cancela.' } }}>
         {children}
         <DragOverlay dropAnimation={voltar ? ANIMACAO_DE_VOLTA : null} zIndex={60}>
           {ativo !== null ? <div className="cartao-flutuante">{flutuante(ativo)}</div> : null}
@@ -152,10 +206,36 @@ export function useCartaoArrastavel(id: string) {
 
 /** Coluna que recebe cards: diz se o card está por cima e se ela aceita. */
 export function useColunaAlvo(id: string) {
-  const { ativo, sobre, motivo, altura, origem } = useContext(Contexto);
+  const { ativo, sobre, motivo, altura, indice } = useContext(Contexto);
   const { setNodeRef } = useDroppable({ id });
-  const emCima = ativo !== null && sobre === id && origem !== id;
-  return { prender: setNodeRef, emCima, motivo: emCima ? motivo : '', altura, arrastando: ativo !== null };
+  const emCima = ativo !== null && sobre === id;
+  return { prender: setNodeRef, emCima, motivo: emCima ? motivo : '', altura, arrastando: ativo !== null, ativo, indice };
+}
+
+interface PropsLista<T extends { readonly id: string }> {
+  readonly lista: readonly T[];
+  readonly alvo: { readonly emCima: boolean; readonly motivo: string; readonly ativo: string | null; readonly indice: number; readonly altura: number };
+  /** Desenha o card; `escondido` = é o card no ar, sobre a própria coluna. */
+  readonly card: (item: T, escondido: boolean) => ReactNode;
+}
+
+/**
+ * Cards da coluna com o espaço aberto onde o card no ar vai cair. Na própria coluna dele, o card some
+ * do lugar antigo (fica montado e escondido no fim, para o arraste não perder o elemento).
+ */
+export function ListaComEspaco<T extends { readonly id: string }>({ lista, alvo, card }: PropsLista<T>) {
+  const abre = alvo.emCima && !alvo.motivo;
+  const sem = abre ? lista.filter((x) => x.id !== alvo.ativo) : lista;
+  const proprio = abre ? lista.find((x) => x.id === alvo.ativo) : undefined;
+  const i = Math.max(0, Math.min(alvo.indice, sem.length));
+  return (
+    <div className="cascata flex flex-col gap-2.5">
+      {sem.slice(0, abre ? i : sem.length).map((x) => <Fragment key={x.id}>{card(x, false)}</Fragment>)}
+      {abre ? <EspacoDeSoltar key="espaco" altura={alvo.altura} /> : null}
+      {abre ? sem.slice(i).map((x) => <Fragment key={x.id}>{card(x, false)}</Fragment>) : null}
+      {proprio ? <Fragment key={proprio.id}>{card(proprio, true)}</Fragment> : null}
+    </div>
+  );
 }
 
 /** Classe da coluna enquanto há um card no ar: aceita (realça) ou recusa (apaga um pouco). */
@@ -165,9 +245,13 @@ export function classeDoAlvo(alvo: { readonly emCima: boolean; readonly motivo: 
   return alvo.motivo ? 'coluna-recusa' : 'coluna-aceita';
 }
 
-/** Onde o card vai cair (ou por que não cai), no topo da coluna que está embaixo dele. */
-export function EspacoDeSoltar({ emCima, motivo, altura }: { readonly emCima: boolean; readonly motivo: string; readonly altura: number }) {
-  if (!emCima) return null;
-  if (motivo) return <p role="status" className="espaco-soltar espaco-soltar-nao rounded-[1.25rem] border-2 border-dashed border-erro/40 bg-erro/5 px-3 py-2.5 text-xs text-erro">{motivo}</p>;
+/** Por que a coluna não aceita o card, no topo dela. */
+export function AvisoDeRecusa({ motivo }: { readonly motivo: string }) {
+  if (!motivo) return null;
+  return <p role="status" className="espaco-soltar espaco-soltar-nao rounded-[1.25rem] border-2 border-dashed border-erro/40 bg-erro/5 px-3 py-2.5 text-xs text-erro">{motivo}</p>;
+}
+
+/** O espaço aberto entre os cards, onde o card vai cair. */
+export function EspacoDeSoltar({ altura }: { readonly altura: number }) {
   return <div aria-hidden className="espaco-soltar flex items-center justify-center rounded-[1.25rem] border-2 border-dashed border-primaria/50 bg-superficie/50 text-xs font-medium text-primaria" style={{ height: Math.max(56, Math.min(altura, 220)) }}>Solte aqui</div>;
 }

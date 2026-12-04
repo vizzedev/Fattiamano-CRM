@@ -87,14 +87,16 @@ interface Props {
   readonly autor: string;
   /** Para onde o nome do cliente leva; padrão, a tela do negócio. */
   readonly abrir?: string | undefined;
+  /** Card no ar sobre a própria coluna: sai do lugar antigo enquanto o espaço mostra onde cai. */
+  readonly escondido?: boolean | undefined;
 }
 
 /** Card do funil, arrastável quando está dentro de um QuadroArrastavel com permissão. */
 export function CartaoNegocio(props: Props) {
   const { prender, props: doArraste, arrastando, pousou } = useCartaoArrastavel(props.negocio.id);
-  const estado = arrastando ? 'cartao-origem' : pousou ? 'cartao-pousou' : '';
+  const estado = props.escondido === true ? 'hidden' : arrastando ? 'cartao-origem' : pousou ? 'cartao-pousou' : '';
   return (
-    <article ref={prender} {...doArraste} className={`cartao-funil clay cursor-grab rounded-[1.25rem] p-3.5 outline-none active:cursor-grabbing ${estado} ${borda(props.negocio.bloqueio !== undefined, alertaDoNegocio(props.negocio, agoraNaLoja()) !== null)}`}>
+    <article ref={prender} {...doArraste} data-cartao={props.negocio.id} className={`cartao-funil clay cursor-grab rounded-[1.25rem] p-3.5 outline-none active:cursor-grabbing ${estado} ${borda(props.negocio.bloqueio !== undefined, alertaDoNegocio(props.negocio, agoraNaLoja()) !== null)}`}>
       <CorpoDoCartao {...props} />
     </article>
   );
