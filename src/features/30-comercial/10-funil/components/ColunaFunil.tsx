@@ -5,7 +5,7 @@
  */
 import type { CSSProperties, MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Zap } from 'lucide-react';
+import { ChevronRight, Clock, UserRound, Zap } from 'lucide-react';
 import { usePaginacaoLocal } from '@/lib/usePaginacao';
 import { MostrarMais } from '@/components/ui';
 import { ROTULO_PAPEL_ETAPA } from '../../00-base/etapas';
@@ -28,10 +28,9 @@ export const PASTEL_ETAPA: Readonly<Record<Etapa, Pastel>> = {
 /** Pílula do cabeçalho: o mesmo desenho no funil e no título do workspace. */
 export const PILULA = 'rounded-full shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]';
 
-/** Variáveis CSS: --col (ordem, para a entrada em sequência) e --vt (nome na transição). */
+/** Variável CSS --col: ordem da coluna, para a entrada em sequência. */
 interface EstiloComVars extends CSSProperties {
   readonly '--col'?: number;
-  readonly '--vt'?: string;
 }
 
 interface Props {
@@ -44,47 +43,50 @@ interface Props {
   readonly autor: string;
   /** Endereço do workspace da etapa (com o contexto do funil). */
   readonly endereco: string;
-  readonly abrir: (etapa: Etapa) => void;
+  /** Abre o workspace a partir da pílula clicada (ela cresce até cobrir a página). */
+  readonly abrir: (etapa: Etapa, pilula: HTMLElement) => void;
 }
 
 /** Clique simples abre com transição; com Ctrl, Cmd, Shift ou botão do meio, o navegador abre o link. */
-function aoClicar(e: MouseEvent, abrir: () => void): void {
+function aoClicar(e: MouseEvent<HTMLAnchorElement>, abrir: (pilula: HTMLElement) => void): void {
   if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  abrir();
+  abrir(e.currentTarget);
 }
 
 export function ColunaFunil({ numero, etapa, papel, negocios, clientes, soltar, autor, endereco, abrir }: Props) {
   const automacao = AUTOMACAO_ETAPA[etapa];
   const pastel = PASTEL_ETAPA[etapa];
   const { visiveis, restantes, mostrarMais } = usePaginacaoLocal(negocios, CARTOES_POR_VEZ);
-  const estilo: EstiloComVars = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1, '--vt': `area-${etapa}` };
-  const pilula: EstiloComVars = { backgroundColor: `var(--clay-${pastel}-forte)`, '--vt': `etapa-${etapa}` };
+  const estilo: EstiloComVars = { backgroundColor: `var(--clay-${pastel})`, '--col': numero - 1 };
   return (
     <div
       data-coluna={etapa}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => soltar(e.dataTransfer.getData('text/plain'), etapa)}
       style={estilo}
-      className="vt flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
+      className="relative flex w-68 shrink-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]"
     >
       <h2 className="text-sm font-semibold">
         <Link
           to={endereco}
-          onClick={(e) => aoClicar(e, () => abrir(etapa))}
+          onClick={(e) => aoClicar(e, (el) => abrir(etapa, el))}
           title={`Abrir a etapa ${ROTULO_ETAPA[etapa]}`}
-          style={pilula}
-          className={`vt cabeca-etapa group flex items-center justify-between gap-2 py-2 pr-2 pl-3 ${PILULA}`}
+          style={{ backgroundColor: `var(--clay-${pastel}-forte)` }}
+          className={`cabeca-etapa flex items-center justify-between gap-2 py-2 pr-2 pl-3 ${PILULA}`}
         >
           <span className="flex min-w-0 items-center gap-1.5"><span className="text-[11px] opacity-60">{numero}</span><span className="truncate">{ROTULO_ETAPA[etapa]}</span></span>
           <span className="flex items-center gap-1">
-            <ChevronRight size={14} aria-hidden className="cabeca-etapa-seta opacity-0 transition-all duration-200 group-hover:opacity-60 group-focus-visible:opacity-60" />
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/55 px-1.5 text-xs">{negocios.length}</span>
+            <ChevronRight size={14} aria-hidden className="cabeca-etapa-seta opacity-0" />
+            <span className="cabeca-etapa-conta flex h-6 min-w-6 items-center justify-center rounded-full bg-superficie/55 px-1.5 text-xs">{negocios.length}</span>
           </span>
         </Link>
       </h2>
-      <p className="px-2 text-[11px] text-texto-suave">SLA: <strong className="text-texto">{SLA_ETAPA[etapa]}</strong> · {ROTULO_PAPEL_ETAPA[papel]}</p>
-      {automacao ? <p className="mx-1 flex items-start gap-1 rounded-2xl bg-superficie/60 px-2.5 py-1.5 text-[11px] text-primaria-escura"><Zap size={11} aria-hidden className="mt-0.5 shrink-0" />{automacao}</p> : null}
+      <p className="flex items-center gap-x-2.5 px-2 text-[11px] text-texto-suave">
+        <span className="flex items-center gap-1" title={`Prazo da etapa: ${SLA_ETAPA[etapa]}`}><Clock size={11} aria-hidden /><span className="sr-only">Prazo:</span> {SLA_ETAPA[etapa]}</span>
+        <span className="flex min-w-0 items-center gap-1" title="Quem cuida da etapa"><UserRound size={11} aria-hidden /> <span className="truncate">{ROTULO_PAPEL_ETAPA[papel]}</span></span>
+        {automacao ? <span className="ml-auto flex shrink-0 items-center text-primaria-escura" title={automacao}><Zap size={12} aria-hidden /><span className="sr-only">{automacao}</span></span> : null}
+      </p>
       {negocios.length === 0 ? <p className="px-1 py-4 text-center text-xs text-texto-suave">Arraste um negócio para cá.</p> : null}
       <div className="cascata flex flex-col gap-2.5">
         {visiveis.map((n) => <CartaoNegocio key={n.id} negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={autor} />)}

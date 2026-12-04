@@ -806,19 +806,50 @@ html.lenis body {
 }
 
 /* ── Funil › workspaces por etapa (FTT-30-10-07-300A) ───────────────────────
- * Cabeçalho da coluna clicável: ganha um pouco de altura ao passar o mouse e afunda no clique.
- * Transição funil ⇄ etapa: a coluna aberta cresce até virar o workspace, as outras colunas saem
- * pelos lados (e voltam ao fechar), a pílula vira o título e cada card viaja até a coluna de status
- * dele (só durante a transição: html[data-vt]). Movimento reduzido: só esmaece. */
+ * Cabeçalho da coluna clicável: ao passar o mouse sobe um pouco, um brilho atravessa a pílula e a
+ * seta entra deslizando; no clique afunda. O movimento entre funil e workspace (véu na cor da etapa)
+ * e a paginação entre workspaces ficam em transicao.ts. Movimento reduzido: nada se desloca. */
 .cabeca-etapa {
-  transition: transform 0.2s var(--mov-momento), box-shadow 0.3s var(--mov-momento), filter 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.35s var(--mov-momento), box-shadow 0.35s var(--mov-momento), filter 0.2s ease;
+}
+.cabeca-etapa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 .cabeca-etapa:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.03);
+  transform: translateY(-2px);
+  filter: saturate(1.15);
+  box-shadow: 0 12px 22px -10px rgb(56 61 75 / 0.4), inset 0 2px 3px rgb(255 255 255 / 0.6), inset 0 -2px 4px rgb(56 61 75 / 0.08);
+}
+.cabeca-etapa:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.7s var(--mov-momento);
+}
+.cabeca-etapa .cabeca-etapa-seta {
+  transform: translateX(-6px);
+  transition: opacity 0.25s ease, transform 0.35s var(--mov-momento);
+}
+.cabeca-etapa:hover .cabeca-etapa-seta,
+.cabeca-etapa:focus-visible .cabeca-etapa-seta {
+  opacity: 0.7;
+  transform: none;
+}
+.cabeca-etapa .cabeca-etapa-conta {
+  transition: transform 0.35s var(--mov-momento);
+}
+.cabeca-etapa:hover .cabeca-etapa-conta {
+  transform: scale(1.1);
 }
 .cabeca-etapa:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.97);
   transition-duration: 0.12s;
 }
 .cabeca-etapa:focus-visible {
@@ -826,153 +857,30 @@ html.lenis body {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html[data-vt] .vt {
-    view-transition-name: var(--vt);
-  }
-  /* Colunas que abrem caminho vão inteiras, com pílula e cards dentro. */
-  html[data-vt] [data-lado] .vt {
-    view-transition-name: none;
-  }
-  html[data-vt] [data-lado='esq'] {
-    view-transition-class: lado-esq;
-  }
-  html[data-vt] [data-lado='dir'] {
-    view-transition-class: lado-dir;
-  }
-  html[data-vt] [data-coluna]:not([data-lado]),
-  html[data-vt] [data-area] {
-    view-transition-class: area;
-  }
-}
-
-/* A área cresce (ou encolhe) recortando o conteúdo, sem esticar: o antigo some e o novo aparece. */
-::view-transition-group(.area) {
-  overflow: clip;
-  border-radius: 1.75rem;
-}
-::view-transition-old(.area),
-::view-transition-new(.area) {
-  block-size: 100%;
-  object-fit: none;
-  object-position: left top;
-}
-::view-transition-old(.area) {
-  animation: vt-sair 0.2s ease-out both;
-}
-/* O fundo pastel da coluna acompanha o crescimento e some quando as colunas de status chegam. */
-::view-transition-image-pair(.area) {
-  animation: vt-area-fundo 0.55s ease-out both;
-}
-html[data-vt='fechar']::view-transition-image-pair(.area) {
-  animation-direction: reverse;
-}
-::view-transition-image-pair(area-lead) {
-  --area-cor: var(--clay-lilas);
-}
-::view-transition-image-pair(area-visita) {
-  --area-cor: var(--clay-ceu);
-}
-::view-transition-image-pair(area-briefing) {
-  --area-cor: var(--clay-pessego);
-}
-::view-transition-image-pair(area-projeto) {
-  --area-cor: var(--clay-menta);
-}
-::view-transition-image-pair(area-apresentacao) {
-  --area-cor: var(--clay-lilas);
-}
-::view-transition-image-pair(area-ajustes) {
-  --area-cor: var(--clay-pessego);
-}
-::view-transition-image-pair(area-negociacao) {
-  --area-cor: var(--clay-coral);
-}
-::view-transition-image-pair(area-contrato) {
-  --area-cor: var(--clay-menta);
-}
-::view-transition-image-pair(area-nutricao) {
-  --area-cor: var(--clay-areia);
-}
-
-@keyframes vt-area-fundo {
-  0%,
-  55% {
-    background-color: var(--area-cor);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-
-/* O menu fica por cima das colunas que saem pela esquerda. */
-html[data-vt] .lm-menu {
-  view-transition-name: menu-lateral;
-}
-::view-transition-group(menu-lateral) {
-  z-index: 2;
-  animation: none;
-}
-::view-transition-new(.area) {
-  animation: vt-entrar 0.35s ease-out 0.12s both;
-}
-::view-transition-old(.lado-esq):only-child {
-  animation: vt-lado-esq 0.42s var(--mov-momento) both;
-}
-::view-transition-new(.lado-esq):only-child {
-  animation: vt-lado-esq 0.5s var(--mov-momento) reverse both;
-}
-::view-transition-old(.lado-dir):only-child {
-  animation: vt-lado-dir 0.42s var(--mov-momento) both;
-}
-::view-transition-new(.lado-dir):only-child {
-  animation: vt-lado-dir 0.5s var(--mov-momento) reverse both;
-}
-
-@keyframes vt-lado-esq {
-  to {
-    opacity: 0;
-    transform: translate3d(-35vw, 0, 0);
-  }
-}
-
-@keyframes vt-lado-dir {
-  to {
-    opacity: 0;
-    transform: translate3d(35vw, 0, 0);
-  }
-}
-
-::view-transition-group(*) {
-  animation-duration: 0.55s;
-  animation-timing-function: var(--mov-momento);
-}
-
-::view-transition-old(root) {
-  animation: vt-sair 0.22s ease-out both;
-}
-
-::view-transition-new(root) {
-  animation: vt-entrar 0.45s var(--mov-momento) 0.08s both;
-}
-
-@keyframes vt-sair {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-entrar {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Tela que entrou pela transição não repete a entrada em cascata (ela já chegou se movendo). */
+/* Tela que entrou pela volta do workspace não repete a entrada em cascata (o véu já fez o movimento). */
 .entrada-pagina:has(> .sem-entrada-dupla),
 .sem-entrada-dupla,
 .sem-entrada-dupla * {
   animation: none !important;
+}
+
+/* Controle segmentado (pessoas, visão): a marca desliza até a opção escolhida. */
+.segmento-marca {
+  transition: transform 0.42s var(--mov-momento), width 0.42s var(--mov-momento);
+}
+
+/* "Para fazer hoje" recolhido: a lista abre deslizando. */
+.recolhivel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--mov-momento);
+}
+.recolhivel[data-aberto] {
+  grid-template-rows: 1fr;
+}
+.recolhivel > * {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Painel lateral do negócio: entra deslizando da direita, o fundo escurece junto. */
@@ -998,16 +906,19 @@ html[data-vt] .lm-menu {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.15s !important;
-    animation-delay: 0s !important;
-  }
   .cabeca-etapa,
   .cabeca-etapa:hover,
-  .cabeca-etapa:active {
+  .cabeca-etapa:active,
+  .cabeca-etapa .cabeca-etapa-seta,
+  .cabeca-etapa:hover .cabeca-etapa-conta {
     transform: none;
+  }
+  .cabeca-etapa::after {
+    display: none;
+  }
+  .segmento-marca,
+  .recolhivel {
+    transition: none;
   }
   .painel-lateral {
     animation: painel-fundo 0.15s ease-out both;
