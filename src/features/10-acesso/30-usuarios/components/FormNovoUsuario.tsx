@@ -54,7 +54,7 @@ export function FormNovoUsuario({ enviando, erro, aoCriar, aoCancelar }: PropsFo
       </label>
       <p className="text-xs text-texto-suave sm:col-span-2">
         Digite a senha inicial (pelo menos 6 caracteres) ou deixe em branco para o sistema gerar uma provisória, que a pessoa troca no primeiro acesso.
-        Depois, cada um muda a própria senha em Minha conta. Vendedor(a) e projetista entram também no cadastro da equipe.
+        Depois, cada um muda a própria senha em Minha conta. Vendedor(a), projetista e gerente de projetos entram também no cadastro da equipe.
       </p>
       {erro ? <p role="alert" className="rounded-lg bg-erro/10 p-3 text-sm text-erro sm:col-span-2">{erro}</p> : null}
       <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">

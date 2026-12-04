@@ -18,7 +18,8 @@ const PAPEIS = [
 type Papel = (typeof PAPEIS)[number];
 
 /** Quem tem papel de vendedor ou projetista ganha (ou é ligado a) um cadastro em profissionais. */
-const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vendedor: 'vendedora', projetista: 'projetista' };
+/** Gerente de projetos (supervisao_tecnica) também entra no cadastro de projetistas. */
+const TIPO_DO_PAPEL: Partial<Record<Papel, 'vendedora' | 'projetista'>> = { vendedor: 'vendedora', projetista: 'projetista', supervisao_tecnica: 'projetista' };
 const BANIDO = '876000h'; // ~100 anos: login desativado
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
 const DIGITOS = '23456789';
