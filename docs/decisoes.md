@@ -18,3 +18,6 @@
 | 2026-12-02 | Alerta de negócio parado após 3 dias sem contato | 5 dias | Resposta do usuário |
 | 2026-12-02 | PDF do orçamento segue o modelo atual, com design renovado | PDF novo do zero | Resposta do usuário |
 | 2026-12-02 | Arquiteto recebe só RT (reserva técnica), padrão 10%, ajustável por negócio | Comissão de 5% do protótipo v7 | Resposta do usuário |
+| 2026-12-04 | Workspaces por etapa do Funil: clicar no cabeçalho abre a etapa em /comercial/etapa/:etapa, com colunas por status e painel lateral do negócio; funil, pessoa e visão ficam na URL | Lista dedicada (A); cada negócio como coluna (B) | Resposta do usuário ao plano (Alternativa C, aprovada por enquanto) |
+| 2026-12-04 | Pular etapas para a frente é só da gestão também ao arrastar (Kanban, Tabela, workspace) | Arraste livre | Resposta do usuário (pergunta 7 do plano) |
+| 2026-12-04 | Vendedor e projetista com cadastro ligado ao login veem o que o banco devolve, sem filtro por primeiro nome | Filtro pelo primeiro nome | Resposta do usuário (pergunta 11); nome completo no cadastro deixava a tela vazia |

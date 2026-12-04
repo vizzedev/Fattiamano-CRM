@@ -37,3 +37,9 @@ export function voltarAoTopo(): void {
   if (instancia) instancia.scrollTo(0, { immediate: true, force: true });
   else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
+
+/** Volta a página a uma altura guardada (ao voltar para uma tela), sem animar. */
+export function rolarPara(top: number): void {
+  if (instancia) instancia.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({ top, left: 0, behavior: 'instant' });
+}

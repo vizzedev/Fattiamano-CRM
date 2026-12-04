@@ -1,0 +1,146 @@
+/**
+ * DMC:    FTT-30-10-05-200A
+ * Título: Comercial › Funil › Contexto na URL e colunas por status de cada etapa (workspaces)
+ * BREX:   FTT-00-00-00-022A
+ *
+ * O funil escolhido, a pessoa filtrada e a visão ficam no endereço da página: voltar, recarregar
+ * e abrir por link dão a mesma tela. Cada etapa aberta como workspace mostra os mesmos negócios do
+ * funil, espalhados em colunas pelos status daquela etapa.
+ */
+import { FUNIS, type Funil } from '../00-base/funis';
+import { statusDoNegocio } from '../00-base/etapas';
+import { ETAPAS_PLANEJADOS, type Etapa, type Negocio, type StatusEtapa } from '../00-base/schemas';
+
+export type Visao = 'kanban' | 'tabela';
+
+export interface ContextoFunil {
+  readonly funil: Funil;
+  readonly pessoa: string;
+  readonly visao: Visao;
+}
+
+const FUNIL_PADRAO: Funil = 'planejados';
+
+/** Lê o contexto do endereço; o que faltar ou vier errado volta ao padrão. */
+export function lerContexto(params: URLSearchParams, visaoPadrao: Visao): ContextoFunil {
+  const funil = FUNIS.find((f) => f === params.get('funil')) ?? FUNIL_PADRAO;
+  const v = params.get('visao');
+  const visao: Visao = v === 'tabela' || v === 'kanban' ? v : visaoPadrao;
+  return { funil, pessoa: (params.get('pessoa') ?? '').trim().slice(0, 80), visao };
+}
+
+/** Parâmetros do endereço para o contexto; o funil padrão não aparece, para o link ficar curto. */
+export function paramsDoContexto(c: ContextoFunil): URLSearchParams {
+  const p = new URLSearchParams();
+  if (c.funil !== FUNIL_PADRAO) p.set('funil', c.funil);
+  if (c.pessoa !== '') p.set('pessoa', c.pessoa);
+  p.set('visao', c.visao);
+  return p;
+}
+
+/** Etapa vinda do endereço, se for uma das 9. */
+export function etapaDaRota(valor: string | undefined): Etapa | undefined {
+  return ETAPAS_PLANEJADOS.find((e) => e === valor);
+}
+
+/** O que acontece ao soltar um card numa coluna do workspace. */
+export type Alvo =
+  | { readonly tipo: 'status'; readonly status: StatusEtapa }
+  | { readonly tipo: 'assinar' }
+  | { readonly tipo: 'nenhum'; readonly motivo: string };
+
+export interface Faixa {
+  readonly id: string;
+  readonly rotulo: string;
+  readonly alvo: Alvo;
+}
+
+const status = (s: StatusEtapa): Alvo => ({ tipo: 'status', status: s });
+const nenhum = (motivo: string): Alvo => ({ tipo: 'nenhum', motivo });
+
+const CALCULADO = 'Este status muda sozinho, pelo que acontece na mesa de negociação.';
+const PELA_DATA = 'A coluna vem da data de retomar. Mude a data no card.';
+const PELO_STATUS = 'Use o status do card para escolher entre não compareceu e cancelado.';
+
+const FAIXAS_COMPROMISSO: readonly Faixa[] = [
+  { id: 'a_agendar', rotulo: 'A agendar', alvo: status('a_agendar') },
+  { id: 'agendado', rotulo: 'Agendado', alvo: status('agendado') },
+  { id: 'realizado', rotulo: 'Realizado', alvo: status('realizado') },
+  { id: 'nao_aconteceu', rotulo: 'Faltou ou cancelou', alvo: nenhum(PELO_STATUS) },
+];
+
+/** Colunas do workspace de cada etapa, na ordem em que o trabalho anda. */
+export const FAIXAS_DA_ETAPA: Readonly<Record<Etapa, readonly Faixa[]>> = {
+  lead: [
+    { id: 'novo', rotulo: 'Novo', alvo: status('novo') },
+    { id: 'em_contato', rotulo: 'Em contato', alvo: status('em_contato') },
+    { id: 'qualificado', rotulo: 'Qualificado', alvo: status('qualificado') },
+  ],
+  visita: FAIXAS_COMPROMISSO,
+  briefing: FAIXAS_COMPROMISSO,
+  projeto: [
+    { id: 'em_desenvolvimento', rotulo: 'Em desenvolvimento', alvo: status('em_desenvolvimento') },
+    { id: 'pronto', rotulo: 'Pronto', alvo: status('pronto') },
+  ],
+  apresentacao: FAIXAS_COMPROMISSO,
+  ajustes: [
+    { id: 'em_revisao', rotulo: 'Em revisão', alvo: status('em_revisao') },
+    { id: 'versao_pronta', rotulo: 'Nova versão pronta', alvo: status('versao_pronta') },
+  ],
+  negociacao: [
+    { id: 'em_negociacao', rotulo: 'Em negociação', alvo: nenhum(CALCULADO) },
+    { id: 'aguardando_aprovacao', rotulo: 'Aguardando aprovação', alvo: nenhum(CALCULADO) },
+    { id: 'aprovado', rotulo: 'Desconto aprovado', alvo: nenhum(CALCULADO) },
+  ],
+  contrato: [
+    { id: 'emitido', rotulo: 'Emitido', alvo: nenhum('Volta para Emitido só pela gestão, na tela do negócio.') },
+    { id: 'assinado', rotulo: 'Assinado', alvo: { tipo: 'assinar' } },
+  ],
+  nutricao: [
+    { id: 'agora', rotulo: 'Retomar agora', alvo: nenhum(PELA_DATA) },
+    { id: 'semana', rotulo: 'Nos próximos 7 dias', alvo: nenhum(PELA_DATA) },
+    { id: 'depois', rotulo: 'Depois', alvo: nenhum(PELA_DATA) },
+  ],
+};
+
+const AGENDADOS: ReadonlySet<StatusEtapa> = new Set<StatusEtapa>(['agendado', 'confirmado', 'remarcado']);
+const NAO_ACONTECEU: ReadonlySet<StatusEtapa> = new Set<StatusEtapa>(['nao_compareceu', 'cancelado']);
+
+/** Soma dias a uma data 'AAAA-MM-DD' (sem fuso: a conta é em UTC dos dois lados). */
+export function somarDias(dia: string, dias: number): string {
+  const d = new Date(`${dia}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+function faixaDaNutricao(n: Negocio, hoje: string): string {
+  if (n.retomarEm === undefined || n.retomarEm <= hoje) return 'agora';
+  return n.retomarEm <= somarDias(hoje, 7) ? 'semana' : 'depois';
+}
+
+function faixaDoStatus(s: StatusEtapa): string {
+  if (AGENDADOS.has(s)) return 'agendado';
+  if (NAO_ACONTECEU.has(s)) return 'nao_aconteceu';
+  return s === 'a_emitir' ? 'emitido' : s;
+}
+
+/** Em qual coluna do workspace o negócio aparece. `hoje` = 'AAAA-MM-DD' no horário da loja. */
+export function faixaDoNegocio(n: Negocio, hoje: string): string {
+  if (n.etapa === 'nutricao') return faixaDaNutricao(n, hoje);
+  return faixaDoStatus(statusDoNegocio(n));
+}
+
+/** Por que não dá para soltar o card nessa coluna (vazio quando dá). */
+export function impedimentoDaFaixa(n: Negocio, faixa: Faixa, hoje: string): string {
+  if (faixaDoNegocio(n, hoje) === faixa.id) return '';
+  if (faixa.alvo.tipo === 'nenhum') return faixa.alvo.motivo;
+  if (faixa.alvo.tipo === 'assinar' && !n.contrato) return 'Só contrato emitido pode ser marcado como assinado.';
+  return '';
+}
+
+/** Etapa anterior e seguinte na ordem do funil escolhido (para o atalho do workspace). */
+export function vizinhasNoFunil(etapas: readonly Etapa[], etapa: Etapa): { readonly antes?: Etapa | undefined; readonly depois?: Etapa | undefined } {
+  const i = etapas.indexOf(etapa);
+  if (i < 0) return {};
+  return { antes: i > 0 ? etapas.at(i - 1) : undefined, depois: etapas.at(i + 1) };
+}

@@ -213,6 +213,15 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-00-60-200A | Comercial › Base › Funis do pipeline, SLA e automação de cada etapa, recuar e avançar | src/features/30-comercial/00-base/funis.ts | nao-verificado |
 | FTT-30-00-60-700A | Comercial › Base › Testes dos funis, recuar e avançar | src/features/30-comercial/00-base/funis.test.ts | nao-verificado |
 | FTT-30-10-85-400A | Comercial › Funil › Visão em tabela do pipeline | src/features/30-comercial/10-funil/components/TabelaFunil.tsx | nao-verificado |
+| FTT-30-10-05-200A | Comercial › Funil › Contexto na URL e colunas por status de cada etapa (workspaces) | src/features/30-comercial/10-funil/logic.ts | nao-verificado |
+| FTT-30-10-05-700A | Comercial › Funil › Testes do contexto na URL, das colunas por status e da regra de mudar de etapa | src/features/30-comercial/10-funil/logic.test.ts | nao-verificado |
+| FTT-30-10-06-300A | Comercial › Funil › Contexto do funil no endereço (funil, pessoa, visão) e memória da rolagem | src/features/30-comercial/10-funil/useContextoFunil.ts | nao-verificado |
+| FTT-30-10-07-300A | Comercial › Funil › Transição com continuidade entre o funil e o workspace da etapa | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
+| FTT-30-10-15-400A | Comercial › Funil › Coluna da etapa (cabeçalho que abre o workspace, SLA, cards) | src/features/30-comercial/10-funil/components/ColunaFunil.tsx | nao-verificado |
+| FTT-30-10-25-400A | Comercial › Funil › Trilha do workspace ("← Funil comercial / Etapa") e atalho para as etapas vizinhas | src/features/30-comercial/10-funil/components/TrilhaEtapa.tsx | nao-verificado |
+| FTT-30-10-35-400A | Comercial › Funil › Coluna de status dentro do workspace da etapa | src/features/30-comercial/10-funil/components/ColunaStatus.tsx | nao-verificado |
+| FTT-30-10-45-400A | Comercial › Funil › Workspace da etapa (colunas por status ou tabela, painel do negócio) | src/features/30-comercial/10-funil/components/TelaEtapa.tsx | nao-verificado |
+| FTT-30-10-65-400A | Comercial › Funil › Painel lateral do negócio, aberto de dentro do workspace da etapa | src/features/30-comercial/10-funil/components/PainelNegocio.tsx | nao-verificado |
 | FTT-30-60-40-400A | Comercial › Contrato › Lista central de orçamentos e contratos | src/features/30-comercial/60-contrato/components/TelaOrcamentos.tsx | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)

@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { compromissoDaEtapa, PENDENTES, statusDoNegocio } from './etapas';
-import { ETAPAS_PLANEJADOS, ETAPAS_SOLTOS, type Etapa, type Negocio, type StatusEtapa, type TipoNegocio } from './schemas';
+import { ETAPAS_PLANEJADOS, ETAPAS_SOLTOS, ROTULO_ETAPA, type Etapa, type Negocio, type StatusEtapa, type TipoNegocio } from './schemas';
 
 export const DIAS_ALERTA_PARADO = 3;
 const MS_DIA = 86_400_000;
@@ -90,6 +90,25 @@ export function podeMoverPara(negocio: Negocio, destino: Etapa): ResultadoMudanc
     return { ok: false, motivo: 'O negócio vai para Contrato quando o contrato é emitido na mesa de negociação.' };
   }
   return { ok: true };
+}
+
+/** Quem pode pular etapas para a frente (de Lead direto para Negociação, por exemplo). */
+const PULA_ETAPAS: ReadonlySet<string> = new Set(['gerente_comercial', 'diretoria']);
+
+/**
+ * Regra única para mudar de etapa, valendo na tela do negócio, no Kanban, na Tabela e nos workspaces:
+ * voltar ou avançar uma etapa é de qualquer um que edita; pular para a frente é só da gestão.
+ * Devolve o motivo do impedimento, ou vazio quando pode.
+ */
+export function checarMudancaDeEtapa(negocio: Negocio, destino: Etapa, papel: string): string {
+  const etapas = etapasDoTipo(negocio.tipo);
+  const salto = etapas.indexOf(destino) - etapas.indexOf(negocio.etapa);
+  const vaiParaNutricao = destino === 'nutricao';
+  if (salto > 1 && !vaiParaNutricao && !PULA_ETAPAS.has(papel)) {
+    return `Para ir de ${ROTULO_ETAPA[negocio.etapa]} direto para ${ROTULO_ETAPA[destino]}, use o próximo passo de cada etapa ou peça à gestão.`;
+  }
+  const r = podeMoverPara(negocio, destino);
+  return r.ok ? '' : r.motivo;
 }
 
 /** Desconto liberado para emitir orçamento e contrato. */
