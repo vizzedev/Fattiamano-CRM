@@ -4,6 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type FormEvent } from 'react';
+import { MapPin, PenTool, Phone, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { Botao, MostrarMais, Painel } from '@/components/ui';
 import { usePaginacaoServidor } from '@/lib/usePaginacao';
 import { dataHora } from '@/lib/formato';
@@ -75,6 +76,28 @@ function useAtividades(negocio: Negocio) {
   return { lista, restantes: banco.restantes, mostrarMais: banco.mostrarMais, carregando: banco.carregando };
 }
 
+const ICONE: Readonly<Record<Atividade['tipo'], LucideIcon>> = { contato: Phone, visita: MapPin, reuniao: Users, projeto: PenTool, sistema: Sparkles };
+
+/** Um registro da linha do tempo: ícone do tipo na linha, quem e quando em cima, o texto com respiro. */
+function Registro({ a }: { readonly a: Atividade }) {
+  const Icone = ICONE[a.tipo];
+  const sistema = a.tipo === 'sistema';
+  return (
+    <li className="relative flex gap-3 pb-5 last:pb-0 [&:last-child>span:first-child]:hidden">
+      <span aria-hidden className="absolute top-8 bottom-0 left-[15px] w-px bg-borda" />
+      <span aria-hidden className={`relative flex size-8 shrink-0 items-center justify-center rounded-full ${sistema ? 'bg-borda/50 text-texto-suave' : 'bg-primaria-suave text-primaria-escura'}`}><Icone size={14} /></span>
+      <div className="min-w-0 flex-1 pt-1">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-texto-suave">
+          <span className={`font-semibold ${sistema ? '' : 'text-texto'}`}>{ROTULO[a.tipo]}</span>
+          <span>{a.autor}</span>
+          <time dateTime={a.data} className="ml-auto tabular-nums">{dataHora(a.data)}</time>
+        </p>
+        <p className={`mt-1 text-sm leading-relaxed ${sistema ? 'text-texto-suave' : ''}`}>{a.texto}</p>
+      </div>
+    </li>
+  );
+}
+
 export function Historico({ negocio, autor }: { readonly negocio: Negocio; readonly autor: string }) {
   const [aberto, setAberto] = useState(false);
   const { lista, restantes, mostrarMais, carregando } = useAtividades(negocio);
@@ -82,13 +105,8 @@ export function Historico({ negocio, autor }: { readonly negocio: Negocio; reado
     <Painel titulo="Histórico" acao={aberto ? null : <Botao variante="secundario" className="h-8" onClick={() => setAberto(true)}>+ Registrar</Botao>}>
       {aberto ? <FormRegistro negocio={negocio} autor={autor} aoTerminar={() => setAberto(false)} /> : null}
       {lista.length === 0 && !carregando ? <p className="text-sm text-texto-suave">Nenhum registro ainda. Registre o primeiro contato.</p> : null}
-      <ol className="cascata flex flex-col gap-3 border-l-2 border-borda pl-4">
-        {lista.map((a) => (
-          <li key={a.id} className="text-sm">
-            <p className="text-xs text-texto-suave">{dataHora(a.data)} · {ROTULO[a.tipo]} · {a.autor}</p>
-            <p>{a.texto}</p>
-          </li>
-        ))}
+      <ol className="cascata flex flex-col">
+        {lista.map((a) => <Registro key={a.id} a={a} />)}
       </ol>
       <MostrarMais restantes={restantes} mostrarMais={mostrarMais} carregando={carregando} automatico={false} className="mt-2" />
     </Painel>

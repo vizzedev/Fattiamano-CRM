@@ -13,6 +13,12 @@ import { planoPadrao } from './exemplos';
 import type { Ambiente, Atividade, Cliente, Negocio, Origem, TipoCaptacao, TipoNegocio } from './schemas';
 import { alterarNegocio, auditar, auditarDepois, definir, hoje, lerEstado, nomeDoNegocio, novaAtividade, novoId } from './store';
 
+/** Ordem manual dos cards: grava a posição nova de cada card (sem histórico: é só arrumação da coluna). */
+export function posicionarCards(posicoes: ReadonlyMap<string, number>): void {
+  if (posicoes.size === 0) return;
+  definir((e) => ({ ...e, negocios: e.negocios.map((n) => { const p = posicoes.get(n.id); return p === undefined || p === n.posicao ? n : { ...n, posicao: p }; }) }));
+}
+
 export function registrar(id: string, texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): void {
   alterarNegocio(id, (n) => ({ ...n, ultimoContato: tipo === 'sistema' ? n.ultimoContato : hoje(), atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] }));
 }

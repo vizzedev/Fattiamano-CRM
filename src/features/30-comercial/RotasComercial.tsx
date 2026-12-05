@@ -9,11 +9,14 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { sobDemanda } from '@/lib/sobDemanda';
+import { JanelaNovoLead } from './40-clientes/components/JanelaNovoLead';
 
 /** Moldura do comercial (abas, banco e avisos): também à parte, para o login e o Início não baixarem o comercial. */
 const LayoutComercial = sobDemanda(() => import('./00-base/components/LayoutComercial').then((m) => m.LayoutComercial), { animar: false });
 const TelaAgenda = sobDemanda(() => import('./10-funil/components/TelaAgenda').then((m) => m.TelaAgenda));
 const TelaFunil = sobDemanda(() => import('./10-funil/components/TelaFunil').then((m) => m.TelaFunil));
+const TelaEtapa = sobDemanda(() => import('./10-funil/components/TelaEtapa').then((m) => m.TelaEtapa));
+const PainelNegocio = sobDemanda(() => import('./10-funil/components/PainelNegocio').then((m) => m.PainelNegocio), { animar: false });
 const TelaNegocio = sobDemanda(() => import('./20-negocio/components/TelaNegocio').then((m) => m.TelaNegocio));
 const MesaNegociacao = sobDemanda(() => import('./30-negociacao/components/MesaNegociacao').then((m) => m.MesaNegociacao));
 const TelaAprovacoes = sobDemanda(() => import('./30-negociacao/components/TelaAprovacoes').then((m) => m.TelaAprovacoes));
@@ -49,9 +52,14 @@ function Exige({ perfil, recurso, editar = false, children }: { readonly perfil:
 
 export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
   return (
+    <>
+    {criaLead(perfil) ? <JanelaNovoLead perfil={perfil} /> : null}
     <Routes>
       <Route element={<LayoutComercial perfil={perfil} />}>
         <Route index element={<Exige perfil={perfil} recurso="funil"><TelaFunil perfil={perfil} /></Exige>} />
+        <Route path="etapa/:etapa" element={<Exige perfil={perfil} recurso="funil"><TelaEtapa perfil={perfil} /></Exige>}>
+          <Route path="negocio/:id" element={<PainelNegocio perfil={perfil} />} />
+        </Route>
         <Route path="agenda" element={<Exige perfil={perfil} recurso="agenda"><TelaAgenda perfil={perfil} /></Exige>} />
         <Route path="negocios/:id" element={<Exige perfil={perfil} recurso="funil"><TelaNegocio perfil={perfil} /></Exige>} />
         <Route path="negocios/:id/proposta" element={<Exige perfil={perfil} recurso="mesa"><MesaNegociacao perfil={perfil} /></Exige>} />
@@ -76,5 +84,6 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="parametros" element={<Exige perfil={perfil} recurso="parametros"><TelaParametros perfil={perfil} /></Exige>} />
       </Route>
     </Routes>
+    </>
   );
 }

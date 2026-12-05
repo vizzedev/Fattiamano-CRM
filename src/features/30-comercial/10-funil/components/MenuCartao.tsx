@@ -3,7 +3,7 @@
  * Título: Comercial › Funil › Menu "⋯" do card (remarcar, agenda, nutrição, perdido)
  * BREX:   FTT-00-00-00-022A
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MoreHorizontal } from 'lucide-react';
 import { irPara } from '../../00-base/acoes-agenda';
@@ -36,6 +36,22 @@ function ItensCompromisso({ negocio, nomeCliente, aoRemarcar }: { readonly negoc
   );
 }
 
+/** Clique fora do menu, ou Esc, fecha o menu (Esc não chega a voltar a tela). */
+function useFecharFora(aberto: boolean, fechar: () => void) {
+  const caixa = useRef<HTMLDivElement>(null);
+  const fecharAtual = useRef(fechar);
+  useEffect(() => { fecharAtual.current = fechar; });
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const fora = (e: PointerEvent) => { if (e.target instanceof Node && !caixa.current?.contains(e.target)) fecharAtual.current(); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); fecharAtual.current(); } };
+    document.addEventListener('pointerdown', fora, true);
+    document.addEventListener('keydown', tecla, true);
+    return () => { document.removeEventListener('pointerdown', fora, true); document.removeEventListener('keydown', tecla, true); };
+  }, [aberto]);
+  return caixa;
+}
+
 export function MenuCartao({ negocio, nomeCliente, autor }: Props) {
   const [aberto, setAberto] = useState(false);
   const [perdendo, setPerdendo] = useState(false);
@@ -43,8 +59,9 @@ export function MenuCartao({ negocio, nomeCliente, autor }: Props) {
   const [bloqueando, setBloqueando] = useState(false);
   const c = compromissoDaEtapa(negocio);
   const fechar = () => { setAberto(false); setPerdendo(false); };
+  const caixa = useFecharFora(aberto, fechar);
   return (
-    <div className="relative">
+    <div ref={caixa} className="relative">
       <button type="button" aria-label="Mais ações" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="rounded-md p-0.5 text-texto-suave hover:bg-borda/60">
         <MoreHorizontal size={16} aria-hidden />
       </button>

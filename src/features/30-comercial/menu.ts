@@ -7,11 +7,12 @@
  */
 import { BarChart3, CalendarDays, ClipboardList, FileSignature, Filter, FolderOpen, ListTodo, SlidersHorizontal } from 'lucide-react';
 import type { SecaoMenu } from '@/features/00-nucleo';
+import { ETAPAS_PLANEJADOS, ROTULO_ETAPA } from './00-base/schemas';
 
 
 /** Filhas da mãe "Comercial · até o fechamento". */
 export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
-  { area: 'comercial', rota: '/comercial', rotulo: 'Funil comercial', subtitulo: 'Planejados, soltos e nutrição', icone: Filter, recurso: 'funil', prefixos: ['/comercial/negocios', '/comercial/novo-lead'],
+  { area: 'comercial', rota: '/comercial', rotulo: 'Funil comercial', subtitulo: 'Planejados, soltos e nutrição', icone: Filter, recurso: 'funil', prefixos: ['/comercial/negocios', '/comercial/novo-lead', '/comercial/etapa'],
     subpaginas: [
       { padrao: /\/proposta$/, titulo: 'Mesa de negociação' },
       { padrao: /\/contrato$/, titulo: 'Contrato' },
@@ -19,6 +20,7 @@ export const FILHAS_COMERCIAL: readonly SecaoMenu[] = [
       { padrao: /\/briefing$/, titulo: 'Briefing' },
       { padrao: /^\/comercial\/negocios\/[^/]+$/, titulo: 'Negócio' },
       { padrao: /^\/comercial\/novo-lead$/, titulo: 'Novo lead' },
+      ...ETAPAS_PLANEJADOS.map((e) => ({ padrao: new RegExp(`^/comercial/etapa/${e}(/|$)`), titulo: ROTULO_ETAPA[e] })),
     ] },
   { area: 'comercial', rota: '/comercial/rotina', rotulo: 'Rotina & Tarefas', subtitulo: 'Fila do dia e pauta da reunião', icone: ListTodo, recurso: 'rotina' },
   {

@@ -40,6 +40,8 @@
   --clay-coral-forte: #f2ae92;
   --clay-areia: #f2eee7;
   --clay-areia-forte: #ddd5c8;
+  --clay-neutro: #f1eee9; /* Trilho dos seletores (pessoas, visão): branco quebrado, sem cor */
+  --clay-neutro-forte: #ffffff; /* Opção marcada: branca, saltando do trilho */
   --clay-sombra: 56 61 75; /* Chumbo, em RGB, para as sombras */
   --clay-brilho: 0.9; /* Força do brilho interno do volume */
   --cor-campo: #fdfbf8;
@@ -77,6 +79,8 @@
     --clay-coral-forte: #92584a;
     --clay-areia: #383731;
     --clay-areia-forte: #5c574c;
+    --clay-neutro: #303542;
+    --clay-neutro-forte: #464c5b;
     --clay-sombra: 0 0 0;
     --clay-brilho: 0.07;
     --cor-campo: #2a2f3a;
@@ -263,18 +267,19 @@ body {
   transform-origin: 6.1% 50%;
   translate: var(--logo-x) var(--logo-y);
   animation:
-    logo-crescer 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s both,
-    logo-revelar 1.5s cubic-bezier(0.65, 0, 0.35, 1) 1.25s both,
-    logo-centralizar 1.5s cubic-bezier(0.65, 0, 0.35, 1) 1.25s both,
-    logo-subir 0.8s cubic-bezier(0.65, 0, 0.35, 1) 2.95s both;
+    logo-crescer 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s both,
+    logo-revelar 0.85s cubic-bezier(0.65, 0, 0.35, 1) 0.45s both,
+    logo-centralizar 0.85s cubic-bezier(0.65, 0, 0.35, 1) 0.45s both,
+    logo-subir 0.6s cubic-bezier(0.65, 0, 0.35, 1) 1.15s both;
 }
 
+/* Abertura curta (~1,7 s): o campo de login já aparece enquanto o logo termina de subir. */
 .logo-abertura .logo-animado-barra {
-  animation-delay: 2.6s;
+  animation-delay: 1.2s;
 }
 
 .login-surgir {
-  animation: login-surgir 0.8s ease-out 3.25s both;
+  animation: login-surgir 0.55s ease-out 1.3s both;
 }
 
 @keyframes logo-revelar {
@@ -802,5 +807,502 @@ html.lenis body {
   }
   .deslizar-x {
     scroll-behavior: auto;
+  }
+}
+
+/* ── Funil › workspaces por etapa (FTT-30-10-07-300A) ───────────────────────
+ * Cabeçalho da coluna clicável: ao passar o mouse sobe um pouco, um brilho atravessa a pílula e a
+ * seta entra deslizando; no clique afunda. O movimento entre funil e workspace (véu na cor da etapa)
+ * e a paginação entre workspaces ficam em transicao.ts. Movimento reduzido: nada se desloca. */
+.cabeca-etapa {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.55s var(--mov-momento), box-shadow 0.55s var(--mov-momento), filter 0.4s ease;
+}
+/* Dois feixes de luz atravessam a pílula em tempos diferentes: um largo e suave na frente, um fino
+ * e mais forte logo atrás, que alcança o primeiro no fim (dá a sensação de impulso). */
+.cabeca-etapa::before,
+.cabeca-etapa::after {
+  content: '';
+  position: absolute;
+  inset: -20% 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateX(-130%) skewX(-18deg);
+  transition: none;
+}
+.cabeca-etapa::before {
+  background: linear-gradient(90deg, transparent 20%, rgb(255 255 255 / 0.32) 50%, transparent 80%);
+}
+.cabeca-etapa::after {
+  background: linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.7) 50%, transparent 58%);
+}
+.cabeca-etapa:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.15);
+  box-shadow: 0 14px 24px -12px rgb(56 61 75 / 0.42), inset 0 2px 3px rgb(255 255 255 / 0.6), inset 0 -2px 4px rgb(56 61 75 / 0.08);
+}
+.cabeca-etapa:hover::before {
+  transform: translateX(130%) skewX(-18deg);
+  transition: transform 1.15s cubic-bezier(0.45, 0, 0.2, 1) 0.05s;
+}
+.cabeca-etapa:hover::after {
+  transform: translateX(130%) skewX(-18deg);
+  transition: transform 0.95s cubic-bezier(0.6, 0, 0.15, 1) 0.22s;
+}
+.cabeca-etapa .cabeca-etapa-seta {
+  transform: translateX(-6px);
+  transition: opacity 0.35s ease, transform 0.55s var(--mov-momento) 0.08s;
+}
+.cabeca-etapa:hover .cabeca-etapa-seta,
+.cabeca-etapa:focus-visible .cabeca-etapa-seta {
+  opacity: 0.7;
+  transform: none;
+}
+.cabeca-etapa .cabeca-etapa-conta {
+  transition: transform 0.55s var(--mov-momento) 0.12s;
+}
+.cabeca-etapa:hover .cabeca-etapa-conta {
+  transform: scale(1.1);
+}
+.cabeca-etapa:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.12s;
+}
+.cabeca-etapa:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+/* Tela que entrou pela volta do workspace não repete a entrada em cascata (o véu já fez o movimento). */
+.entrada-pagina:has(> .sem-entrada-dupla),
+.sem-entrada-dupla,
+.sem-entrada-dupla * {
+  animation: none !important;
+}
+
+/* ── Funil › arraste dos cards (FTT-30-10-16-400A) ──────────────────────────
+ * Card: sobe e ganha sombra ao passar o mouse, afunda um pouco ao apertar. Ao arrastar, fica um
+ * espaço vazio tracejado no lugar e uma cópia flutua inclinada; a coluna embaixo realça (aceita) ou
+ * apaga (recusa), e as outras ficam um pouco atrás. Ao pousar, o card assenta com um leve quique. */
+.cartao-funil {
+  touch-action: manipulation;
+  transition: transform 0.35s var(--mov-momento), box-shadow 0.35s var(--mov-momento), opacity 0.2s ease;
+}
+.cartao-funil:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -14px rgb(56 61 75 / 0.38);
+}
+.cartao-funil:active {
+  transform: scale(0.985);
+  transition-duration: 0.12s;
+}
+.cartao-funil:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+/* Card que já pousou (ou que ficou para trás no arraste) não repete a entrada em cascata. */
+.cartao-quieto,
+.cartao-origem {
+  animation: none;
+}
+/* Menu "⋯" aberto passa por cima dos cards de baixo. */
+.cartao-funil:has([role='menu']) {
+  position: relative;
+  z-index: 30;
+}
+.cartao-origem,
+.cartao-origem:hover {
+  transform: none;
+  opacity: 0.4;
+  box-shadow: none;
+  outline: 2px dashed color-mix(in srgb, var(--cor-texto) 25%, transparent);
+  outline-offset: -2px;
+  filter: grayscale(0.4);
+}
+.cartao-flutuante {
+  cursor: grabbing;
+  transform: rotate(2.5deg) scale(1.03);
+  border-radius: 1.25rem;
+  box-shadow: 0 28px 48px -16px rgb(56 61 75 / 0.45), 0 10px 18px -10px rgb(56 61 75 / 0.3);
+  animation: cartao-levanta 0.28s var(--mov-momento) both;
+}
+.cartao-flutuante * {
+  pointer-events: none;
+}
+@keyframes cartao-levanta {
+  from {
+    transform: rotate(0deg) scale(1);
+    box-shadow: 0 4px 10px -6px rgb(56 61 75 / 0.3);
+  }
+}
+.cartao-pousou {
+  animation: cartao-pousa 0.6s var(--mov-momento) both;
+}
+@keyframes cartao-pousa {
+  0% {
+    transform: scale(1.04) rotate(1deg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-primaria) 45%, transparent), 0 20px 30px -16px rgb(56 61 75 / 0.4);
+  }
+  55% {
+    transform: scale(0.99);
+  }
+  100% {
+    transform: none;
+  }
+}
+.coluna-quadro {
+  transition: box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease, transform 0.35s var(--mov-momento);
+}
+.coluna-espera {
+  opacity: 0.85;
+}
+.coluna-aceita {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cor-primaria) 45%, transparent), inset 0 2px 4px rgb(255 255 255 / 0.7);
+  transform: translateY(-2px);
+}
+.coluna-recusa {
+  opacity: 0.7;
+  filter: saturate(0.6);
+}
+.espaco-soltar {
+  animation: espaco-abre 0.3s var(--mov-momento) both;
+}
+@keyframes espaco-abre {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+
+/* Paginação entre workspaces: enquanto a página entra de lado, nada abre barra de rolagem. */
+[data-paginando] {
+  overflow-x: clip;
+  overflow-clip-margin: 2rem;
+}
+[data-paginando] .deslizar-x {
+  overflow-x: hidden;
+}
+
+/* Colunas do funil: fundo e cabeçalho com a cor da etapa. Com um card arrastado por cima, a coluna
+ * de destino se enche de uma cor mais viva, de cima para baixo, saindo do cabeçalho. */
+.coluna-neutra {
+  isolation: isolate;
+  background-color: var(--col-cor);
+}
+.coluna-neutra .cabeca-etapa {
+  background-color: var(--col-cor-forte);
+}
+.coluna-neutra::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, var(--col-cor-forte) -20%, color-mix(in srgb, var(--col-cor-forte) 55%, var(--col-cor)) 35%, color-mix(in srgb, var(--col-cor-forte) 35%, var(--col-cor)));
+  opacity: 0;
+  clip-path: inset(0 0 100% 0 round 1.75rem);
+  transition: clip-path 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.35s ease 0.1s;
+  pointer-events: none;
+}
+.coluna-neutra.coluna-aceita::before {
+  opacity: 1;
+  clip-path: inset(0 0 0 0 round 1.75rem);
+  transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.coluna-neutra.coluna-aceita {
+  filter: brightness(1.04) saturate(1.1);
+}
+
+/* Contador de cards da coluna: ao mudar, o número rola (sobe quando entra card, desce quando sai). */
+.contador-rolante {
+  display: inline-grid;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.contador-rolante > * {
+  grid-area: 1 / 1;
+}
+.contador-entra.sobe {
+  animation: contador-de-baixo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-entra.desce {
+  animation: contador-de-cima 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-sai.sobe {
+  animation: contador-para-cima 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.contador-sai.desce {
+  animation: contador-para-baixo 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes contador-de-baixo {
+  from { opacity: 0; transform: translateY(85%); }
+}
+@keyframes contador-de-cima {
+  from { opacity: 0; transform: translateY(-85%); }
+}
+@keyframes contador-para-cima {
+  to { opacity: 0; transform: translateY(-85%); }
+}
+@keyframes contador-para-baixo {
+  to { opacity: 0; transform: translateY(85%); }
+}
+
+/* Controle segmentado (pessoas, visão): a marca desliza até a opção escolhida. */
+.segmento-marca {
+  transition: transform 0.42s var(--mov-momento), width 0.42s var(--mov-momento);
+}
+
+/* "Para fazer hoje" recolhido: a lista abre deslizando. */
+.recolhivel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--mov-momento);
+}
+.recolhivel[data-aberto] {
+  grid-template-rows: 1fr;
+}
+.recolhivel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Painel lateral do negócio: entra de fora da tela com embalo (passa um pouco e assenta), o conteúdo
+ * chega logo atrás, em cascata. Ao fechar, acelera de volta para a direita e o fundo clareia junto.
+ * A sombra sólida à direita cobre a folga quando ele passa do ponto. */
+.painel-lateral {
+  box-shadow: 24px 0 0 0 var(--cor-fundo), -24px 0 60px -12px rgb(30 34 44 / 0.35);
+  animation: painel-entrar 0.68s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.painel-lateral[data-saindo] {
+  animation: painel-sair 0.34s cubic-bezier(0.55, 0, 0.8, 0.2) both;
+}
+.painel-lateral > header,
+.painel-lateral > fieldset > * {
+  animation: painel-conteudo 0.5s var(--mov-momento) backwards;
+  animation-delay: 140ms;
+}
+.painel-lateral > fieldset > :nth-child(2) {
+  animation-delay: 185ms;
+}
+.painel-lateral > fieldset > :nth-child(3) {
+  animation-delay: 230ms;
+}
+.painel-lateral > fieldset > :nth-child(4) {
+  animation-delay: 275ms;
+}
+.painel-lateral > fieldset > :nth-child(n + 5) {
+  animation-delay: 320ms;
+}
+
+.painel-fundo {
+  animation: painel-fundo 0.4s ease-out both;
+}
+.painel-fundo[data-saindo] {
+  animation: painel-fundo-sair 0.34s ease-in both;
+}
+
+@keyframes painel-entrar {
+  0% {
+    transform: translate3d(100%, 0, 0);
+  }
+  72% {
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes painel-sair {
+  to {
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+@keyframes painel-conteudo {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+}
+
+@keyframes painel-fundo {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes painel-fundo-sair {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabeca-etapa,
+  .cabeca-etapa:hover,
+  .cabeca-etapa:active,
+  .cabeca-etapa .cabeca-etapa-seta,
+  .cabeca-etapa:hover .cabeca-etapa-conta {
+    transform: none;
+  }
+  .cabeca-etapa::before,
+  .cabeca-etapa::after {
+    display: none;
+  }
+  .segmento-marca,
+  .recolhivel {
+    transition: none;
+  }
+  .contador-entra {
+    animation: none !important;
+  }
+  .contador-sai {
+    display: none;
+  }
+  .coluna-neutra::before {
+    clip-path: none;
+    transition: opacity 0.2s ease;
+  }
+  .cartao-funil,
+  .cartao-funil:hover,
+  .cartao-funil:active,
+  .coluna-aceita,
+  .cartao-flutuante {
+    transform: none;
+  }
+  .cartao-flutuante,
+  .cartao-pousou,
+  .espaco-soltar {
+    animation: none;
+  }
+  .painel-lateral {
+    animation: painel-fundo 0.15s ease-out both;
+  }
+  .painel-lateral[data-saindo] {
+    animation: painel-fundo-sair 0.15s ease-in both;
+  }
+  .painel-lateral > header,
+  .painel-lateral > fieldset > * {
+    animation: none;
+  }
+}
+
+/* ── Negócio › trilha de etapas (FTT-30-20-10-400A) ─────────────────────────
+ * Parada, é uma linha fina que quase não aparece. Com o mouse em cima (ou foco do teclado) acorda:
+ * o fundo surge, as barras engrossam, cada etapa vira botão e mostra se volta ou avança. */
+.trilha-etapas {
+  transition: background-color 0.3s var(--mov-momento), box-shadow 0.3s var(--mov-momento);
+}
+.trilha-etapas:hover,
+.trilha-etapas:focus-within {
+  background-color: color-mix(in srgb, var(--cor-superficie) 75%, transparent);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.5), 0 6px 16px -10px rgb(56 61 75 / 0.3);
+}
+.trilha-barra {
+  height: 0.375rem;
+  transition: height 0.3s var(--mov-momento), filter 0.2s ease;
+}
+.trilha-etapas:hover .trilha-barra,
+.trilha-etapas:focus-within .trilha-barra {
+  height: 0.5rem;
+}
+.trilha-etapa {
+  cursor: default;
+  transition: background-color 0.2s ease, transform 0.3s var(--mov-momento);
+}
+.trilha-etapas:hover .trilha-etapa,
+.trilha-etapas:focus-within .trilha-etapa {
+  cursor: pointer;
+}
+.trilha-etapa:hover,
+.trilha-etapa:focus-visible {
+  background-color: color-mix(in srgb, var(--cor-borda) 45%, transparent);
+  transform: translateY(-1px);
+}
+.trilha-etapa:hover .trilha-barra {
+  filter: brightness(0.92);
+}
+.trilha-etapa:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 1px;
+}
+.trilha-dica {
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.2s ease, transform 0.25s var(--mov-momento);
+}
+.trilha-etapa:hover .trilha-dica,
+.trilha-etapa:focus-visible .trilha-dica {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trilha-etapa,
+  .trilha-barra,
+  .trilha-dica {
+    transition: none;
+  }
+}
+
+/* Quadro do funil e do workspace: o fundo vazio pode ser arrastado para andar de lado (useRolarQuadro). */
+@media (pointer: fine) {
+  .quadro-rolavel {
+    cursor: grab;
+  }
+}
+.quadro-rolavel[data-arrastando-quadro] {
+  cursor: grabbing;
+  user-select: none;
+}
+.quadro-rolavel[data-arrastando-quadro] * {
+  cursor: grabbing !important;
+}
+
+/* Lista que cai de um campo (busca de pessoas) e janela do novo lead com o rascunho no rodapé. */
+.menu-surgir {
+  animation: menu-surgir 0.22s var(--mov-momento) both;
+  transform-origin: top left;
+}
+@keyframes menu-surgir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.janela-lead[open] {
+  animation: janela-abre 0.38s var(--mov-momento) both;
+}
+.janela-lead[open]::backdrop {
+  animation: janela-fundo 0.3s ease-out both;
+}
+@keyframes janela-abre {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@keyframes janela-fundo {
+  from {
+    opacity: 0;
+  }
+}
+.janela-pilula {
+  animation: pilula-sobe 0.45s var(--mov-momento) both;
+}
+@keyframes pilula-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-surgir,
+  .janela-lead[open],
+  .janela-lead[open]::backdrop,
+  .janela-pilula {
+    animation: none;
   }
 }

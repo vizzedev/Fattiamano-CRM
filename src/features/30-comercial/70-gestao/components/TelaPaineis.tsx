@@ -3,9 +3,10 @@
  * Título: Comercial › Gestão › Painéis de gestão (carteira, contratos, bloqueios, valor por etapa e por pessoa)
  * BREX:   FTT-00-00-00-022A
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Painel } from '@/components/ui';
 import { brl, agoraNaLoja } from '@/lib/formato';
+import { useContagem } from '@/lib/useContagem';
 import { ROTULO_ETAPA, type Negocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
@@ -14,7 +15,7 @@ import { resumoDaCarteira, valorPorEtapa, valorPorPessoa, type LinhaEtapa, type 
 const TH = 'py-1.5 pr-3 text-left font-medium whitespace-nowrap text-texto-suave';
 const TD = 'py-1.5 pr-3 tabular-nums';
 
-function Numero({ rotulo, valor, nota = '' }: { readonly rotulo: string; readonly valor: string; readonly nota?: string }) {
+function Numero({ rotulo, valor, nota = '' }: { readonly rotulo: string; readonly valor: ReactNode; readonly nota?: string }) {
   return (
     <div className="clay rounded-3xl p-3">
       <p className="text-[11px] font-semibold tracking-wide text-texto-suave uppercase">{rotulo}</p>
@@ -50,6 +51,12 @@ function TabelaPessoas({ linhas }: { readonly linhas: readonly LinhaPessoa[] }) 
   );
 }
 
+/** Valor em reais que sobe até o total ao abrir a tela (o leitor de tela lê só o total). */
+function ReaisContando({ valor }: { readonly valor: number }) {
+  const contando = useContagem(valor);
+  return <><span className="sr-only">{brl(valor)}</span><span aria-hidden>{brl(contando)}</span></>;
+}
+
 export function TelaPaineis() {
   const { negocios, config } = useComercial();
   const [mes, setMes] = useState(agoraNaLoja().slice(0, 7));
@@ -63,7 +70,7 @@ export function TelaPaineis() {
           <label className="text-sm">Mês <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="ml-1 clay-campo rounded-xl px-2 py-1" /></label>
         </div>
         <div className="cascata mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Numero rotulo="Em carteira" valor={brl(r.carteira)} nota={`${r.abertos} negócios abertos`} />
+          <Numero rotulo="Em carteira" valor={<ReaisContando valor={r.carteira} />} nota={`${r.abertos} negócios abertos`} />
           <Numero rotulo="Contratos no mês" valor={String(r.contratosMes)} nota={brl(r.valorContratosMes)} />
           <Numero rotulo="Ticket médio" valor={brl(r.ticketMedio)} nota="contratos do mês" />
           <Numero rotulo="Conversão" valor={`${r.conversaoPct.toLocaleString('pt-BR')}%`} nota="ganhos sobre ganhos e perdidos" />
