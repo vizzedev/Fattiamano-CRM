@@ -6,11 +6,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Botao, Campo } from '@/components/ui';
+import { irAoPrimeiroErro } from '@/lib/formulario';
 import type { Perfil } from '@/features/10-acesso';
 import { criarLead } from '../../00-base/acoes-negocio';
 import { ROTULO_ORIGEM, type Origem, type Profissional, type TipoCaptacao, type TipoNegocio } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
 import { mascararTelefone, telefoneValido } from '../logic';
+import { CadastroCompleto, ObservacaoLead, useCadastroCompleto } from './CadastroCompleto';
 import { SeletorCaptacao, type ValorCaptacao } from './SeletorCaptacao';
 
 const ORIGENS = Object.keys(ROTULO_ORIGEM).filter((o): o is Origem => o in ROTULO_ORIGEM);
@@ -95,9 +97,11 @@ export function FormNovoLead({ perfil, aoCriar, aoMexer, className = '' }: Props
   const [tipos, setTipos] = useState<readonly TipoNegocio[]>(['planejados']);
   const [captacao, setCaptacao] = useState<ValorCaptacao>({ captacaoTipo: 'vendedora', captacao: vendedora, arquiteto: '' });
   const [erros, setErros] = useState<Erros>({});
+  const [observacao, setObservacao] = useState('');
+  const cadastro = useCadastroCompleto();
   const limpar = (campo: keyof Erros) => setErros((e) => ({ ...e, [campo]: undefined }));
   const alternar = (t: TipoNegocio) => { limpar('tipos'); setTipos(tipos.includes(t) ? tipos.filter((x) => x !== t) : [...tipos, t]); };
-  const preenchido = nome.trim() !== '' || telefone !== '';
+  const preenchido = nome.trim() !== '' || telefone !== '' || observacao.trim() !== '' || cadastro.preenchido;
   useEffect(() => { aoMexer?.(nome.trim(), preenchido); }, [aoMexer, nome, preenchido]);
 
   function trocarOrigem(o: Origem) {
@@ -119,9 +123,10 @@ export function FormNovoLead({ perfil, aoCriar, aoMexer, className = '' }: Props
     e.preventDefault();
     const encontrados = validar(nome, telefone, tipos, vendedora);
     setErros(encontrados);
-    if (Object.values(encontrados).some(Boolean)) return;
+    const cadastroOk = cadastro.validar();
+    if (Object.values(encontrados).some(Boolean) || !cadastroOk) { irAoPrimeiroErro(e.currentTarget); return; }
     const rtPct = profissionais.find((p) => p.nome === captacao.arquiteto)?.percentualPadrao ?? config.parametros.comissaoArquitetoPct;
-    const id = criarLead({ nome: nome.trim(), telefone: mascararTelefone(telefone), origem, tipos, vendedora, rtPct, ...captacao });
+    const id = criarLead({ nome: nome.trim(), telefone: mascararTelefone(telefone), origem, tipos, vendedora, rtPct, ...captacao, cadastro: cadastro.montar(), observacao });
     aoCriar(id, nome.trim());
   }
 
@@ -139,6 +144,8 @@ export function FormNovoLead({ perfil, aoCriar, aoMexer, className = '' }: Props
       <SeletorVendedora valor={vendedora} vendedoras={vendedoras} erro={erros.vendedora} aoMudar={trocarVendedora} />
       <SeletorCaptacao valor={captacao} profissionais={profissionais} vendedora={vendedora} aoMudar={setCaptacao} />
       <Interesse tipos={tipos} erro={erros.tipos} alternar={alternar} />
+      <ObservacaoLead valor={observacao} aoMudar={setObservacao} />
+      <CadastroCompleto c={cadastro} />
       <Botao type="submit" className="h-11">Cadastrar lead</Botao>
     </form>
   );

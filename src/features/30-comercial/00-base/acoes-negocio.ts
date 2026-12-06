@@ -68,27 +68,50 @@ export interface DadosNovoLead {
   readonly tipos: readonly TipoNegocio[];
   readonly vendedora: string;
   readonly rtPct: number;
+  /** Cadastro completo, quando já preenchido no lead (CPF/CNPJ, e-mail, endereços). */
+  readonly cadastro?: Partial<Omit<Cliente, 'id' | 'nome' | 'telefone' | 'origem'>> | undefined;
+  /** Observação livre (ex.: quem indicou); vira a primeira anotação do histórico. */
+  readonly observacao?: string | undefined;
 }
+
+export const MAX_OBSERVACAO_LEAD = 500;
 
 export function criarLead(d: DadosNovoLead): string {
   const clienteId = novoId();
-  const cliente: Cliente = { id: clienteId, tipoPessoa: 'pf', nome: d.nome, telefone: d.telefone, email: '', documento: '', endereco: '', enderecoObra: '', origem: d.origem };
+  const cliente: Cliente = { id: clienteId, tipoPessoa: 'pf', email: '', documento: '', endereco: '', enderecoObra: '', ...d.cadastro, nome: d.nome, telefone: d.telefone, origem: d.origem };
+  const observacao = (d.observacao ?? '').trim().slice(0, MAX_OBSERVACAO_LEAD);
+  // Um instante depois de "Lead cadastrado", para aparecer logo acima dele no histórico.
+  const anotacoes = observacao ? [{ ...novaAtividade(`Observação do cadastro: ${observacao}`, d.vendedora, 'contato'), data: new Date(Date.now() + 1).toISOString() }] : [];
   const negocios: Negocio[] = d.tipos.map((tipo) => ({
     id: novoId(), clienteId, titulo: d.nome, tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto', vendedora: d.vendedora, projetista: '',
     captacaoTipo: d.captacaoTipo, captacao: d.captacao, arquiteto: d.arquiteto, rtPct: d.rtPct, proximoContato: hoje(), ultimoContato: hoje(),
     versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: lerEstado().config.contaFabricaId },
-    atividades: [novaAtividade('Lead cadastrado.', d.vendedora)],
+    atividades: [...anotacoes, novaAtividade('Lead cadastrado.', d.vendedora)],
   }));
   definir((e) => ({ ...e, clientes: [cliente, ...e.clientes], negocios: [...negocios, ...e.negocios] }));
   auditar(d.vendedora, 'Novo lead', `${d.nome} (${d.tipos.join(' e ')}).`);
   return clienteId;
 }
 
-export function ajustarProposta(id: string, autor: string, mudanca: Partial<Pick<Negocio, 'descontoPct' | 'rtPct'>>): void {
+export interface MudancaProposta extends Partial<Pick<Negocio, 'descontoPct' | 'rtPct'>> {
+  /** Com descontoPct: o desconto em R$ exatos que a pessoa digitou; sem ele, vale só o %. */
+  readonly descontoValor?: number | undefined;
+}
+
+/** Plano de pagamento com o desconto em R$ trocado (ou tirado, quando o desconto veio pelo %). */
+function comDescontoValor(p: PlanoPagamento, valor: number | undefined): PlanoPagamento {
+  const { descontoValor: antigo, ...resto } = p;
+  if (valor === antigo) return p;
+  return valor === undefined ? resto : { ...resto, descontoValor: valor };
+}
+
+export function ajustarProposta(id: string, autor: string, mudanca: MudancaProposta): void {
+  const { descontoValor, ...campos } = mudanca;
   alterarNegocio(id, (n) => {
-    const novoDesconto = mudanca.descontoPct ?? n.descontoPct;
+    const novoDesconto = campos.descontoPct ?? n.descontoPct;
     const aprovacao = n.aprovacao && novoDesconto > n.aprovacao.descontoPct ? undefined : n.aprovacao;
-    return { ...n, ...mudanca, aprovacao };
+    const pagamento = campos.descontoPct === undefined ? n.pagamento : comDescontoValor(n.pagamento, descontoValor);
+    return { ...n, ...campos, pagamento, aprovacao };
   });
   const final = () => lerEstado().negocios.find((n) => n.id === id);
   if (mudanca.rtPct !== undefined) auditarDepois(`rt-${id}`, autor, 'RT alterada', () => `${nomeDoNegocio(id)}: RT ${(final()?.rtPct ?? 0).toLocaleString('pt-BR')}%.`);

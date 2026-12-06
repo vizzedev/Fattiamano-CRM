@@ -11,7 +11,8 @@ import { descontoLiberado } from '../../00-base/logic';
 import type { Negocio } from '../../00-base/schemas';
 import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
-import { comissaoDaVendedoraNoMes, dreDe, parametrosDoNegocio } from '../doNegocio';
+import { comissaoDaVendedoraNoMes, dreDe, pagamentoLiberadoDoNegocio, parametrosDoNegocio } from '../doNegocio';
+import type { Parametros } from '../logic';
 import { cronograma, entradaDepoisDoPedido } from '../pagamento';
 import { ControlesProposta } from './ControlesProposta';
 import { Cronograma } from './Cronograma';
@@ -34,7 +35,7 @@ function Acoes({ negocio, liberado }: { readonly negocio: Negocio; readonly libe
   const temAmbiente = negocio.ambientes.some((a) => a.ativo);
   if (!temAmbiente) return null;
   // Desconto fora da alçada e sem aprovação não sai em papel nenhum: nem orçamento, nem contrato.
-  if (!liberado && !negocio.contrato) return <span className="max-w-xs text-xs text-texto-suave">Orçamento e contrato liberam depois que o desconto for aprovado.</span>;
+  if (!liberado && !negocio.contrato) return <span className="max-w-xs text-xs text-texto-suave">Orçamento e contrato liberam depois da aprovação do desconto ou do pagamento fora do padrão.</span>;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Link to={`/comercial/negocios/${negocio.id}/orcamento`} className={`${classe} border border-borda bg-superficie hover:bg-fundo`}><FileText size={16} aria-hidden /> Orçamento em PDF</Link>
@@ -62,6 +63,11 @@ function Topo({ negocio, perfil, liberado, total }: PropsTopo) {
   );
 }
 
+/** Orçamento e contrato liberados: desconto dentro da alçada (ou aprovado) e pagamento no padrão (ou aprovado). */
+function liberadoNaMesa(negocio: Negocio, parametros: Parametros, perfil: Perfil): boolean {
+  return descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct)) && pagamentoLiberadoDoNegocio(negocio, parametros, perfil.papel);
+}
+
 export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { negocios, clientes, config } = useComercial();
@@ -74,7 +80,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const travada = negocio.contrato !== undefined;
   const edita = pode(perfil, 'mesa', true);
   const parcelas = cronograma(p, negocio.pagamento, hoje());
-  const liberado = descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct));
+  const liberado = liberadoNaMesa(negocio, config.parametros, perfil);
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4">
       <Link to={`/comercial/negocios/${negocio.id}`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {cliente?.nome ?? 'Negócio'}</Link>
@@ -101,7 +107,7 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
         <div className="flex min-w-0 flex-col gap-4">
           <fieldset disabled={travada || !edita} className="flex min-w-0 flex-col gap-4">
             <ControlesProposta negocio={negocio} perfil={perfil} p={p} />
-            <PainelPagamento negocio={negocio} p={p} contas={config.contas} parametros={parametros} autor={perfil.nome} />
+            <PainelPagamento negocio={negocio} p={p} contas={config.contas} parametros={parametros} autor={perfil.nome} perfil={perfil} />
           </fieldset>
           {pode(perfil, 'dre') ? <PainelDre dre={dre} /> : null}
         </div>

@@ -238,6 +238,19 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-65-400A | Comercial › Funil › Painel lateral do negócio, aberto de dentro do workspace da etapa | src/features/30-comercial/10-funil/components/PainelNegocio.tsx | nao-verificado |
 | FTT-30-10-75-400A | Comercial › Funil › Controle segmentado (pessoas, visão): uma pílula dividida, só uma parte marcada | src/features/30-comercial/10-funil/components/Segmentado.tsx | nao-verificado |
 | FTT-30-60-40-400A | Comercial › Contrato › Lista central de orçamentos e contratos | src/features/30-comercial/60-contrato/components/TelaOrcamentos.tsx | nao-verificado |
+| FTT-30-40-50-200A | Comercial › Clientes › Endereço em partes (CEP, logradouro, número, bairro, cidade/UF) e o texto que vai ao contrato | src/features/30-comercial/40-clientes/endereco.ts | nao-verificado |
+| FTT-30-40-50-300A | Comercial › Clientes › Consulta de CEP (ViaCEP) para preencher rua, bairro e cidade | src/features/30-comercial/40-clientes/cep.ts | nao-verificado |
+| FTT-30-40-50-400A | Comercial › Clientes › Campos do endereço em partes, com busca pelo CEP | src/features/30-comercial/40-clientes/components/CamposEndereco.tsx | nao-verificado |
+| FTT-30-40-50-600A | Comercial › Clientes › Endereço em partes (colunas jsonb ao lado do texto) | supabase/migrations/20261206000011_endereco_em_partes.sql | nao-verificado |
+| FTT-30-40-50-700A | Comercial › Clientes › Testes do endereço em partes | src/features/30-comercial/40-clientes/endereco.test.ts | nao-verificado |
+| FTT-30-40-20-420A | Comercial › Clientes › Cadastro completo opcional e observação, dentro do novo lead | src/features/30-comercial/40-clientes/components/CadastroCompleto.tsx | nao-verificado |
+| FTT-30-30-55-200A | Comercial › Negociação › Pagamento fora do padrão e a aprovação | src/features/30-comercial/30-negociacao/excecao.ts | nao-verificado |
+| FTT-30-30-55-400A | Comercial › Negociação › Pagamento fora do padrão: aviso na mesa, pedido e decisão | src/features/30-comercial/30-negociacao/components/ExcecaoPagamento.tsx | nao-verificado |
+| FTT-30-30-55-600A | Comercial › Negociação › Pagamento fora do padrão com aprovação (funções e trava do contrato) | supabase/migrations/20261206000012_pagamento_fora_do_padrao.sql | nao-verificado |
+| FTT-30-30-55-700A | Comercial › Negociação › Testes do pagamento fora do padrão | src/features/30-comercial/30-negociacao/excecao.test.ts | nao-verificado |
+| FTT-30-30-55-720A | Comercial › Negociação › Testes do pagamento fora do padrão (banco) | supabase/testes/95_pagamento_fora_do_padrao.sql | nao-verificado |
+| FTT-30-40-50-720A | Comercial › Clientes › Testes do endereço em partes (banco) | supabase/testes/92_endereco_em_partes.sql | nao-verificado |
+| FTT-30-00-10-360A | Comercial › Base › Ações do pagamento fora do padrão (pedir e decidir a aprovação) | src/features/30-comercial/00-base/acoes-excecao.ts | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)
 
