@@ -72,6 +72,17 @@ export const ROTULO_ORIGEM: Readonly<Record<Origem, string>> = {
 
 export type TipoPessoa = 'pf' | 'pj';
 
+/** Endereço em partes (o texto completo do cliente é montado a partir delas). */
+export interface EnderecoPartes {
+  readonly cep: string; // 00000-000
+  readonly logradouro: string;
+  readonly numero: string;
+  readonly complemento: string;
+  readonly bairro: string;
+  readonly cidade: string;
+  readonly uf: string;
+}
+
 export interface Cliente {
   readonly id: string;
   readonly tipoPessoa: TipoPessoa;
@@ -81,6 +92,9 @@ export interface Cliente {
   readonly documento: string; // CPF ou CNPJ
   readonly endereco: string; // residencial ou sede (cláusula 1.1)
   readonly enderecoObra: string; // entrega e montagem (cláusula 2.1)
+  /** Partes do endereço; valem só enquanto montam o mesmo texto de `endereco` (cadastro antigo não tem). */
+  readonly enderecoPartes?: EnderecoPartes | undefined;
+  readonly enderecoObraPartes?: EnderecoPartes | undefined;
   readonly origem: Origem;
 }
 

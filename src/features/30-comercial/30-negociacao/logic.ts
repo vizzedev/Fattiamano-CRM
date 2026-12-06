@@ -42,6 +42,8 @@ export type ModalidadeSaldo = 'pix' | 'cartao';
 export interface EntradaProposta {
   readonly custos: readonly number[]; // custo de fábrica dos ambientes ativos
   readonly descontoPct: number;
+  /** Desconto em R$ exatos; só vale se o % arredondado para baixo for o próprio descontoPct. */
+  readonly descontoValor?: number | undefined;
   readonly parcelas: number;
   readonly comArquiteto: boolean;
   /** Entrada combinada em R$; sem valor, a entrada cobre o custo de fábrica. */
@@ -126,7 +128,8 @@ export function calcularProposta(e: EntradaProposta, p: Parametros = PARAMETROS_
   validar(e, p);
   const custoFabrica = arred(e.custos.reduce((s, c) => s + c, 0));
   const tabela = arred(custoFabrica * p.markup);
-  const negociado = arred(tabela * (1 - e.descontoPct / 100));
+  const exato = descontoExato(tabela, e.descontoPct, e.descontoValor);
+  const negociado = arred(exato === null ? tabela * (1 - e.descontoPct / 100) : tabela - exato);
   const entrada = entradaDe(e, custoFabrica, negociado);
   const saldo = arred(negociado - entrada);
   const { valorParcela, juros } = parcelasDoSaldo(saldo, e, p);
@@ -143,6 +146,20 @@ export function calcularProposta(e: EntradaProposta, p: Parametros = PARAMETROS_
  * "Chegar em R$": o desconto (em %, com duas casas, como o banco guarda) que leva a tabela ao valor ideal.
  * O markup não muda: o desconto segue as alçadas. Nulo quando não dá (sem tabela, alvo zerado ou acima da tabela).
  */
+/** % do desconto para um valor em R$, arredondado para baixo em 2 casas (o que fica gravado no negócio). */
+export function pctDoDesconto(tabela: number, valor: number): number {
+  return tabela > 0 ? Math.floor((valor / tabela) * 10000 + 1e-9) / 100 : 0;
+}
+
+/**
+ * O desconto em R$ guardado, se ainda combina com o % e a tabela de agora; senão null (vale o %).
+ * Mudou o projeto (tabela) ou o % por outro caminho: o valor antigo deixa de valer sozinho.
+ */
+export function descontoExato(tabela: number, descontoPct: number, valor: number | undefined): number | null {
+  if (valor === undefined || !(valor >= 0) || valor > tabela) return null;
+  return pctDoDesconto(tabela, valor) === descontoPct ? arred(valor) : null;
+}
+
 export function descontoParaChegarEm(tabela: number, alvo: number): number | null {
   if (!(tabela > 0) || !(alvo > 0) || alvo > tabela) return null;
   // Arredonda o % para baixo: o valor fica igual ou um pouco acima do pedido, nunca abaixo.

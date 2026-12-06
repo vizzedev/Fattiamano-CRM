@@ -16,6 +16,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06-retorno-do-teste',
+    data: '2026-12-06',
+    titulo: 'Lead completo, endereço por CEP e desconto exato',
+    itens: [
+      'No novo lead, "Completar cadastro agora" abre CPF ou CNPJ, e-mail e endereços, para quem já tem os dados na hora',
+      'O novo lead tem uma observação livre (ex.: quem indicou), que aparece no histórico do negócio',
+      'Endereço em partes: digite o CEP e a rua, o bairro e a cidade se preenchem sozinhos; o contrato continua com o endereço completo',
+      'Desconto digitado em reais fica exato, sem diferença de centavos; o % aparece arredondado e decide a alçada',
+    ],
+  },
+  {
     id: '2026-12-04-ordem-dos-ambientes',
     data: '2026-12-04',
     titulo: 'Ordem dos ambientes na mesa',

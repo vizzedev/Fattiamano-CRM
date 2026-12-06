@@ -11,6 +11,8 @@ export const DIAS_ENTRE_PARCELAS_ENTRADA = 30;
 export interface PlanoPagamento {
   /** Entrada combinada em R$; sem valor, cobre o custo de fábrica. */
   readonly entradaValor?: number | undefined;
+  /** Desconto digitado em R$ exatos (o % do negócio é o mesmo, arredondado para baixo); sem valor, vale o %. */
+  readonly descontoValor?: number | undefined;
   readonly entradaVezes: number;
   readonly dataPedidoFabrica: string; // ISO (data)
   readonly contaEntradaId: string;

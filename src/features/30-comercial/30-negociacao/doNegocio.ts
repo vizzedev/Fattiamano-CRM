@@ -13,6 +13,7 @@ export function entradaDoNegocio(n: Negocio): EntradaProposta {
   return {
     custos: n.ambientes.filter((a) => a.ativo).map((a) => a.custoFabrica),
     descontoPct: n.descontoPct,
+    descontoValor: n.pagamento.descontoValor,
     parcelas: n.pagamento.modalidade === 'cartao' ? Math.min(n.pagamento.parcelasSaldo, MAX_PARCELAS_CARTAO) : n.pagamento.parcelasSaldo,
     comArquiteto: n.arquiteto !== '',
     entradaValor: n.pagamento.entradaValor,

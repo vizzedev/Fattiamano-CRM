@@ -8,3 +8,12 @@ export function textoDoCampo(f: FormData, nome: string): string {
   const v = f.get(nome);
   return typeof v === 'string' ? v.trim() : '';
 }
+
+/** Depois de a tela mostrar os erros, leva a pessoa ao primeiro campo com problema (formulário longo, celular). */
+export function irAoPrimeiroErro(form: HTMLFormElement): void {
+  requestAnimationFrame(() => {
+    const campo = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+    campo?.focus({ preventScroll: true });
+    campo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
