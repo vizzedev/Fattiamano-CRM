@@ -49,6 +49,8 @@ export interface EntradaProposta {
   /** Entrada combinada em R$; sem valor, a entrada cobre o custo de fábrica. */
   readonly entradaValor?: number | undefined;
   readonly modalidade?: ModalidadeSaldo | undefined;
+  /** Saldo no Pix sem juros mesmo acima do limite (condição fora do padrão, aprovada à parte). */
+  readonly semJurosForaDoPadrao?: boolean | undefined;
   /** RT do arquiteto neste negócio; sem valor, usa o padrão dos parâmetros. */
   readonly rtPct?: number | undefined;
 }
@@ -114,7 +116,7 @@ function parcelasDoSaldo(saldo: number, e: EntradaProposta, p: Parametros): Sald
     const juros = arred(saldo * (taxaCartao(e.parcelas, faixaDoVolume(p.volumeCartaoMensal)) / 100));
     return { valorParcela: arred((saldo + juros) / e.parcelas), juros };
   }
-  const taxa = taxaDoSaldo(e.parcelas, p);
+  const taxa = e.semJurosForaDoPadrao ? 0 : taxaDoSaldo(e.parcelas, p);
   const valorParcela = arred(valorParcelaPrice(saldo, e.parcelas, taxa));
   return { valorParcela, juros: arred(taxa > 0 ? valorParcela * e.parcelas - saldo : 0) };
 }

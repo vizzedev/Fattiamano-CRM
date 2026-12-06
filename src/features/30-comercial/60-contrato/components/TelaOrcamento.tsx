@@ -13,7 +13,7 @@ import type { Ambiente, Cliente, Configuracao, Negocio } from '../../00-base/sch
 import { descontoLiberado, rotuloVersao } from '../../00-base/logic';
 import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { emDias } from '../../00-base/acoes-agenda';
-import { parametrosDoNegocio, propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { pagamentoLiberadoDoNegocio, parametrosDoNegocio, propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import type { Proposta } from '../../30-negociacao/logic';
 import { cronograma } from '../../30-negociacao/pagamento';
 import { corDoAmbiente } from '../cores';
@@ -146,6 +146,21 @@ function Bloqueado({ negocioId, texto }: { readonly negocioId: string; readonly 
   );
 }
 
+/** O que impede o orçamento de sair (desconto, pagamento fora do padrão ou ambiente sem valor); vazio quando pode. */
+function impedimento(negocio: Negocio, perfil: Perfil, config: Configuracao): string {
+  if (!negocio.contrato && !descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct))) {
+    return `O desconto de ${negocio.descontoPct.toLocaleString('pt-BR')}% está fora da sua alçada e ainda não foi aprovado. Peça a aprovação na mesa antes de entregar o orçamento ao cliente.`;
+  }
+  if (!pagamentoLiberadoDoNegocio(negocio, config.parametros, perfil.papel)) {
+    return 'A condição de pagamento está fora do padrão e ainda não foi aprovada. Peça a aprovação na mesa antes de entregar o orçamento ao cliente.';
+  }
+  const zerados = negocio.ambientes.filter((a) => a.ativo && a.custoFabrica <= 0).map((a) => a.nome);
+  if (zerados.length > 0) {
+    return `Sem valor: ${zerados.join(', ')}. Desmarque ${zerados.length === 1 ? 'esse ambiente' : 'esses ambientes'} na mesa ou importe o PROMOB de novo antes de gerar o orçamento.`;
+  }
+  return '';
+}
+
 export function TelaOrcamento({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { negocios, clientes, config } = useComercial();
@@ -153,14 +168,8 @@ export function TelaOrcamento({ perfil }: { readonly perfil: Perfil }) {
   const cliente = clienteDe(clientes, negocio?.clienteId);
   const p = negocio ? propostaDoNegocio(negocio, config.parametros) : null;
   if (!negocio || !cliente || !p) return <p className="text-texto-suave">Orçamento indisponível: o negócio precisa de ambientes.</p>;
-  if (!negocio.contrato && !descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct))) {
-    return <Bloqueado negocioId={negocio.id} texto={`O desconto de ${negocio.descontoPct.toLocaleString('pt-BR')}% está fora da sua alçada e ainda não foi aprovado. Peça a aprovação na mesa antes de entregar o orçamento ao cliente.`} />;
-  }
-  const ativos = negocio.ambientes.filter((a) => a.ativo);
-  const zerados = ativos.filter((a) => a.custoFabrica <= 0).map((a) => a.nome);
-  if (zerados.length > 0) {
-    return <Bloqueado negocioId={negocio.id} texto={`Sem valor: ${zerados.join(', ')}. Desmarque ${zerados.length === 1 ? 'esse ambiente' : 'esses ambientes'} na mesa ou importe o PROMOB de novo antes de gerar o orçamento.`} />;
-  }
+  const motivo = impedimento(negocio, perfil, config);
+  if (motivo) return <Bloqueado negocioId={negocio.id} texto={motivo} />;
   return <Orcamento negocio={negocio} cliente={cliente} p={p} config={config} />;
 }
 

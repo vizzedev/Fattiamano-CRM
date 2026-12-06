@@ -76,7 +76,12 @@ const empresaSchema = z.object({
 });
 const prazosSchema = z.object({ entregaDias: z.number(), inicioMontagemDiasUteis: z.number(), conclusaoMontagemDias: z.number(), avariaDias: z.number(), validadeOrcamentoDias: z.number() });
 const pagamentoSchema = z.object({
-  entradaValor: z.number().optional(), descontoValor: z.number().optional(), entradaVezes: z.number(), dataPedidoFabrica: z.string(), contaEntradaId: z.string(),
+  entradaValor: z.number().optional(), descontoValor: z.number().optional(), semJurosForaDoPadrao: z.boolean().optional(),
+  excecao: z.object({
+    situacao: z.enum(['pendente', 'aprovada', 'recusada']), pedidoPor: z.string(), decididoPor: z.string().optional(), motivo: z.string().optional(),
+    semJurosAte: z.number(), entradaVezes: z.number(), entradaMinima: z.number(),
+  }).optional().catch(undefined), // um pedido torto não derruba o plano inteiro
+  entradaVezes: z.number(), dataPedidoFabrica: z.string(), contaEntradaId: z.string(),
   modalidade: z.enum(['pix', 'cartao']), parcelasSaldo: z.number(), diaVencimento: z.number(), contaSaldoId: z.string(),
   parametros: z.record(z.string(), z.unknown()).optional(),
 });

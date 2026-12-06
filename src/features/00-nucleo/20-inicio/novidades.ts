@@ -24,6 +24,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'O novo lead tem uma observação livre (ex.: quem indicou), que aparece no histórico do negócio',
       'Endereço em partes: digite o CEP e a rua, o bairro e a cidade se preenchem sozinhos; o contrato continua com o endereço completo',
       'Desconto digitado em reais fica exato, sem diferença de centavos; o % aparece arredondado e decide a alçada',
+      'Pagamento fora do padrão (mais vezes sem juros, entrada menor que a fábrica ou em mais de 4x) pode ser montado na mesa e vai para a aprovação da gerência ou da diretoria',
     ],
   },
   {

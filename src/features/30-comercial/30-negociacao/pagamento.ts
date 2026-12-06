@@ -5,14 +5,33 @@
  */
 import { arred, type ModalidadeSaldo, type Parametros, type Proposta } from './logic';
 
-export const MAX_VEZES_ENTRADA = 4;
+/** Máximo da tela; acima de 4 é fora do padrão e pede aprovação (excecao.ts). */
+export const MAX_VEZES_ENTRADA = 10;
 export const DIAS_ENTRE_PARCELAS_ENTRADA = 30;
+
+export type SituacaoExcecao = 'pendente' | 'aprovada' | 'recusada';
+
+/** O que foi pedido (e, aprovado, o limite do que vale): a foto da condição no pedido. */
+export interface ExcecaoPagamento {
+  readonly situacao: SituacaoExcecao;
+  readonly pedidoPor: string;
+  readonly decididoPor?: string | undefined;
+  readonly motivo?: string | undefined;
+  /** Parcelas sem juros pedidas (0 = não pediu). */
+  readonly semJurosAte: number;
+  readonly entradaVezes: number;
+  readonly entradaMinima: number;
+}
 
 export interface PlanoPagamento {
   /** Entrada combinada em R$; sem valor, cobre o custo de fábrica. */
   readonly entradaValor?: number | undefined;
   /** Desconto digitado em R$ exatos (o % do negócio é o mesmo, arredondado para baixo); sem valor, vale o %. */
   readonly descontoValor?: number | undefined;
+  /** Saldo no Pix sem juros mesmo acima do limite dos Parâmetros (fora do padrão: pede aprovação). */
+  readonly semJurosForaDoPadrao?: boolean | undefined;
+  /** Pedido de aprovação da condição fora do padrão; só o banco muda (funções pedir/decidir). */
+  readonly excecao?: ExcecaoPagamento | undefined;
   readonly entradaVezes: number;
   readonly dataPedidoFabrica: string; // ISO (data)
   readonly contaEntradaId: string;
