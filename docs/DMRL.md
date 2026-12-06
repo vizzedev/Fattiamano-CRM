@@ -251,6 +251,32 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-30-55-720A | Comercial › Negociação › Testes do pagamento fora do padrão (banco) | supabase/testes/95_pagamento_fora_do_padrao.sql | nao-verificado |
 | FTT-30-40-50-720A | Comercial › Clientes › Testes do endereço em partes (banco) | supabase/testes/92_endereco_em_partes.sql | nao-verificado |
 | FTT-30-00-10-360A | Comercial › Base › Ações do pagamento fora do padrão (pedir e decidir a aprovação) | src/features/30-comercial/00-base/acoes-excecao.ts | nao-verificado |
+| FTT-40-00-00-000A | Pós-venda › Interface pública | src/features/40-pos-venda/index.ts | nao-verificado |
+| FTT-40-00-10-200A | Pós-venda › Base › Etapas do pós-venda e a forma de uma obra (fase 0, sem banco) | src/features/40-pos-venda/schemas.ts | nao-verificado |
+| FTT-40-00-20-200A | Pós-venda › Base › Obras de exemplo da fase 0 (dados fictícios) | src/features/40-pos-venda/exemplo.ts | nao-verificado |
+| FTT-40-00-30-200A | Pós-venda › Base › Regras da obra: cobertura da entrada, saldo na fábrica, montagem e datas do dia 5 | src/features/40-pos-venda/logic.ts | nao-verificado |
+| FTT-40-00-30-700A | Pós-venda › Base › Testes das regras da obra | src/features/40-pos-venda/logic.test.ts | nao-verificado |
+| FTT-40-00-40-300A | Pós-venda › Base › Estado das telas de exemplo (só na memória do navegador) | src/features/40-pos-venda/store.ts | nao-verificado |
+| FTT-40-00-50-200A | Pós-venda › Filhas da mãe "Pós-venda" no menu | src/features/40-pos-venda/menu.ts | nao-verificado |
+| FTT-40-00-30-400A | Pós-venda › Rotas da área do pós-venda (fase 0, telas de exemplo) | src/features/40-pos-venda/RotasPosVenda.tsx | nao-verificado |
+| FTT-40-00-60-400A | Pós-venda › Base › Aviso de tela de exemplo (fase 0) | src/features/40-pos-venda/components/AvisoExemplo.tsx | nao-verificado |
+| FTT-40-10-10-400A | Pós-venda › Funil › Quadro do pós-venda por etapa (fase 0, dados de exemplo) | src/features/40-pos-venda/components/TelaFunilPos.tsx | nao-verificado |
+| FTT-40-10-20-400A | Pós-venda › Funil › Cartão da obra (cliente, valor e o número que importa na etapa) | src/features/40-pos-venda/components/CartaoObra.tsx | nao-verificado |
+| FTT-40-20-10-400A | Pós-venda › Obra › Ficha da obra no pós-venda (resumo, fábrica, montagem e entrega) | src/features/40-pos-venda/components/TelaObra.tsx | nao-verificado |
+| FTT-40-20-20-400A | Pós-venda › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete | src/features/40-pos-venda/components/PedidosFabrica.tsx | nao-verificado |
+| FTT-40-20-30-400A | Pós-venda › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5) | src/features/40-pos-venda/components/MontagemAmbientes.tsx | nao-verificado |
+| FTT-40-20-40-400A | Pós-venda › Obra › Termo de entrega pelo celular (assinatura ou print do WhatsApp) e pós-obra | src/features/40-pos-venda/components/EntregaPosObra.tsx | nao-verificado |
+| FTT-40-30-10-400A | Pós-venda › Montadores › Ambientes por equipe, agenda e o que cada equipe recebe no dia 5 | src/features/40-pos-venda/components/TelaMontadores.tsx | nao-verificado |
+| FTT-40-40-10-400A | Pós-venda › Fábrica › Saldo de cada cliente na fábrica e transferência com aprovação da diretoria | src/features/40-pos-venda/components/TelaSaldoFabrica.tsx | nao-verificado |
+| FTT-50-00-00-000A | Financeiro › Interface pública | src/features/50-financeiro/index.ts | nao-verificado |
+| FTT-50-00-10-200A | Financeiro › Base › Lançamentos de exemplo a partir das obras (a receber, a pagar e as datas do dia 5) | src/features/50-financeiro/lancamentos.ts | nao-verificado |
+| FTT-50-00-10-700A | Financeiro › Base › Testes dos lançamentos de exemplo | src/features/50-financeiro/lancamentos.test.ts | nao-verificado |
+| FTT-50-00-20-300A | Financeiro › Base › Lançamentos das telas de exemplo e as baixas feitas nesta aba | src/features/50-financeiro/store.ts | nao-verificado |
+| FTT-50-00-30-200A | Financeiro › Base › Nome do mês por extenso ("2026-12" → "Dezembro de 2026") | src/features/50-financeiro/meses.ts | nao-verificado |
+| FTT-50-00-40-400A | Financeiro › Rotas da área financeira (fase 0, telas de exemplo) | src/features/50-financeiro/RotasFinanceiro.tsx | nao-verificado |
+| FTT-50-00-50-200A | Financeiro › Filhas da mãe "Financeiro" no menu | src/features/50-financeiro/menu.ts | nao-verificado |
+| FTT-50-10-10-400A | Financeiro › Contas › A receber e A pagar (filtro por mês e situação, baixa e PDF para o Conta Azul) | src/features/50-financeiro/components/TelaContas.tsx | nao-verificado |
+| FTT-50-20-10-400A | Financeiro › Caixa › Caixa do mês (previsto contra realizado, por categoria) | src/features/50-financeiro/components/TelaCaixa.tsx | nao-verificado |
 
 ## Previstos (ciclo 1, depois do protótipo aprovado)
 
