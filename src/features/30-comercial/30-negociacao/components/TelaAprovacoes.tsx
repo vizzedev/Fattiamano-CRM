@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-30-30-40-400A
- * Título: Comercial › Negociação › Fila de aprovações de desconto
+ * Título: Comercial › Negociação › Fila de aprovações de desconto e de pagamento fora do padrão
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import type { Negocio } from '../../00-base/schemas';
 import { decidirAprovacao } from '../../00-base/acoes-negocio';
 import { clienteDe, hoje, useComercial } from '../../00-base/store';
 import { comissaoDaVendedoraNoMes, dreDe } from '../doNegocio';
+import { PedidoDeExcecao } from './ExcecaoPagamento';
 
 /** Quem decide: gerência e diretoria. Os demais só acompanham os próprios pedidos. */
 /** Decide quem tem "editar" em aprovações na matriz; a alçada (até quanto) continua valendo no banco. */
@@ -51,13 +52,16 @@ export function TelaAprovacoes({ perfil }: { readonly perfil: Perfil }) {
   const { negocios, clientes } = useComercial();
   const meu = (n: Negocio) => n.aprovacao?.pedidoPor === perfil.nome || n.vendedora === perfil.nome || n.vendedora === perfil.nome.split(' ')[0];
   const pendentes = negocios.filter((n) => n.aprovacao?.situacao === 'pendente' && (decide(perfil) || meu(n)));
+  const excecoes = negocios.filter((n) => n.pagamento.excecao?.situacao === 'pendente' && !n.contrato && (decide(perfil) || meu(n) || n.pagamento.excecao.pedidoPor === perfil.nome));
+  const nome = (n: Negocio) => clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
   return (
     <section className="flex w-full min-w-0 flex-col gap-4">
       <h1 className="sr-only">Aprovações de desconto</h1>
       <Painel>
-        {pendentes.length === 0 ? <p className="text-sm text-texto-suave">{decide(perfil) ? 'Nenhum pedido esperando aprovação.' : 'Nenhum pedido seu esperando aprovação.'}</p> : null}
+        {pendentes.length === 0 && excecoes.length === 0 ? <p className="text-sm text-texto-suave">{decide(perfil) ? 'Nenhum pedido esperando aprovação.' : 'Nenhum pedido seu esperando aprovação.'}</p> : null}
         <ul className="flex flex-col gap-3">
-          {pendentes.map((n) => <Pedido key={n.id} negocio={n} perfil={perfil} nomeCliente={clienteDe(clientes, n.clienteId)?.nome ?? n.titulo} />)}
+          {pendentes.map((n) => <Pedido key={n.id} negocio={n} perfil={perfil} nomeCliente={nome(n)} />)}
+          {excecoes.map((n) => <PedidoDeExcecao key={`ex-${n.id}`} negocio={n} nomeCliente={nome(n)} decide={decide(perfil)} autor={perfil.nome} />)}
         </ul>
       </Painel>
     </section>

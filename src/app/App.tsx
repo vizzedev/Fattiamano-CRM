@@ -4,22 +4,24 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Briefcase, Filter, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
-import { Estrutura, PaginaEmConstrucao, PaginaInicio, type MaeMenu } from '@/features/00-nucleo';
+import { Briefcase, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { Estrutura, PaginaInicio, type MaeMenu } from '@/features/00-nucleo';
 import { TelaLogin, TelaMinhaConta, TelaTrocarSenha, TelaUsuarios, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
 import { FILHAS_COMERCIAL, FILHAS_CONFIG_COMERCIAL, RotasComercial } from '@/features/30-comercial';
+import { FILHAS_POS_VENDA, RotasPosVenda } from '@/features/40-pos-venda';
+import { FILHAS_FINANCEIRO, RotasFinanceiro } from '@/features/50-financeiro';
 
 /** Mães do menu: as três fases do negócio (até o fechamento, pós-venda, financeiro) e as configurações. */
 const MAES: readonly MaeMenu[] = [
   { id: 'comercial', rotulo: 'Comercial', subtitulo: 'Até o fechamento', icone: Briefcase, filhas: FILHAS_COMERCIAL },
   {
     id: 'pos-venda', rotulo: 'Pós-venda', subtitulo: 'Obra, fábrica e montagem', icone: Truck,
-    filhas: [{ area: 'pos_venda', rota: '/pos-venda', rotulo: 'Funil do pós-venda', subtitulo: 'Próximo ciclo', icone: Filter }],
+    filhas: FILHAS_POS_VENDA,
   },
   {
     id: 'financeiro', rotulo: 'Financeiro', subtitulo: 'Recebimentos e pagamentos', icone: Wallet,
-    filhas: [{ area: 'financeiro', rota: '/financeiro', rotulo: 'Funil financeiro', subtitulo: 'Próximo ciclo', icone: Filter }],
+    filhas: FILHAS_FINANCEIRO,
   },
   {
     id: 'configuracoes', rotulo: 'Configurações', subtitulo: 'Parâmetros e acessos', icone: Settings,
@@ -72,8 +74,8 @@ export function App() {
       <Route element={<Estrutura perfil={perfil} maes={MAES} />}>
         <Route index element={<PaginaInicio perfil={perfil} />} />
         <Route path="comercial/*" element={<Protegida perfil={perfil} area="comercial"><RotasComercial perfil={perfil} /></Protegida>} />
-        <Route path="pos-venda" element={<Protegida perfil={perfil} area="pos_venda"><PaginaEmConstrucao titulo="Funil do pós-venda" ciclo={2} /></Protegida>} />
-        <Route path="financeiro" element={<Protegida perfil={perfil} area="financeiro"><PaginaEmConstrucao titulo="Funil financeiro" ciclo={3} /></Protegida>} />
+        <Route path="pos-venda/*" element={<Protegida perfil={perfil} area="pos_venda"><RotasPosVenda /></Protegida>} />
+        <Route path="financeiro/*" element={<Protegida perfil={perfil} area="financeiro"><RotasFinanceiro /></Protegida>} />
         <Route path="minha-conta" element={<TelaMinhaConta perfil={perfil} />} />
         <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><TelaUsuarios perfil={perfil} /></Protegida>} />
         <Route path="*" element={<Navigate to="/" replace />} />

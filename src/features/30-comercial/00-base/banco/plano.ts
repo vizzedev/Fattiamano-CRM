@@ -7,6 +7,7 @@
  * Aprovação, importação do PROMOB e contrato vão pelas funções do banco, que já registram
  * o histórico e a auditoria; por isso esses registros locais não são gravados de novo.
  */
+import { PREFIXO_EXCECAO } from '../acoes-excecao';
 import type { Negocio } from '../schemas';
 import type { EstadoComercial } from '../store';
 import { equipeDe, linhaDoCliente, linhaDoCompromisso, linhaDoNegocio, linhaDoProfissional, type Equipe } from './linhas';
@@ -17,7 +18,8 @@ export type Operacao =
   | { readonly tipo: 'funcao'; readonly nome: string; readonly args: Record<string, unknown> };
 
 /** Ações cujo histórico e auditoria o próprio banco escreve. */
-const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido', 'Modelo do briefing', 'Versão apresentada', 'Catálogo de cores']);
+const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido', 'Modelo do briefing', 'Versão apresentada', 'Catálogo de cores',
+  'Pedido de exceção no pagamento', 'Exceção no pagamento aprovada', 'Exceção no pagamento recusada']);
 const ROTULOS_DE_COMPROMISSO = ['Visita', 'Briefing', 'Apresentação'];
 
 const igual = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -75,11 +77,24 @@ function funcaoDeAprovacao(antes: Negocio['aprovacao'], d: Negocio): Operacao | 
   return null;
 }
 
+/** Pagamento fora do padrão: o pedido e a decisão vão pelas funções do banco (o app não grava o campo). */
+function funcaoDeExcecao(a: Negocio, d: Negocio): Operacao | null {
+  const antes = a.pagamento.excecao;
+  const depois = d.pagamento.excecao;
+  if (!depois || igual(antes, depois)) return null;
+  if (depois.situacao === 'pendente') return { tipo: 'funcao', nome: 'pedir_excecao_pagamento', args: { p_negocio: d.id } };
+  if (antes?.situacao === 'pendente') {
+    return { tipo: 'funcao', nome: 'decidir_excecao_pagamento', args: { p_negocio: d.id, p_aprovar: depois.situacao === 'aprovada', p_motivo: depois.motivo ?? '' } };
+  }
+  return null;
+}
+
 /** Histórico novo que o app grava; o que o banco já escreve sozinho fica de fora. */
 function atividadesParaGravar(a: Negocio, d: Negocio, funcao: Operacao | null): Record<string, unknown>[] {
   if (funcao) return [];
   const agendaMudou = !igual(a.compromissos.map((c) => [c.id, c.status, c.inicio]), d.compromissos.map((c) => [c.id, c.status, c.inicio]));
   return novos(a.atividades, d.atividades)
+    .filter((x) => !x.texto.startsWith(PREFIXO_EXCECAO))
     .filter((x) => !(agendaMudou && ROTULOS_DE_COMPROMISSO.some((r) => x.texto.startsWith(r))))
     .map((x) => ({ id: x.id, negocio_id: d.id, data: x.data, tipo: x.tipo, texto: x.texto }));
 }
@@ -101,6 +116,8 @@ function operacoesDoNegocio(a: Negocio, d: Negocio, equipe: Equipe): Operacao[] 
     }));
   }
   if (funcao) ops.push(funcao);
+  const excecao = funcaoDeExcecao(a, d);
+  if (excecao) ops.push(excecao);
   const atividades = atividadesParaGravar(a, d, funcao);
   if (atividades.length > 0) ops.push({ tipo: 'gravar', tabela: 'atividades', linhas: atividades });
   return ops;

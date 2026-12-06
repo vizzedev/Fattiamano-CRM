@@ -14,7 +14,7 @@ import { coresDaLinha, versoesDaLinha } from '../../90-promob/versoes';
 import { RESPONSAVEIS_PADRAO } from '../exemplos';
 import {
   ETAPAS_PLANEJADOS, MOTIVOS_BLOQUEIO, PAPEIS_DE_ETAPA, STATUS_COMPROMISSO, STATUS_MANUAL, TIPOS_COMPROMISSO,
-  type Ambiente, type Atividade, type Cliente, type Compromisso, type Configuracao, type ContaBancaria, type Negocio,
+  type Ambiente, type Atividade, type Cliente, type Compromisso, type EnderecoPartes, type Configuracao, type ContaBancaria, type Negocio,
   TIPOS_PROFISSIONAL, type Profissional, type RegistroAuditoria, type TipoCaptacao, type TipoProfissional,
 } from '../schemas';
 
@@ -24,6 +24,8 @@ const texto = z.string().nullable().transform((v) => v ?? '');
 export const linhaCliente = z.object({
   id: z.string(), tipo_pessoa: z.enum(['pf', 'pj']), nome: z.string(), telefone: z.string(), email: z.string(), documento: z.string(),
   endereco: z.string(), endereco_obra: z.string(), origem: z.enum(['instagram', 'whatsapp', 'indicacao', 'arquiteto', 'loja', 'site']),
+  /** Endereço em partes (migração 20261206000011); falta enquanto ela não for aplicada. */
+  endereco_partes: z.unknown().optional(), endereco_obra_partes: z.unknown().optional(),
 });
 export const linhaProfissional = z.object({
   id: z.string(), tipo: z.enum(TIPOS_PROFISSIONAL), nome: z.string(), escritorio: z.string(), telefone: z.string(),
@@ -74,7 +76,12 @@ const empresaSchema = z.object({
 });
 const prazosSchema = z.object({ entregaDias: z.number(), inicioMontagemDiasUteis: z.number(), conclusaoMontagemDias: z.number(), avariaDias: z.number(), validadeOrcamentoDias: z.number() });
 const pagamentoSchema = z.object({
-  entradaValor: z.number().optional(), entradaVezes: z.number(), dataPedidoFabrica: z.string(), contaEntradaId: z.string(),
+  entradaValor: z.number().optional(), descontoValor: z.number().optional(), semJurosForaDoPadrao: z.boolean().optional(),
+  excecao: z.object({
+    situacao: z.enum(['pendente', 'aprovada', 'recusada']), pedidoPor: z.string(), decididoPor: z.string().optional(), motivo: z.string().optional(),
+    semJurosAte: z.number(), entradaVezes: z.number(), entradaMinima: z.number(),
+  }).optional().catch(undefined), // um pedido torto não derruba o plano inteiro
+  entradaVezes: z.number(), dataPedidoFabrica: z.string(), contaEntradaId: z.string(),
   modalidade: z.enum(['pix', 'cartao']), parcelasSaldo: z.number(), diaVencimento: z.number(), contaSaldoId: z.string(),
   parametros: z.record(z.string(), z.unknown()).optional(),
 });
@@ -83,12 +90,24 @@ const responsaveisSchema = z.object(Object.fromEntries(ETAPAS_PLANEJADOS.map((e)
 /** Data (AAAA-MM-DD) de um carimbo do banco. */
 const soData = (iso: string): string => iso.slice(0, 10);
 
+const partesSchema = z.object({
+  cep: z.string(), logradouro: z.string(), numero: z.string(), complemento: z.string(), bairro: z.string(), cidade: z.string(), uf: z.string(),
+});
+const partesDaLinha = (v: unknown): EnderecoPartes | undefined => { const r = partesSchema.safeParse(v); return r.success ? r.data : undefined; };
+
 export function clienteDaLinha(l: z.infer<typeof linhaCliente>): Cliente {
-  return { id: l.id, tipoPessoa: l.tipo_pessoa, nome: l.nome, telefone: l.telefone, email: l.email, documento: l.documento, endereco: l.endereco, enderecoObra: l.endereco_obra, origem: l.origem };
+  return {
+    id: l.id, tipoPessoa: l.tipo_pessoa, nome: l.nome, telefone: l.telefone, email: l.email, documento: l.documento, endereco: l.endereco, enderecoObra: l.endereco_obra,
+    enderecoPartes: partesDaLinha(l.endereco_partes), enderecoObraPartes: partesDaLinha(l.endereco_obra_partes), origem: l.origem,
+  };
 }
 
+/** As partes do endereço só vão quando existem: cadastro sem partes grava como antes da migração 11. */
 export function linhaDoCliente(c: Cliente): Record<string, unknown> {
-  return { id: c.id, tipo_pessoa: c.tipoPessoa, nome: c.nome, telefone: c.telefone, email: c.email, documento: c.documento, endereco: c.endereco, endereco_obra: c.enderecoObra, origem: c.origem };
+  return {
+    id: c.id, tipo_pessoa: c.tipoPessoa, nome: c.nome, telefone: c.telefone, email: c.email, documento: c.documento, endereco: c.endereco, endereco_obra: c.enderecoObra, origem: c.origem,
+    ...(c.enderecoPartes || c.enderecoObraPartes ? { endereco_partes: c.enderecoPartes ?? null, endereco_obra_partes: c.enderecoObraPartes ?? null } : {}),
+  };
 }
 
 export function profissionalDaLinha(l: z.infer<typeof linhaProfissional>): Profissional {
@@ -140,8 +159,9 @@ export function linhaDoCompromisso(negocioId: string, c: Compromisso): Record<st
 export function pagamentoDaLinha(bruto: Record<string, unknown>, padrao: PlanoPagamento): PlanoPagamento {
   const r = pagamentoSchema.safeParse({ ...padrao, ...bruto });
   if (!r.success) return padrao;
-  const { entradaValor, parametros, ...resto } = r.data;
-  const comEntrada = entradaValor === undefined ? resto : { ...resto, entradaValor };
+  const { entradaValor, descontoValor, parametros, ...resto } = r.data;
+  const comDesconto = descontoValor === undefined ? resto : { ...resto, descontoValor };
+  const comEntrada = entradaValor === undefined ? comDesconto : { ...comDesconto, entradaValor };
   return parametros === undefined ? comEntrada : { ...comEntrada, parametros: parametrosDaLinha(parametros) };
 }
 

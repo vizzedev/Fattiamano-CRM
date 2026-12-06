@@ -16,6 +16,30 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06-pos-venda-exemplo',
+    data: '2026-12-06',
+    titulo: 'Pós-venda e financeiro: telas de exemplo para conferir',
+    itens: [
+      'Funil do pós-venda com 11 etapas, da entrada paga ao pós-obra, incluindo implantação na fábrica e frete',
+      'Ficha da obra: pedidos à fábrica, entrada contra custo de fábrica, saldo do cliente na fábrica, frete, montagem por ambiente e termo de entrega pelo celular',
+      'Montadores por equipe e Saldo na fábrica, com transferência entre clientes só com a diretoria',
+      'Contas a receber, Contas a pagar (vencimentos no dia 5) e Caixa do mês, com PDF para lançar no Conta Azul',
+      'São só exemplos com dados fictícios: nada é gravado até você aprovar a experiência',
+    ],
+  },
+  {
+    id: '2026-12-06-retorno-do-teste',
+    data: '2026-12-06',
+    titulo: 'Lead completo, endereço por CEP e desconto exato',
+    itens: [
+      'No novo lead, "Completar cadastro agora" abre CPF ou CNPJ, e-mail e endereços, para quem já tem os dados na hora',
+      'O novo lead tem uma observação livre (ex.: quem indicou), que aparece no histórico do negócio',
+      'Endereço em partes: digite o CEP e a rua, o bairro e a cidade se preenchem sozinhos; o contrato continua com o endereço completo',
+      'Desconto digitado em reais fica exato, sem diferença de centavos; o % aparece arredondado e decide a alçada',
+      'Pagamento fora do padrão (mais vezes sem juros, entrada menor que a fábrica ou em mais de 4x) pode ser montado na mesa e vai para a aprovação da gerência ou da diretoria',
+    ],
+  },
+  {
     id: '2026-12-04-ordem-dos-ambientes',
     data: '2026-12-04',
     titulo: 'Ordem dos ambientes na mesa',

@@ -5,35 +5,61 @@
  */
 import { useState, type FormEvent } from 'react';
 import { Botao, Campo, CampoDocumento } from '@/components/ui';
-import { textoDoCampo } from '@/lib/formulario';
+import { irAoPrimeiroErro, textoDoCampo } from '@/lib/formulario';
 import { salvarCliente } from '../../00-base/acoes-cadastro';
-import { ROTULO_ORIGEM, type Cliente, type Origem, type TipoPessoa } from '../../00-base/schemas';
+import { ROTULO_ORIGEM, type Cliente, type EnderecoPartes, type Origem, type TipoPessoa } from '../../00-base/schemas';
+import { comEndereco, ENDERECO_VAZIO, partesValidas, validarEndereco, type ErroEndereco } from '../endereco';
 import { mascararTelefone, validarCliente, type ErrosCliente } from '../logic';
+import { CamposEndereco } from './CamposEndereco';
 
 const ORIGENS = Object.keys(ROTULO_ORIGEM).filter((o): o is Origem => o in ROTULO_ORIGEM);
 
-function lerFormulario(f: FormData, base: Cliente, tipoPessoa: TipoPessoa, mesmoEndereco: boolean): Cliente {
-  const endereco = textoDoCampo(f, 'endereco');
+function lerFormulario(f: FormData, base: Cliente, tipoPessoa: TipoPessoa): Cliente {
   return {
     ...base, tipoPessoa, nome: textoDoCampo(f, 'nome'), documento: textoDoCampo(f, 'documento'), telefone: textoDoCampo(f, 'telefone'),
-    email: textoDoCampo(f, 'email'), endereco, enderecoObra: mesmoEndereco ? endereco : textoDoCampo(f, 'enderecoObra'),
-    origem: ORIGENS.find((o) => o === textoDoCampo(f, 'origem')) ?? base.origem,
+    email: textoDoCampo(f, 'email'), origem: ORIGENS.find((o) => o === textoDoCampo(f, 'origem')) ?? base.origem,
   };
 }
 
-/** Endereço em duas linhas: rua, número, bairro, cidade e CEP cabem sem cortar. */
-function CampoEndereco({ rotulo, name, defaultValue }: { readonly rotulo: string; readonly name: string; readonly defaultValue: string }) {
+/** Endereços em partes, com o texto de hoje à mostra quando o cadastro ainda não foi separado. */
+export function useEnderecos(cliente: Pick<Cliente, 'endereco' | 'enderecoObra' | 'enderecoPartes' | 'enderecoObraPartes'>) {
+  const iniciais = {
+    residencial: partesValidas(cliente.endereco, cliente.enderecoPartes),
+    obra: partesValidas(cliente.enderecoObra, cliente.enderecoObraPartes),
+  };
+  const [residencial, setResidencial] = useState<EnderecoPartes>(iniciais.residencial ?? ENDERECO_VAZIO);
+  const [obra, setObra] = useState<EnderecoPartes>(iniciais.obra ?? ENDERECO_VAZIO);
+  const [mesmo, setMesmo] = useState(cliente.endereco === cliente.enderecoObra);
+  const [erros, setErros] = useState<{ readonly residencial: ErroEndereco; readonly obra: ErroEndereco }>({ residencial: {}, obra: {} });
+  /** Confere os dois; devolve se pode gravar. */
+  const validar = (): boolean => {
+    const e = { residencial: validarEndereco(residencial), obra: mesmo ? {} : validarEndereco(obra) };
+    setErros(e);
+    return Object.keys(e.residencial).length === 0 && Object.keys(e.obra).length === 0;
+  };
+  return {
+    residencial, setResidencial, obra, setObra, mesmo, setMesmo, erros, validar,
+    antigo: { residencial: iniciais.residencial ? '' : cliente.endereco, obra: iniciais.obra ? '' : cliente.enderecoObra },
+    aplicar: (c: Cliente): Cliente => comEndereco(c, residencial, obra, mesmo),
+  };
+}
+
+export type Enderecos = ReturnType<typeof useEnderecos>;
+
+/** Residencial (ou sede) e obra, com a caixa "a obra é no mesmo endereço". */
+export function BlocoEnderecos({ e, pf }: { readonly e: Enderecos; readonly pf: boolean }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium">
-      {rotulo}
-      <textarea name={name} defaultValue={defaultValue} rows={2} placeholder="Rua, número, complemento, bairro, cidade/UF, CEP" className="clay-campo resize-y rounded-2xl px-4 py-2.5 text-sm font-normal" />
-    </label>
+    <>
+      <CamposEndereco titulo={pf ? 'Endereço residencial' : 'Endereço da sede'} valor={e.residencial} aoMudar={e.setResidencial} erros={e.erros.residencial} textoAntigo={e.antigo.residencial} />
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={e.mesmo} onChange={() => e.setMesmo(!e.mesmo)} className="h-4 w-4 accent-primaria" /> A obra é no mesmo endereço</label>
+      {e.mesmo ? null : <CamposEndereco titulo="Endereço da obra (entrega e montagem)" valor={e.obra} aoMudar={e.setObra} erros={e.erros.obra} textoAntigo={e.antigo.obra} />}
+    </>
   );
 }
 
 export function FormCliente({ cliente, autor, aoTerminar }: { readonly cliente: Cliente; readonly autor: string; readonly aoTerminar: () => void }) {
   const [tipoPessoa, setTipoPessoa] = useState<TipoPessoa>(cliente.tipoPessoa);
-  const [mesmo, setMesmo] = useState(cliente.endereco !== '' && cliente.endereco === cliente.enderecoObra);
+  const enderecos = useEnderecos(cliente);
   const [erros, setErros] = useState<ErrosCliente>({});
   const [telefone, setTelefone] = useState(cliente.telefone);
   const pf = tipoPessoa === 'pf';
@@ -43,10 +69,11 @@ export function FormCliente({ cliente, autor, aoTerminar }: { readonly cliente: 
 
   function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const novo = lerFormulario(new FormData(e.currentTarget), cliente, tipoPessoa, mesmo);
+    const novo = enderecos.aplicar(lerFormulario(new FormData(e.currentTarget), cliente, tipoPessoa));
     const v = validarCliente(novo);
     setErros(v);
-    if (Object.keys(v).length > 0) return;
+    const enderecoOk = enderecos.validar();
+    if (Object.keys(v).length > 0 || !enderecoOk) { irAoPrimeiroErro(e.currentTarget); return; }
     salvarCliente(novo, autor);
     aoTerminar();
   }
@@ -67,9 +94,7 @@ export function FormCliente({ cliente, autor, aoTerminar }: { readonly cliente: 
       <Campo rotulo="Telefone / WhatsApp" name="telefone" inputMode="tel" placeholder="(67) 99999-9999" value={telefone} erro={erros.telefone}
         onChange={(e) => { limpar('telefone'); setTelefone(mascararTelefone(e.currentTarget.value)); }} />
       <Campo rotulo="E-mail" name="email" type="email" defaultValue={cliente.email} erro={erros.email} onChange={() => limpar('email')} />
-      <CampoEndereco rotulo={pf ? 'Endereço residencial completo' : 'Endereço da sede'} name="endereco" defaultValue={cliente.endereco} />
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mesmo} onChange={() => setMesmo(!mesmo)} className="h-4 w-4 accent-primaria" /> A obra é no mesmo endereço</label>
-      {mesmo ? null : <CampoEndereco rotulo="Endereço da obra (entrega e montagem)" name="enderecoObra" defaultValue={cliente.enderecoObra} />}
+      <BlocoEnderecos e={enderecos} pf={pf} />
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Como chegou
         <select name="origem" defaultValue={cliente.origem} className="h-11 clay-campo rounded-xl px-3 font-normal">

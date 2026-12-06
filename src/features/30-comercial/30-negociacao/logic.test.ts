@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { describe, expect, it } from 'vitest';
-import { calcularProposta, valorParcelaPrice } from './logic';
+import { calcularProposta, descontoExato, pctDoDesconto, valorParcelaPrice } from './logic';
 import { custoDoArquivoDados, lerDetalhes, montarAmbientes } from './promob';
 
 describe('calcularProposta', () => {
@@ -49,5 +49,23 @@ describe('PROMOB', () => {
     ]);
     expect(a.map((x) => x.nome)).toEqual(['01. Living', '03. Cozinha']);
     expect(a[1]?.observacao).toBe('INCLUSO: LED');
+  });
+});
+
+describe('desconto em R$ exatos', () => {
+  const base = { custos: [28802.95], parcelas: 1, comArquiteto: false } as const; // tabela 79.208,11
+
+  it('o valor digitado fica exato e o % é arredondado para baixo', () => {
+    const pct = pctDoDesconto(79208.11, 4000);
+    expect(pct).toBe(5.04);
+    const p = calcularProposta({ ...base, descontoPct: pct, descontoValor: 4000 });
+    expect([p.desconto, p.negociado]).toEqual([4000, 75208.11]);
+  });
+
+  it('sem valor, ou se o % ou a tabela mudaram, vale o %', () => {
+    expect(calcularProposta({ ...base, descontoPct: 5.04 }).negociado).toBe(75216.02);
+    expect(descontoExato(79208.11, 6, 4000)).toBeNull();
+    expect(descontoExato(1000, 5.04, 4000)).toBeNull();
+    expect(descontoExato(79208.11, 5.04, 4000)).toBe(4000);
   });
 });

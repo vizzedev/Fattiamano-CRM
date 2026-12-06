@@ -9,7 +9,7 @@ import { alcadaNecessaria, papelAprovaDesconto, ROTULO_PAPEL, type Perfil } from
 import { brl } from '@/lib/formato';
 import { ajustarProposta, pedirAprovacao } from '../../00-base/acoes-negocio';
 import type { Negocio } from '../../00-base/schemas';
-import { arred, descontoParaChegarEm, type Proposta } from '../logic';
+import { arred, descontoParaChegarEm, pctDoDesconto, type Proposta } from '../logic';
 
 const MAX_DESCONTO = 30;
 const MAX_RT = 30;
@@ -47,13 +47,13 @@ function ChegarEm({ negocio, perfil, p }: { readonly negocio: Negocio; readonly 
   const [aviso, setAviso] = useState('');
   function calcular(e: FormEvent) {
     e.preventDefault();
-    const valor = alvo;
+    const valor = arred(alvo);
     const pct = descontoParaChegarEm(p.tabela, valor);
     if (pct === null) { setAviso(valor > p.tabela ? `Acima da tabela (${brl(p.tabela)}): fica sem desconto.` : 'Escreva o valor em reais, por exemplo 250.000,00.'); return; }
     if (pct > MAX_DESCONTO) { setAviso(`Precisaria de ${pct.toLocaleString('pt-BR')}% de desconto, acima do máximo de ${MAX_DESCONTO}%.`); return; }
-    ajustarProposta(negocio.id, perfil.nome, { descontoPct: pct });
-    const fica = arred(p.tabela * (1 - pct / 100));
-    setAviso(`Desconto de ${pct.toLocaleString('pt-BR')}%: fica ${brl(fica)}${Math.abs(fica - valor) >= 0.01 ? ` (${brl(Math.abs(fica - valor))} ${fica > valor ? 'acima' : 'abaixo'}, pelo arredondamento do %)` : ''}.`);
+    const desconto = arred(p.tabela - valor);
+    ajustarProposta(negocio.id, perfil.nome, { descontoPct: pctDoDesconto(p.tabela, desconto), descontoValor: desconto });
+    setAviso(`Desconto de ${brl(desconto)} (${pctDoDesconto(p.tabela, desconto).toLocaleString('pt-BR')}%): fica exatamente ${brl(valor)}.`);
   }
   return (
     <form onSubmit={calcular} className="mt-3 flex flex-col gap-1.5 rounded-lg bg-fundo p-3 text-sm">
@@ -91,12 +91,20 @@ function CampoPercentual({ valor, aoConfirmar }: { readonly valor: number; reado
 
 /** Desconto pela barra, pelo % ou pelo valor em reais (o % sai arredondado para baixo, para não passar da alçada). */
 function Desconto({ negocio, perfil, p }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly p: Proposta }) {
+  const exato = negocio.pagamento.descontoValor !== undefined;
   const definir = (pct: number) => {
     if (!Number.isFinite(pct)) return;
     const limitado = Math.min(MAX_DESCONTO, Math.max(0, Math.floor(pct * 100 + 1e-9) / 100));
-    if (limitado !== negocio.descontoPct) ajustarProposta(negocio.id, perfil.nome, { descontoPct: limitado });
+    if (limitado !== negocio.descontoPct || exato) ajustarProposta(negocio.id, perfil.nome, { descontoPct: limitado });
   };
-  const porValor = (v: number) => { if (!Number.isNaN(v) && p.tabela > 0) definir((v / p.tabela) * 100); };
+  // Pelo valor em R$, o valor fica exato; o % (arredondado para baixo) é o que decide a alçada.
+  const porValor = (v: number) => {
+    if (Number.isNaN(v) || !(p.tabela > 0)) return;
+    const valor = arred(Math.min(p.tabela, Math.max(0, v)));
+    const pct = pctDoDesconto(p.tabela, valor);
+    if (pct > MAX_DESCONTO || valor === 0) { definir(pct); return; }
+    if (valor !== p.desconto || !exato) ajustarProposta(negocio.id, perfil.nome, { descontoPct: pct, descontoValor: valor });
+  };
   return (
     <div className="flex flex-col gap-2 text-sm">
       <span className="flex flex-wrap items-center justify-between gap-2">
@@ -110,7 +118,7 @@ function Desconto({ negocio, perfil, p }: { readonly negocio: Negocio; readonly 
       <span aria-hidden className="relative h-2">
         {[0, 5, 15, MAX_DESCONTO].map((v) => <span key={v} className="absolute top-0 h-2 w-px bg-borda" style={{ left: `${(v / MAX_DESCONTO) * 100}%` }} />)}
       </span>
-      <span className="text-xs text-texto-suave">Alçadas: vendas até 5%, gerente até 15%, acima disso diretoria (máximo {MAX_DESCONTO}%). Pelo valor, o % fica arredondado para baixo.</span>
+      <span className="text-xs text-texto-suave">Alçadas: vendas até 5%, gerente até 15%, acima disso diretoria (máximo {MAX_DESCONTO}%). Pelo valor em R$, o desconto fica exato e o % aparece arredondado.</span>
     </div>
   );
 }

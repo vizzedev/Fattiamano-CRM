@@ -6,6 +6,7 @@
 import type { Negocio } from '../00-base/schemas';
 import { MAX_PARCELAS_CARTAO } from './cartao';
 import { dreDoNegocio, type Dre } from './dre';
+import { pagamentoLiberado } from './excecao';
 import { faixaDoTotal, comissaoDoTotal } from '../70-gestao/comissoes';
 import { arred, calcularProposta, type EntradaProposta, type Parametros, type Proposta } from './logic';
 
@@ -13,10 +14,12 @@ export function entradaDoNegocio(n: Negocio): EntradaProposta {
   return {
     custos: n.ambientes.filter((a) => a.ativo).map((a) => a.custoFabrica),
     descontoPct: n.descontoPct,
+    descontoValor: n.pagamento.descontoValor,
     parcelas: n.pagamento.modalidade === 'cartao' ? Math.min(n.pagamento.parcelasSaldo, MAX_PARCELAS_CARTAO) : n.pagamento.parcelasSaldo,
     comArquiteto: n.arquiteto !== '',
     entradaValor: n.pagamento.entradaValor,
     modalidade: n.pagamento.modalidade,
+    semJurosForaDoPadrao: n.pagamento.semJurosForaDoPadrao,
     rtPct: n.rtPct,
   };
 }
@@ -51,4 +54,11 @@ export function dreDe(n: Negocio, p: Parametros, noMes?: ComissaoNoMes): Dre {
   const base = parametrosDoNegocio(n, p);
   if (!noMes) return dreDoNegocio(entradaDoNegocio(n), base);
   return dreDoNegocio(entradaDoNegocio(n), { ...base, comissaoVendedoraPct: noMes.pctEfetivo }, `faixa do mês: ${noMes.faixa}`);
+}
+
+/** Pagamento dentro do padrão, ou fora dele com aprovação (ou de quem aprova): libera orçamento e contrato. */
+export function pagamentoLiberadoDoNegocio(n: Negocio, atuais: Parametros, papel: string): boolean {
+  if (n.contrato) return true;
+  const p = propostaDoNegocio(n, atuais);
+  return p === null || pagamentoLiberado(n.pagamento, p, parametrosDoNegocio(n, atuais), papel);
 }
