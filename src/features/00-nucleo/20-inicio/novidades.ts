@@ -16,6 +16,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-06-pos-venda-exemplo',
+    data: '2026-12-06',
+    titulo: 'Pós-venda e financeiro: telas de exemplo para conferir',
+    itens: [
+      'Funil do pós-venda com 11 etapas, da entrada paga ao pós-obra, incluindo implantação na fábrica e frete',
+      'Ficha da obra: pedidos à fábrica, entrada contra custo de fábrica, saldo do cliente na fábrica, frete, montagem por ambiente e termo de entrega pelo celular',
+      'Montadores por equipe e Saldo na fábrica, com transferência entre clientes só com a diretoria',
+      'Contas a receber, Contas a pagar (vencimentos no dia 5) e Caixa do mês, com PDF para lançar no Conta Azul',
+      'São só exemplos com dados fictícios: nada é gravado até você aprovar a experiência',
+    ],
+  },
+  {
     id: '2026-12-06-retorno-do-teste',
     data: '2026-12-06',
     titulo: 'Lead completo, endereço por CEP e desconto exato',
