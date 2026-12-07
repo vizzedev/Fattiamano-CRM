@@ -3,7 +3,7 @@
  * Título: Pós-venda › Base › Regras da obra: cobertura da entrada, saldo na fábrica, montagem e datas do dia 5
  * BREX:   FTT-00-00-00-022A
  */
-import { ETAPAS_POS, type AmbienteObra, type EtapaPos, type Obra, type PedidoFabrica } from './schemas';
+import { ETAPAS_POS, ROTULO_ETAPA_POS, SLA_ETAPA_POS, type AmbienteObra, type EtapaPos, type Obra, type PedidoFabrica } from './schemas';
 
 /** Dia do mês em que a loja paga comissões, montagem, frete e RT (pedido do usuário de teste). */
 export const DIA_DE_PAGAMENTO = 5;
@@ -82,11 +82,23 @@ export function proximaEtapa(etapa: EtapaPos): EtapaPos {
   return ETAPAS_POS[Math.min(i + 1, ETAPAS_POS.length - 1)] ?? etapa;
 }
 
-/** Alerta de parado do pós-venda: mais dias na etapa que o combinado no comercial. */
-export const DIAS_PARADO = 7;
-
+/** Parada: mais dias na etapa que o prazo combinado dela. */
 export function parada(o: Obra): boolean {
-  return o.etapa !== 'finalizado' && o.diasNaEtapa > DIAS_PARADO;
+  return o.etapa !== 'finalizado' && o.diasNaEtapa > SLA_ETAPA_POS[o.etapa];
+}
+
+/**
+ * Por que a obra não pode ir para `destino` (vazio = pode). Anda uma etapa por vez, para frente ou
+ * para trás; o pedido só vai à fábrica com a entrada cobrindo o custo; a vistoria só fecha com o termo.
+ */
+export function checarMovimento(o: Obra, destino: EtapaPos): string {
+  const salto = ETAPAS_POS.indexOf(destino) - ETAPAS_POS.indexOf(o.etapa);
+  if (Math.abs(salto) !== 1) return 'No pós-venda a obra anda uma etapa por vez.';
+  if (salto < 0) return '';
+  const c = cobertura(o);
+  if (destino === 'implantacao' && c.tom !== 'sucesso') return `A entrada cobre só ${c.pct}% da fábrica: o pedido espera a entrada ou a liberação da diretoria.`;
+  if (destino === 'ajustes' && !o.termo) return `Falta o termo de entrega para sair de ${ROTULO_ETAPA_POS[o.etapa]}.`;
+  return '';
 }
 
 /** Data em que a obra entra no funil de pós-obra (60 dias depois do termo). */

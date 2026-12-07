@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from 'react';
 import { OBRAS_EXEMPLO } from './exemplo';
 import { proximaEtapa } from './logic';
-import type { Obra, SituacaoAmbiente, TermoEntrega } from './schemas';
+import type { EtapaPos, Obra, SituacaoAmbiente, TermoEntrega } from './schemas';
 
 let obras: readonly Obra[] = OBRAS_EXEMPLO;
 const ouvintes = new Set<() => void>();
@@ -30,6 +30,10 @@ export function useObras(): readonly Obra[] {
 
 export function useObra(id: string | undefined): Obra | undefined {
   return useObras().find((o) => o.id === id);
+}
+
+export function moverPara(id: string, etapa: EtapaPos): void {
+  trocar(id, (o) => (o.etapa === etapa ? o : { ...o, etapa, diasNaEtapa: 0 }));
 }
 
 export function avancarEtapa(id: string): void {
