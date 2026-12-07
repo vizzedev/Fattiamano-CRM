@@ -3,7 +3,7 @@
  * Título: Pós-venda › Funil › Visão em tabela das obras, no mesmo desenho da tabela do funil comercial
  * BREX:   FTT-00-00-00-022A
  */
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Eye } from 'lucide-react';
 import { brl } from '@/lib/formato';
 import { ETAPAS_POS, PROXIMO_PASSO_POS, ROTULO_ETAPA_POS, SLA_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
@@ -20,11 +20,13 @@ interface Props {
 function Linha({ o, mover }: { readonly o: Obra; readonly mover: Props['mover'] }) {
   const s = situacaoDaObra(o);
   const abrir = `/pos-venda/obras/${o.id}`;
+  const { pathname, search } = useLocation();
+  const de = { de: `${pathname}${search}` };
   return (
     <tr className="border-t border-borda">
       <td className={TD}>
         <p className="text-[11px] text-texto-suave"><span className="font-mono">{o.codigo}</span> · Planejados</p>
-        <Link to={abrir} className="font-semibold hover:text-primaria">{o.cliente}</Link>
+        <Link to={abrir} state={de} className="font-semibold hover:text-primaria">{o.cliente}</Link>
         <p className="text-xs text-texto-suave">{o.cidade} · Vendedor(a): {o.vendedora}</p>
       </td>
       <td className={TD}>
@@ -36,7 +38,7 @@ function Linha({ o, mover }: { readonly o: Obra; readonly mover: Props['mover'] 
       <td className={`${TD} font-semibold tabular-nums`}>{brl(o.valorContrato)}</td>
       <td className={TD}><p className="text-sm">{PROXIMO_PASSO_POS[o.etapa] ?? '—'}</p><p className="text-xs text-texto-suave">{quemCuida(o)}</p></td>
       <td className={TD}><span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${TOM_SITUACAO[s.tom]}`}>{s.texto}</span></td>
-      <td className={TD}><Link to={abrir} aria-label="Abrir obra" title="Abrir obra" className="inline-flex rounded-md p-1.5 text-texto-suave hover:bg-borda/60"><Eye size={16} aria-hidden /></Link></td>
+      <td className={TD}><Link to={abrir} state={de} aria-label="Abrir obra" title="Abrir obra" className="inline-flex rounded-md p-1.5 text-texto-suave hover:bg-borda/60"><Eye size={16} aria-hidden /></Link></td>
     </tr>
   );
 }

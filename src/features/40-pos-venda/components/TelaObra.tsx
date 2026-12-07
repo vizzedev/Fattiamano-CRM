@@ -1,72 +1,109 @@
 /**
  * DMC:    FTT-40-20-10-400A
- * Título: Pós-venda › Obra › Ficha da obra no pós-venda (resumo, fábrica, montagem e entrega)
+ * Título: Pós-venda › Obra › Tela da obra em tela cheia, no mesmo desenho da tela do negócio comercial
  * BREX:   FTT-00-00-00-022A
+ *
+ * Volta para o funil com os filtros de onde veio; nome grande com tipo, etapa e código; próximo passo à
+ * mão; trilha das etapas com confirmação; destaques; à esquerda fábrica e montagem, à direita pessoas,
+ * pagamento e entrega.
  */
-import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { brl, data } from '@/lib/formato';
-import { cobertura, proximaEtapa } from '../logic';
-import { ROTULO_ETAPA_POS, type Obra } from '../schemas';
-import { avancarEtapa, useObra } from '../store';
+import { Botao, Etiqueta } from '@/components/ui';
+import { checarMovimento, proximaEtapa } from '../logic';
+import { PROXIMO_PASSO_POS, ROTULO_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
+import { moverPara, useObra } from '../store';
 import { AvisoExemplo } from './AvisoExemplo';
+import { DestaquesObra, ResumoObra } from './DestaquesObra';
 import { EntregaPosObra } from './EntregaPosObra';
 import { MontagemAmbientes } from './MontagemAmbientes';
 import { PedidosFabrica } from './PedidosFabrica';
+import { situacaoDaObra, TOM_SITUACAO } from './situacao';
+import { TrilhaObra } from './TrilhaObra';
 
-function Numero({ rotulo, valor, detalhe }: { readonly rotulo: string; readonly valor: string; readonly detalhe?: string }) {
+/** "← Funil do pós-venda" volta para de onde a pessoa veio (o funil com os filtros). */
+function origemDaVolta(estado: unknown): string {
+  const de: unknown = typeof estado === 'object' && estado !== null ? Reflect.get(estado, 'de') : undefined;
+  return typeof de === 'string' && de.startsWith('/pos-venda') ? de : '/pos-venda';
+}
+
+function Cabecalho({ obra, aoAvancar }: { readonly obra: Obra; readonly aoAvancar: () => void }) {
+  const s = situacaoDaObra(obra);
+  const passo = PROXIMO_PASSO_POS[obra.etapa];
   return (
-    <div className="clay min-w-0 rounded-2xl px-4 py-3">
-      <p className="text-[11px] font-semibold tracking-wide text-texto-suave uppercase">{rotulo}</p>
-      <p className="mt-0.5 text-lg font-semibold tabular-nums">{valor}</p>
-      {detalhe ? <p className="text-xs text-texto-suave">{detalhe}</p> : null}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-texto-suave">
+          <Etiqueta tom="primaria">Planejados</Etiqueta>
+          <span>{ROTULO_ETAPA_POS[obra.etapa]}</span>
+          <span aria-hidden>·</span>
+          <span className="font-mono">{obra.codigo}</span>
+        </p>
+        <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance">{obra.cliente}</h1>
+        <p className="mt-2.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${TOM_SITUACAO[s.tom]}`}><span aria-hidden className="size-1.5 rounded-full bg-current" />{s.texto}</span></p>
+      </div>
+      {passo ? (
+        <button type="button" onClick={aoAvancar} className="flex w-64 items-center justify-between gap-2 rounded-xl bg-primaria-suave px-3 py-2 text-left text-[13px] font-semibold text-primaria-escura transition-colors hover:bg-primaria hover:text-white active:translate-y-px">
+          {passo}<ArrowRight size={14} aria-hidden className="shrink-0" />
+        </button>
+      ) : null}
+    </header>
+  );
+}
+
+function ConfirmarEtapa({ de, para, aoConfirmar, aoCancelar }: { readonly de: EtapaPos; readonly para: EtapaPos; readonly aoConfirmar: () => void; readonly aoCancelar: () => void }) {
+  return (
+    <div role="alertdialog" aria-label="Confirmar mudança de etapa" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-alerta/10 p-3 text-sm">
+      <p>Mover de <strong>{ROTULO_ETAPA_POS[de]}</strong> para <strong>{ROTULO_ETAPA_POS[para]}</strong>?</p>
+      <span className="flex gap-2">
+        <Botao variante="secundario" className="h-9" onClick={aoCancelar}>Cancelar</Botao>
+        <Botao className="h-9" onClick={aoConfirmar}>Mover</Botao>
+      </span>
     </div>
   );
 }
 
-function Cabecalho({ obra }: { readonly obra: Obra }) {
-  const seguinte = proximaEtapa(obra.etapa);
+function Corpo({ obra }: { readonly obra: Obra }) {
+  const [aviso, setAviso] = useState('');
+  const [destino, setDestino] = useState<EtapaPos | null>(null);
+  function escolher(etapa: EtapaPos) {
+    if (etapa === obra.etapa) { setDestino(null); return; }
+    const motivo = checarMovimento(obra, etapa);
+    setAviso(motivo);
+    setDestino(motivo ? null : etapa);
+  }
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0">
-        <Link to="/pos-venda" className="inline-flex items-center gap-1 text-xs text-texto-suave hover:text-primaria"><ArrowLeft size={13} aria-hidden /> Funil do pós-venda</Link>
-        <h1 className="mt-1 text-xl font-semibold">{obra.cliente}</h1>
-        <p className="text-sm text-texto-suave"><span className="font-mono">{obra.codigo}</span> · {obra.cidade} · vendedora {obra.vendedora} · projetista {obra.projetista}{obra.arquiteto ? ` · ${obra.arquiteto}` : ''}</p>
+    <>
+      <Cabecalho obra={obra} aoAvancar={() => escolher(proximaEtapa(obra.etapa))} />
+      <TrilhaObra etapa={obra.etapa} aoEscolher={escolher} />
+      {destino ? <ConfirmarEtapa de={obra.etapa} para={destino} aoCancelar={() => setDestino(null)} aoConfirmar={() => { moverPara(obra.id, destino); setDestino(null); }} /> : null}
+      {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
+      <DestaquesObra obra={obra} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <PedidosFabrica obra={obra} />
+          <MontagemAmbientes obra={obra} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <ResumoObra obra={obra} />
+          <EntregaPosObra obra={obra} />
+        </div>
       </div>
-      <div className="flex flex-col items-start gap-1.5 sm:items-end">
-        <span className="rounded-full bg-petroleo/15 px-3 py-1 text-xs font-semibold text-petroleo">{ROTULO_ETAPA_POS[obra.etapa]}</span>
-        {seguinte !== obra.etapa ? (
-          <button type="button" onClick={() => avancarEtapa(obra.id)} className="clay-primario inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold">
-            Passar para {ROTULO_ETAPA_POS[seguinte]} <ArrowRight size={13} aria-hidden />
-          </button>
-        ) : null}
-      </div>
-    </header>
+    </>
   );
 }
 
 export function TelaObra() {
   const { id } = useParams();
+  const volta = origemDaVolta(useLocation().state);
   const obra = useObra(id);
-  if (!obra) {
-    return <section className="clay mx-auto max-w-3xl rounded-3xl p-6"><h1 className="text-lg font-semibold">Obra não encontrada</h1><Link to="/pos-venda" className="text-sm text-primaria">Voltar ao funil</Link></section>;
-  }
-  const c = cobertura(obra);
+  if (!obra) return <p className="text-texto-suave">Obra não encontrada. <Link className="text-primaria underline" to="/pos-venda">Voltar ao funil</Link></p>;
   return (
-    <section className="flex flex-col gap-4">
-      <Cabecalho obra={obra} />
+    <section className="flex w-full flex-col gap-5">
+      <Link to={volta} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Funil do pós-venda</Link>
       <AvisoExemplo />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Numero rotulo="Contrato" valor={brl(obra.valorContrato)} detalhe={`assinado ${data(obra.assinadoEm)}`} />
-        <Numero rotulo="Entrada" valor={brl(obra.entrada)} detalhe={`${obra.entradaPagas} de ${obra.entradaVezes} parcela${obra.entradaVezes === 1 ? '' : 's'} paga${obra.entradaPagas === 1 ? '' : 's'}`} />
-        <Numero rotulo="Custo de fábrica" valor={brl(obra.custoFabrica)} detalhe={`entrada cobre ${c.pct}%`} />
-        <Numero rotulo="Saldo do cliente" valor={brl(obra.valorContrato - obra.entrada)} detalhe={`${obra.saldoPagas} de ${obra.saldoVezes} parcelas pagas`} />
-      </div>
-      <PedidosFabrica obra={obra} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <MontagemAmbientes obra={obra} />
-        <EntregaPosObra obra={obra} />
-      </div>
+      <Corpo key={obra.id} obra={obra} />
     </section>
   );
 }
