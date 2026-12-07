@@ -33,11 +33,11 @@ export function useObra(id: string | undefined): Obra | undefined {
 }
 
 export function moverPara(id: string, etapa: EtapaPos): void {
-  trocar(id, (o) => (o.etapa === etapa ? o : { ...o, etapa, diasNaEtapa: 0 }));
+  trocar(id, (o) => (o.etapa === etapa ? o : { ...o, etapa, status: undefined, diasNaEtapa: 0 }));
 }
 
 export function avancarEtapa(id: string): void {
-  trocar(id, (o) => ({ ...o, etapa: proximaEtapa(o.etapa), diasNaEtapa: 0 }));
+  trocar(id, (o) => ({ ...o, etapa: proximaEtapa(o.etapa), status: undefined, diasNaEtapa: 0 }));
 }
 
 const SEGUINTE: Readonly<Record<SituacaoAmbiente, SituacaoAmbiente>> = {
@@ -62,4 +62,9 @@ export function registrarTermo(id: string, termo: TermoEntrega): void {
 
 export function marcarPosObra(id: string, indice: number): void {
   trocar(id, (o) => ({ ...o, posObra: o.posObra.map((p, i) => (i === indice ? { ...p, feito: !p.feito } : p)) }));
+}
+
+/** Muda o status da obra dentro da etapa (colunas do workspace da etapa). */
+export function mudarStatus(id: string, status: string): void {
+  trocar(id, (o) => ({ ...o, status }));
 }

@@ -116,6 +116,8 @@ export interface Obra {
   readonly projetista: string;
   readonly arquiteto?: string;
   readonly etapa: EtapaPos;
+  /** Status dentro da etapa (faixas.ts); sem ele, o primeiro da etapa. */
+  readonly status?: string | undefined;
   readonly diasNaEtapa: number;
   readonly assinadoEm: string;
   readonly valorContrato: number;

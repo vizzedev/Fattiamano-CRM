@@ -7,6 +7,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { sobDemanda } from '@/lib/sobDemanda';
 
 const TelaFunilPos = sobDemanda(() => import('./components/TelaFunilPos').then((m) => m.TelaFunilPos));
+const TelaEtapaPos = sobDemanda(() => import('./components/TelaEtapaPos').then((m) => m.TelaEtapaPos));
 const TelaObra = sobDemanda(() => import('./components/TelaObra').then((m) => m.TelaObra));
 const TelaMontadores = sobDemanda(() => import('./components/TelaMontadores').then((m) => m.TelaMontadores));
 const TelaSaldoFabrica = sobDemanda(() => import('./components/TelaSaldoFabrica').then((m) => m.TelaSaldoFabrica));
@@ -15,6 +16,7 @@ export function RotasPosVenda() {
   return (
     <Routes>
       <Route index element={<TelaFunilPos />} />
+      <Route path="etapa/:etapa" element={<TelaEtapaPos />} />
       <Route path="obras/:id" element={<TelaObra />} />
       <Route path="montadores" element={<TelaMontadores />} />
       <Route path="fabrica" element={<TelaSaldoFabrica />} />

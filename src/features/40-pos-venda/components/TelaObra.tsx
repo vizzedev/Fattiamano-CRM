@@ -12,7 +12,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Botao, Etiqueta } from '@/components/ui';
 import { checarMovimento, proximaEtapa } from '../logic';
-import { PROXIMO_PASSO_POS, ROTULO_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
+import { ETAPAS_POS, PROXIMO_PASSO_POS, ROTULO_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
 import { moverPara, useObra } from '../store';
 import { AvisoExemplo } from './AvisoExemplo';
 import { DestaquesObra, ResumoObra } from './DestaquesObra';
@@ -22,10 +22,12 @@ import { PedidosFabrica } from './PedidosFabrica';
 import { situacaoDaObra, TOM_SITUACAO } from './situacao';
 import { TrilhaObra } from './TrilhaObra';
 
-/** "← Funil do pós-venda" volta para de onde a pessoa veio (o funil com os filtros). */
-function origemDaVolta(estado: unknown): string {
+/** "← Funil do pós-venda" (ou a etapa) volta para de onde a pessoa veio, com os filtros. */
+function origemDaVolta(estado: unknown): { readonly para: string; readonly rotulo: string } {
   const de: unknown = typeof estado === 'object' && estado !== null ? Reflect.get(estado, 'de') : undefined;
-  return typeof de === 'string' && de.startsWith('/pos-venda') ? de : '/pos-venda';
+  if (typeof de !== 'string' || !de.startsWith('/pos-venda')) return { para: '/pos-venda', rotulo: 'Funil do pós-venda' };
+  const etapa = ETAPAS_POS.find((e) => de.startsWith(`/pos-venda/etapa/${e}`));
+  return { para: de, rotulo: etapa ? ROTULO_ETAPA_POS[etapa] : 'Funil do pós-venda' };
 }
 
 function Cabecalho({ obra, aoAvancar }: { readonly obra: Obra; readonly aoAvancar: () => void }) {
@@ -101,7 +103,7 @@ export function TelaObra() {
   if (!obra) return <p className="text-texto-suave">Obra não encontrada. <Link className="text-primaria underline" to="/pos-venda">Voltar ao funil</Link></p>;
   return (
     <section className="flex w-full flex-col gap-5">
-      <Link to={volta} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Funil do pós-venda</Link>
+      <Link to={volta.para} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {volta.rotulo}</Link>
       <AvisoExemplo />
       <Corpo key={obra.id} obra={obra} />
     </section>

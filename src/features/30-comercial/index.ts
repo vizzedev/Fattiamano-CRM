@@ -16,3 +16,4 @@ export { Avatar } from './00-base/components/Avatar';
 export { useAteOFundo } from './10-funil/useAteOFundo';
 export { useRolarQuadro } from './10-funil/useRolarQuadro';
 export type { Visao } from './10-funil/logic';
+export { abrirEtapa, entrarNaPagina, fecharEtapa, sairDaPagina, useEntrouPorTransicao, type Sentido } from './10-funil/transicao';
