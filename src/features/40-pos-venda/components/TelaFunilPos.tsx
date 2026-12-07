@@ -7,11 +7,13 @@
  * quadro arrastável: a obra anda uma etapa por vez, com confirmação, e a coluna recusa o que a regra barra.
  */
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { brl } from '@/lib/formato';
 import { useContagem } from '@/lib/useContagem';
-import { colunaComPrevia, FiltroPessoas, LinhaDeFiltros, naOrdemDaPrevia, QuadroArrastavel, SeletorVisao, useAteOFundo, useRolarQuadro, type Previa, type Visao } from '@/features/30-comercial';
+import { colunaComPrevia, FiltroPessoas, LinhaDeFiltros, naOrdemDaPrevia, QuadroArrastavel, SeletorVisao, useAteOFundo, useRolarQuadro, type Previa } from '@/features/30-comercial';
+import { abrirEtapa, useEntrouPorTransicao } from '@/features/30-comercial';
+import { useFiltroPos } from '../useFiltroPos';
 import { checarMovimento, parada, proximaEtapa } from '../logic';
 import { ETAPAS_POS, ROTULO_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
 import { moverPara, useObras } from '../store';
@@ -41,21 +43,6 @@ function BarraPos({ emObra, paradas }: { readonly emObra: number; readonly parad
   );
 }
 
-/** Pessoas e visão no endereço: voltar e recarregar não perdem o filtro. */
-function useFiltroPos() {
-  const [params, setParams] = useSearchParams();
-  const pessoas = params.getAll('pessoa');
-  const visao: Visao = params.get('visao') === 'tabela' ? 'tabela' : 'kanban';
-  const mudar = (novo: { readonly pessoas?: readonly string[]; readonly visao?: Visao }) => {
-    const p = new URLSearchParams();
-    for (const pessoa of novo.pessoas ?? pessoas) p.append('pessoa', pessoa);
-    const v = novo.visao ?? visao;
-    if (v === 'tabela') p.set('visao', v);
-    setParams(p, { replace: true });
-  };
-  return { pessoas, visao, mudar };
-}
-
 function ArrastePos({ obras, mover, children }: { readonly obras: readonly Obra[]; readonly mover: (id: string, e: EtapaPos) => void; readonly children: (previa: Previa | null) => ReactNode }) {
   const achar = (id: string) => obras.find((o) => o.id === id);
   const motivo = (id: string, alvo: string) => { const o = achar(id); const e = etapaDoAlvo(alvo); return o && e && o.etapa !== e ? checarMovimento(o, e) : ''; };
@@ -73,6 +60,8 @@ export function TelaFunilPos() {
   const obras = useObras();
   const filtro = useFiltroPos();
   const quadro = useRef<HTMLDivElement>(null);
+  const navegar = useNavigate();
+  const semEntrada = useEntrouPorTransicao();
   const [aviso, setAviso] = useState('');
   const visiveis = useMemo(() => obras.filter((o) => filtro.pessoas.length === 0 || filtro.pessoas.some((p) => p === o.vendedora || p === o.projetista)), [obras, filtro.pessoas]);
   const pessoas = [...new Set(obras.flatMap((o) => [o.vendedora, o.projetista]))].sort();
@@ -87,10 +76,12 @@ export function TelaFunilPos() {
     setAviso(motivo);
     if (!motivo) moverPara(id, etapa);
   }
+  const endereco = (e: EtapaPos) => `/pos-venda/etapa/${e}${filtro.busca}`;
+  const abrir = (e: EtapaPos, pilula: HTMLElement) => void abrirEtapa(pilula, () => void navegar(endereco(e)));
   const avancar = (id: string) => { const o = obras.find((x) => x.id === id); if (o) mover(id, proximaEtapa(o.etapa)); };
 
   return (
-    <section data-funil className="flex flex-col gap-4">
+    <section data-funil className={`flex flex-col gap-4 ${semEntrada ? 'sem-entrada-dupla' : ''}`}>
       <BarraPos emObra={ativas.reduce((s, o) => s + o.valorContrato, 0)} paradas={ativas.filter(parada).length} />
       <LinhaDeFiltros>
         <FiltroPessoas escolhidas={filtro.pessoas} mudar={(p) => filtro.mudar({ pessoas: p })} pessoas={pessoas} travado={false} />
@@ -102,7 +93,7 @@ export function TelaFunilPos() {
       {filtro.visao === 'tabela' ? <TabelaPos obras={visiveis} mover={mover} /> : (
         <ArrastePos obras={visiveis} mover={mover}>
           {(previa) => (<div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
-            {ETAPAS_POS.map((e, i) => <ColunaPos key={e} numero={i + 1} etapa={e} obras={daColuna(visiveis, e, previa)} avancar={avancar} />)}
+            {ETAPAS_POS.map((e, i) => <ColunaPos key={e} numero={i + 1} etapa={e} obras={daColuna(visiveis, e, previa)} avancar={avancar} endereco={endereco(e)} abrir={abrir} />)}
           </div>)}
         </ArrastePos>
       )}
