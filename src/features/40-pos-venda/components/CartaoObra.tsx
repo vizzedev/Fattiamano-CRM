@@ -7,7 +7,7 @@
  * o botão do próximo passo. Clique em qualquer parte abre a obra; arrastável dentro do quadro.
  */
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CalendarDays, Compass } from 'lucide-react';
 import { acabouDeArrastar, Avatar, useCartaoArrastavel } from '@/features/30-comercial';
 import { brlCurto, data } from '@/lib/formato';
@@ -34,17 +34,22 @@ const INTERATIVO = 'a, button, select, input, textarea';
 
 function useAbrir(id: string) {
   const navegar = useNavigate();
-  const ir = () => void navegar(`/pos-venda/obras/${id}`);
+  const { pathname, search } = useLocation();
+  const destino = `/pos-venda/obras/${id}`;
+  const estado = { de: `${pathname}${search}` };
+  const ir = () => void navegar(destino, { state: estado });
   const aoClicar = (e: MouseEvent<HTMLElement>) => {
     const alvo = e.target instanceof Element ? e.target : null;
     if (!alvo || alvo.closest(INTERATIVO) || acabouDeArrastar() || window.getSelection()?.toString()) return;
     ir();
   };
   const aoTeclar = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Enter' && e.target === e.currentTarget) ir(); };
-  return { aoClicar, aoTeclar };
+  return { destino, estado, aoClicar, aoTeclar };
 }
 
-function Corpo({ obra, avancar }: { readonly obra: Obra; readonly avancar?: (id: string) => void }) {
+interface PropsCorpo { readonly obra: Obra; readonly avancar?: (id: string) => void; readonly para?: { readonly destino: string; readonly estado: { readonly de: string } } }
+
+function Corpo({ obra, avancar, para }: PropsCorpo) {
   const s = situacaoDaObra(obra);
   const passo = PROXIMO_PASSO_POS[obra.etapa];
   const quem = quemCuida(obra);
@@ -54,7 +59,9 @@ function Corpo({ obra, avancar }: { readonly obra: Obra; readonly avancar?: (id:
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${TOM_SITUACAO[s.tom]}`}><span aria-hidden className="size-1.5 rounded-full bg-current" />{s.texto}</span>
         <span className="font-mono text-[10px] text-texto-suave opacity-0 transition-opacity duration-200 group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100">{obra.codigo}</span>
       </div>
-      <h3 className="mt-2.5 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-texto">{obra.cliente}</h3>
+      <h3 className="mt-2.5 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-texto">
+        {para ? <Link to={para.destino} state={para.estado} tabIndex={-1} className="hover:text-primaria">{obra.cliente}</Link> : obra.cliente}
+      </h3>
       <p className="mt-0.5 truncate text-xs text-texto-suave">Planejados · {brlCurto(obra.valorContrato)}</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-suave"><Selos obra={obra} /></span>
@@ -78,7 +85,7 @@ export function CartaoObra({ obra, avancar, escondido = false }: { readonly obra
   return (
     <article ref={prender} {...props} data-cartao={obra.id} tabIndex={0} onClick={abrir.aoClicar} onKeyDown={(e) => { abrir.aoTeclar(e); props.onKeyDown?.(e); }}
       className={`cartao-funil group/cartao clay cursor-pointer rounded-[1.25rem] p-3.5 outline-none ${escondido ? 'hidden' : estado} ${borda(obra)}`}>
-      <Corpo obra={obra} avancar={avancar} />
+      <Corpo obra={obra} avancar={avancar} para={abrir} />
     </article>
   );
 }

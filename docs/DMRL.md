@@ -267,10 +267,12 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-40-10-30-400A | Pós-venda › Funil › Coluna da etapa, no desenho da coluna do funil comercial | src/features/40-pos-venda/components/ColunaPos.tsx | nao-verificado |
 | FTT-40-10-40-400A | Pós-venda › Funil › Visão em tabela das obras | src/features/40-pos-venda/components/TabelaPos.tsx | nao-verificado |
 | FTT-40-10-50-400A | Pós-venda › Funil › Linha "Para fazer hoje" do pós-venda | src/features/40-pos-venda/components/ParaHojePos.tsx | nao-verificado |
-| FTT-40-20-10-400A | Pós-venda › Obra › Ficha da obra no pós-venda (resumo, fábrica, montagem e entrega) | src/features/40-pos-venda/components/TelaObra.tsx | nao-verificado |
+| FTT-40-20-10-400A | Pós-venda › Obra › Tela da obra em tela cheia, no desenho da tela do negócio comercial | src/features/40-pos-venda/components/TelaObra.tsx | nao-verificado |
 | FTT-40-20-20-400A | Pós-venda › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete | src/features/40-pos-venda/components/PedidosFabrica.tsx | nao-verificado |
 | FTT-40-20-30-400A | Pós-venda › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5) | src/features/40-pos-venda/components/MontagemAmbientes.tsx | nao-verificado |
 | FTT-40-20-40-400A | Pós-venda › Obra › Termo de entrega pelo celular (assinatura ou print do WhatsApp) e pós-obra | src/features/40-pos-venda/components/EntregaPosObra.tsx | nao-verificado |
+| FTT-40-20-50-400A | Pós-venda › Obra › Trilha das etapas da obra | src/features/40-pos-venda/components/TrilhaObra.tsx | nao-verificado |
+| FTT-40-20-60-400A | Pós-venda › Obra › Destaques e pessoas da obra | src/features/40-pos-venda/components/DestaquesObra.tsx | nao-verificado |
 | FTT-40-30-10-400A | Pós-venda › Montadores › Ambientes por equipe, agenda e o que cada equipe recebe no dia 5 | src/features/40-pos-venda/components/TelaMontadores.tsx | nao-verificado |
 | FTT-40-40-10-400A | Pós-venda › Fábrica › Saldo de cada cliente na fábrica e transferência com aprovação da diretoria | src/features/40-pos-venda/components/TelaSaldoFabrica.tsx | nao-verificado |
 | FTT-50-00-00-000A | Financeiro › Interface pública | src/features/50-financeiro/index.ts | nao-verificado |
