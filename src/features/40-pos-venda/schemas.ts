@@ -42,6 +42,19 @@ export const RESPONSAVEL_ETAPA_POS: Readonly<Record<EtapaPos, string>> = {
   finalizado: 'Diretoria',
 };
 
+/** Prazo combinado de cada etapa, em dias: passou disso, a obra aparece como parada. */
+export const SLA_ETAPA_POS: Readonly<Record<EtapaPos, number>> = {
+  aguardando_entrada: 30, medicao: 5, conferencia_pi: 3, implantacao: 2, producao: 30,
+  frete: 7, entrega: 2, montagem: 10, vistoria: 3, ajustes: 60, finalizado: 0,
+};
+
+/** O botão de próximo passo do cartão, por etapa (a última não tem). */
+export const PROXIMO_PASSO_POS: Readonly<Record<EtapaPos, string | null>> = {
+  aguardando_entrada: 'Confirmar entrada paga', medicao: 'Concluir medição', conferencia_pi: 'PI conferido',
+  implantacao: 'Pedido implantado', producao: 'Pedido despachado', frete: 'Mercadoria chegou', entrega: 'Descarga conferida',
+  montagem: 'Montagem concluída', vistoria: 'Termo assinado', ajustes: 'Encerrar a obra', finalizado: null,
+};
+
 export type SituacaoPedido = 'rascunho' | 'enviado' | 'confirmado' | 'producao' | 'despachado' | 'entregue';
 
 export const ROTULO_PEDIDO: Readonly<Record<SituacaoPedido, string>> = {

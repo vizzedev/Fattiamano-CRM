@@ -16,6 +16,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-07-funil-pos-venda',
+    data: '2026-12-07',
+    titulo: 'Funil do pós-venda no mesmo desenho do funil comercial',
+    itens: [
+      'Mesmas colunas, cartões, filtros de pessoas, Kanban ou Tabela e "Para fazer hoje"',
+      'Arraste a obra entre as etapas: anda uma etapa por vez e a coluna avisa quando a regra barra',
+      'Botão do próximo passo em cada cartão e aviso de obra parada pelo prazo de cada etapa',
+    ],
+  },
+  {
     id: '2026-12-06-pos-venda-exemplo',
     data: '2026-12-06',
     titulo: 'Pós-venda e financeiro: telas de exemplo para conferir',

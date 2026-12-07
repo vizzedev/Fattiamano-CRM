@@ -21,7 +21,7 @@ export const OBRAS_EXEMPLO: readonly Obra[] = [
   },
   {
     ...BASE, id: 'ex-02', codigo: 'PL-0138', cliente: 'Henrique e Lívia Prado', vendedora: 'Renata', projetista: 'Camila',
-    etapa: 'medicao', diasNaEtapa: 4, assinadoEm: '2026-11-21', valorContrato: 142_000, entrada: 63_900, entradaVezes: 1, entradaPagas: 1,
+    etapa: 'medicao', diasNaEtapa: 7, assinadoEm: '2026-11-21', valorContrato: 142_000, entrada: 63_900, entradaVezes: 1, entradaPagas: 1,
     saldoVezes: 6, saldoPagas: 0, custoFabrica: 58_700, pedidos: [],
     ambientes: [amb('Cozinha', 44_000), amb('Living', 28_000), amb('Suíte master', 31_500), amb('Lavanderia', 9_800)],
   },
@@ -64,7 +64,7 @@ export const OBRAS_EXEMPLO: readonly Obra[] = [
   },
   {
     ...BASE, id: 'ex-07', codigo: 'PL-0097', cliente: 'Rodrigo Siqueira', vendedora: 'Paula', projetista: 'Rafael',
-    etapa: 'vistoria', diasNaEtapa: 1, assinadoEm: '2026-08-28', valorContrato: 54_200, entrada: 24_400, entradaVezes: 2, entradaPagas: 2,
+    etapa: 'vistoria', diasNaEtapa: 5, assinadoEm: '2026-08-28', valorContrato: 54_200, entrada: 24_400, entradaVezes: 2, entradaPagas: 2,
     saldoVezes: 6, saldoPagas: 3, custoFabrica: 22_900,
     pedidos: [{ numero: 'F-22398', ambientes: ['Cozinha', 'Lavanderia'], custo: 22_900, situacao: 'entregue', implantadoEm: '2026-09-10' }],
     frete: { transportadora: 'Rápido MS', saida: '2026-11-03', previsao: '2026-11-07', chegada: '2026-11-06' },

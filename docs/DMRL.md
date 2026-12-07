@@ -231,6 +231,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-07-300A | Comercial › Funil › Movimento entre o funil e o workspace da etapa, e entre workspaces | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
 | FTT-30-10-08-300A | Comercial › Funil › Quadro de colunas que vai até o fim da tela | src/features/30-comercial/10-funil/useAteOFundo.ts | nao-verificado |
 | FTT-30-10-15-400A | Comercial › Funil › Coluna da etapa (cabeçalho que abre o workspace, SLA, cards) | src/features/30-comercial/10-funil/components/ColunaFunil.tsx | nao-verificado |
+| FTT-30-10-16-200A | Comercial › Funil › Pílula do cabeçalho das colunas | src/features/30-comercial/10-funil/components/pilula.ts | nao-verificado |
 | FTT-30-10-16-400A | Comercial › Funil › Motor de arraste dos cards (mouse, toque e teclado) no Funil e nos workspaces | src/features/30-comercial/10-funil/components/Arraste.tsx | nao-verificado |
 | FTT-30-10-25-400A | Comercial › Funil › Trilha do workspace ("← Funil comercial / Etapa") e atalho para as etapas vizinhas (também pelas setas do teclado) | src/features/30-comercial/10-funil/components/TrilhaEtapa.tsx | nao-verificado |
 | FTT-30-10-35-400A | Comercial › Funil › Coluna de status dentro do workspace da etapa | src/features/30-comercial/10-funil/components/ColunaStatus.tsx | nao-verificado |
@@ -260,8 +261,12 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-40-00-50-200A | Pós-venda › Filhas da mãe "Pós-venda" no menu | src/features/40-pos-venda/menu.ts | nao-verificado |
 | FTT-40-00-30-400A | Pós-venda › Rotas da área do pós-venda (fase 0, telas de exemplo) | src/features/40-pos-venda/RotasPosVenda.tsx | nao-verificado |
 | FTT-40-00-60-400A | Pós-venda › Base › Aviso de tela de exemplo (fase 0) | src/features/40-pos-venda/components/AvisoExemplo.tsx | nao-verificado |
-| FTT-40-10-10-400A | Pós-venda › Funil › Quadro do pós-venda por etapa (fase 0, dados de exemplo) | src/features/40-pos-venda/components/TelaFunilPos.tsx | nao-verificado |
-| FTT-40-10-20-400A | Pós-venda › Funil › Cartão da obra (cliente, valor e o número que importa na etapa) | src/features/40-pos-venda/components/CartaoObra.tsx | nao-verificado |
+| FTT-40-10-10-400A | Pós-venda › Funil › Quadro do pós-venda por etapa, no desenho do funil comercial (fase 0, exemplo) | src/features/40-pos-venda/components/TelaFunilPos.tsx | nao-verificado |
+| FTT-40-10-20-400A | Pós-venda › Funil › Cartão da obra, no desenho do cartão do funil comercial | src/features/40-pos-venda/components/CartaoObra.tsx | nao-verificado |
+| FTT-40-10-25-200A | Pós-venda › Funil › Situação curta da obra, quem cuida e a data da etapa | src/features/40-pos-venda/components/situacao.ts | nao-verificado |
+| FTT-40-10-30-400A | Pós-venda › Funil › Coluna da etapa, no desenho da coluna do funil comercial | src/features/40-pos-venda/components/ColunaPos.tsx | nao-verificado |
+| FTT-40-10-40-400A | Pós-venda › Funil › Visão em tabela das obras | src/features/40-pos-venda/components/TabelaPos.tsx | nao-verificado |
+| FTT-40-10-50-400A | Pós-venda › Funil › Linha "Para fazer hoje" do pós-venda | src/features/40-pos-venda/components/ParaHojePos.tsx | nao-verificado |
 | FTT-40-20-10-400A | Pós-venda › Obra › Ficha da obra no pós-venda (resumo, fábrica, montagem e entrega) | src/features/40-pos-venda/components/TelaObra.tsx | nao-verificado |
 | FTT-40-20-20-400A | Pós-venda › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete | src/features/40-pos-venda/components/PedidosFabrica.tsx | nao-verificado |
 | FTT-40-20-30-400A | Pós-venda › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5) | src/features/40-pos-venda/components/MontagemAmbientes.tsx | nao-verificado |
