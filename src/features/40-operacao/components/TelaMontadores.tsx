@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-30-10-400A
- * Título: Pós-venda › Montadores › Ambientes por equipe, agenda e o que cada equipe recebe no dia 5
+ * Título: Operação › Montadores › Ambientes por equipe, agenda e o que cada equipe recebe no dia 5
  * BREX:   FTT-00-00-00-022A
  */
 import { Link } from 'react-router-dom';
@@ -45,7 +45,7 @@ function Equipe({ nome, tarefas, hoje }: { readonly nome: string; readonly taref
         {tarefas.map(({ obra, a }) => (
           <li key={`${obra.id}-${a.nome}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
             <span className="min-w-0">
-              <Link to={`/pos-venda/obras/${obra.id}`} className="font-medium hover:text-primaria">{obra.cliente}</Link> · {a.nome}
+              <Link to={`/operacao/obras/${obra.id}`} className="font-medium hover:text-primaria">{obra.cliente}</Link> · {a.nome}
               <span className="block text-xs text-texto-suave"><CalendarDays size={11} aria-hidden className="inline" /> {a.agendadoPara ? data(a.agendadoPara) : 'sem data'}{a.concluidoEm ? ` · concluído ${data(a.concluidoEm)}` : ''}</span>
             </span>
             <span className="text-xs font-medium text-texto-suave">{ROTULO_AMBIENTE[a.situacao]}</span>

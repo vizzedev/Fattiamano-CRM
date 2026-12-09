@@ -1,14 +1,14 @@
 /**
  * DMC:    FTT-40-10-70-400A
- * Título: Pós-venda › Funil › Coluna de status dentro do workspace da etapa, no desenho do comercial
+ * Título: Operação › Funil › Coluna de status dentro do workspace da etapa, no desenho do comercial
  * BREX:   FTT-00-00-00-022A
  */
 import type { CSSProperties } from 'react';
 import { AvisoDeRecusa, classeDoAlvo, ContadorRolante, ListaComEspaco, useColunaAlvo } from '@/features/30-comercial';
-import type { FaixaPos } from '../faixas';
-import type { EtapaPos, Obra } from '../schemas';
+import type { FaixaOp } from '../faixas';
+import type { EtapaOp, Obra } from '../schemas';
 import { CartaoObra } from './CartaoObra';
-import { PASTEL_POS } from './ColunaPos';
+import { PASTEL_OP } from './ColunaOp';
 
 interface EstiloColuna extends CSSProperties {
   readonly '--col': number;
@@ -16,16 +16,16 @@ interface EstiloColuna extends CSSProperties {
 
 interface Props {
   readonly ordem: number;
-  readonly etapa: EtapaPos;
-  readonly faixa: FaixaPos;
+  readonly etapa: EtapaOp;
+  readonly faixa: FaixaOp;
   readonly obras: readonly Obra[];
   readonly avancar: (id: string) => void;
 }
 
-export function ColunaStatusPos({ ordem, etapa, faixa, obras, avancar }: Props) {
+export function ColunaStatusOp({ ordem, etapa, faixa, obras, avancar }: Props) {
   const idAlvo = `faixa:${faixa.id}`;
   const { prender, ...alvo } = useColunaAlvo(idAlvo);
-  const estilo: EstiloColuna = { backgroundColor: `var(--clay-${PASTEL_POS[etapa]})`, '--col': ordem };
+  const estilo: EstiloColuna = { backgroundColor: `var(--clay-${PASTEL_OP[etapa]})`, '--col': ordem };
   return (
     <section ref={prender} data-alvo={idAlvo} data-pag aria-label={`${faixa.rotulo}: ${obras.length}`} style={estilo}
       className={`coluna-quadro ${classeDoAlvo(alvo)} flex min-w-0 flex-col gap-2.5 rounded-[1.75rem] p-2.5 shadow-[inset_0_2px_4px_rgb(255_255_255/0.7)]`}>

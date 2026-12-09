@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
-import { AvisoExemplo } from '@/features/40-pos-venda';
+import { AvisoExemplo } from '@/features/40-operacao';
 import { brl } from '@/lib/formato';
 import { CATEGORIAS, mesesDe, resumoDoMes, type Lancamento } from '../lancamentos';
 import { nomeDoMes } from '../meses';

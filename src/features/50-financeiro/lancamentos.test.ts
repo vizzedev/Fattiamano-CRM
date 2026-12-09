@@ -4,7 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { describe, expect, it } from 'vitest';
-import type { Obra } from '@/features/40-pos-venda';
+import type { Obra } from '@/features/40-operacao';
 import { entradaQuitadaEm, gerarLancamentos, resumoDoMes, situacao } from './lancamentos';
 
 const OBRA: Obra = {

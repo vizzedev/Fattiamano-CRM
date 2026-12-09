@@ -1,6 +1,6 @@
 # Fattiamano CRM — guia para agentes
 
-**O que é:** CRM da Fattiamano (móveis planejados e soltos, Campo Grande/MS). Área 1: comercial, do lead ao contrato. Área 2: pós-venda e gestão (pedido à fábrica, levas, montagem, assistências, financeiro). Nível **N2** (MVP online).
+**O que é:** CRM da Fattiamano (móveis planejados e soltos, Campo Grande/MS). Área 1: comercial, do lead ao contrato. Área 2: operação e gestão (pedido à fábrica, levas, montagem, assistências, financeiro). Nível **N2** (MVP online).
 
 **Stack:** React 19 + Vite + Tailwind 4 + TanStack Query + Zod; Supabase (auto-hospedado no Coolify) para banco, login e arquivos; servidor Express (Node 22, porta 3000) que entrega o front, `/health` e `/config.js`.
 

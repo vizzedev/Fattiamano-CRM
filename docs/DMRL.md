@@ -252,34 +252,34 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-30-55-720A | Comercial › Negociação › Testes do pagamento fora do padrão (banco) | supabase/testes/95_pagamento_fora_do_padrao.sql | nao-verificado |
 | FTT-30-40-50-720A | Comercial › Clientes › Testes do endereço em partes (banco) | supabase/testes/92_endereco_em_partes.sql | nao-verificado |
 | FTT-30-00-10-360A | Comercial › Base › Ações do pagamento fora do padrão (pedir e decidir a aprovação) | src/features/30-comercial/00-base/acoes-excecao.ts | nao-verificado |
-| FTT-40-00-00-000A | Pós-venda › Interface pública | src/features/40-pos-venda/index.ts | nao-verificado |
-| FTT-40-00-10-200A | Pós-venda › Base › Etapas do pós-venda e a forma de uma obra (fase 0, sem banco) | src/features/40-pos-venda/schemas.ts | nao-verificado |
-| FTT-40-00-20-200A | Pós-venda › Base › Obras de exemplo da fase 0 (dados fictícios) | src/features/40-pos-venda/exemplo.ts | nao-verificado |
-| FTT-40-00-30-200A | Pós-venda › Base › Regras da obra: cobertura da entrada, saldo na fábrica, montagem e datas do dia 5 | src/features/40-pos-venda/logic.ts | nao-verificado |
-| FTT-40-00-30-700A | Pós-venda › Base › Testes das regras da obra | src/features/40-pos-venda/logic.test.ts | nao-verificado |
-| FTT-40-00-40-300A | Pós-venda › Base › Estado das telas de exemplo (só na memória do navegador) | src/features/40-pos-venda/store.ts | nao-verificado |
-| FTT-40-00-50-200A | Pós-venda › Filhas da mãe "Pós-venda" no menu | src/features/40-pos-venda/menu.ts | nao-verificado |
-| FTT-40-00-30-400A | Pós-venda › Rotas da área do pós-venda (fase 0, telas de exemplo) | src/features/40-pos-venda/RotasPosVenda.tsx | nao-verificado |
-| FTT-40-00-60-400A | Pós-venda › Base › Aviso de tela de exemplo (fase 0) | src/features/40-pos-venda/components/AvisoExemplo.tsx | nao-verificado |
-| FTT-40-10-10-400A | Pós-venda › Funil › Quadro do pós-venda por etapa, no desenho do funil comercial (fase 0, exemplo) | src/features/40-pos-venda/components/TelaFunilPos.tsx | nao-verificado |
-| FTT-40-10-20-400A | Pós-venda › Funil › Cartão da obra, no desenho do cartão do funil comercial | src/features/40-pos-venda/components/CartaoObra.tsx | nao-verificado |
-| FTT-40-10-25-200A | Pós-venda › Funil › Situação curta da obra, quem cuida e a data da etapa | src/features/40-pos-venda/components/situacao.ts | nao-verificado |
-| FTT-40-10-30-400A | Pós-venda › Funil › Coluna da etapa, no desenho da coluna do funil comercial | src/features/40-pos-venda/components/ColunaPos.tsx | nao-verificado |
-| FTT-40-10-40-400A | Pós-venda › Funil › Visão em tabela das obras | src/features/40-pos-venda/components/TabelaPos.tsx | nao-verificado |
-| FTT-40-10-50-400A | Pós-venda › Funil › Linha "Para fazer hoje" do pós-venda | src/features/40-pos-venda/components/ParaHojePos.tsx | nao-verificado |
-| FTT-40-10-60-400A | Pós-venda › Funil › Trilha do workspace da etapa | src/features/40-pos-venda/components/TrilhaEtapaPos.tsx | nao-verificado |
-| FTT-40-10-70-400A | Pós-venda › Funil › Coluna de status do workspace da etapa | src/features/40-pos-venda/components/ColunaStatusPos.tsx | nao-verificado |
-| FTT-40-10-80-400A | Pós-venda › Funil › Workspace da etapa (colunas por status ou tabela) | src/features/40-pos-venda/components/TelaEtapaPos.tsx | nao-verificado |
-| FTT-40-10-12-300A | Pós-venda › Funil › Filtro de pessoas e visão no endereço | src/features/40-pos-venda/useFiltroPos.ts | nao-verificado |
-| FTT-40-00-15-200A | Pós-venda › Base › Status de cada etapa (colunas do workspace) | src/features/40-pos-venda/faixas.ts | nao-verificado |
-| FTT-40-20-10-400A | Pós-venda › Obra › Tela da obra em tela cheia, no desenho da tela do negócio comercial | src/features/40-pos-venda/components/TelaObra.tsx | nao-verificado |
-| FTT-40-20-20-400A | Pós-venda › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete | src/features/40-pos-venda/components/PedidosFabrica.tsx | nao-verificado |
-| FTT-40-20-30-400A | Pós-venda › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5) | src/features/40-pos-venda/components/MontagemAmbientes.tsx | nao-verificado |
-| FTT-40-20-40-400A | Pós-venda › Obra › Termo de entrega pelo celular (assinatura ou print do WhatsApp) e pós-obra | src/features/40-pos-venda/components/EntregaPosObra.tsx | nao-verificado |
-| FTT-40-20-50-400A | Pós-venda › Obra › Trilha das etapas da obra | src/features/40-pos-venda/components/TrilhaObra.tsx | nao-verificado |
-| FTT-40-20-60-400A | Pós-venda › Obra › Destaques e pessoas da obra | src/features/40-pos-venda/components/DestaquesObra.tsx | nao-verificado |
-| FTT-40-30-10-400A | Pós-venda › Montadores › Ambientes por equipe, agenda e o que cada equipe recebe no dia 5 | src/features/40-pos-venda/components/TelaMontadores.tsx | nao-verificado |
-| FTT-40-40-10-400A | Pós-venda › Fábrica › Saldo de cada cliente na fábrica e transferência com aprovação da diretoria | src/features/40-pos-venda/components/TelaSaldoFabrica.tsx | nao-verificado |
+| FTT-40-00-00-000A | Operação › Interface pública | src/features/40-operacao/index.ts | nao-verificado |
+| FTT-40-00-10-200A | Operação › Base › Etapas da operação e a forma de uma obra (fase 0, sem banco) | src/features/40-operacao/schemas.ts | nao-verificado |
+| FTT-40-00-20-200A | Operação › Base › Obras de exemplo da fase 0 (dados fictícios) | src/features/40-operacao/exemplo.ts | nao-verificado |
+| FTT-40-00-30-200A | Operação › Base › Regras da obra: cobertura da entrada, saldo na fábrica, montagem e datas do dia 5 | src/features/40-operacao/logic.ts | nao-verificado |
+| FTT-40-00-30-700A | Operação › Base › Testes das regras da obra | src/features/40-operacao/logic.test.ts | nao-verificado |
+| FTT-40-00-40-300A | Operação › Base › Estado das telas de exemplo (só na memória do navegador) | src/features/40-operacao/store.ts | nao-verificado |
+| FTT-40-00-50-200A | Operação › Filhas da mãe "Operação" no menu | src/features/40-operacao/menu.ts | nao-verificado |
+| FTT-40-00-30-400A | Operação › Rotas da área da operação (fase 0, telas de exemplo) | src/features/40-operacao/RotasOperacao.tsx | nao-verificado |
+| FTT-40-00-60-400A | Operação › Base › Aviso de tela de exemplo (fase 0) | src/features/40-operacao/components/AvisoExemplo.tsx | nao-verificado |
+| FTT-40-10-10-400A | Operação › Funil › Quadro da operação por etapa, no desenho do funil comercial (fase 0, exemplo) | src/features/40-operacao/components/TelaFunilOp.tsx | nao-verificado |
+| FTT-40-10-20-400A | Operação › Funil › Cartão da obra, no desenho do cartão do funil comercial | src/features/40-operacao/components/CartaoObra.tsx | nao-verificado |
+| FTT-40-10-25-200A | Operação › Funil › Situação curta da obra, quem cuida e a data da etapa | src/features/40-operacao/components/situacao.ts | nao-verificado |
+| FTT-40-10-30-400A | Operação › Funil › Coluna da etapa, no desenho da coluna do funil comercial | src/features/40-operacao/components/ColunaOp.tsx | nao-verificado |
+| FTT-40-10-40-400A | Operação › Funil › Visão em tabela das obras | src/features/40-operacao/components/TabelaOp.tsx | nao-verificado |
+| FTT-40-10-50-400A | Operação › Funil › Linha "Para fazer hoje" da operação | src/features/40-operacao/components/ParaHojeOp.tsx | nao-verificado |
+| FTT-40-10-60-400A | Operação › Funil › Trilha do workspace da etapa | src/features/40-operacao/components/TrilhaEtapaOp.tsx | nao-verificado |
+| FTT-40-10-70-400A | Operação › Funil › Coluna de status do workspace da etapa | src/features/40-operacao/components/ColunaStatusOp.tsx | nao-verificado |
+| FTT-40-10-80-400A | Operação › Funil › Workspace da etapa (colunas por status ou tabela) | src/features/40-operacao/components/TelaEtapaOp.tsx | nao-verificado |
+| FTT-40-10-12-300A | Operação › Funil › Filtro de pessoas e visão no endereço | src/features/40-operacao/useFiltroOp.ts | nao-verificado |
+| FTT-40-00-15-200A | Operação › Base › Status de cada etapa (colunas do workspace) | src/features/40-operacao/faixas.ts | nao-verificado |
+| FTT-40-20-10-400A | Operação › Obra › Tela da obra em tela cheia, no desenho da tela do negócio comercial | src/features/40-operacao/components/TelaObra.tsx | nao-verificado |
+| FTT-40-20-20-400A | Operação › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete | src/features/40-operacao/components/PedidosFabrica.tsx | nao-verificado |
+| FTT-40-20-30-400A | Operação › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5) | src/features/40-operacao/components/MontagemAmbientes.tsx | nao-verificado |
+| FTT-40-20-40-400A | Operação › Obra › Termo de entrega pelo celular (assinatura ou print do WhatsApp) e pós-obra | src/features/40-operacao/components/EntregaPosObra.tsx | nao-verificado |
+| FTT-40-20-50-400A | Operação › Obra › Trilha das etapas da obra | src/features/40-operacao/components/TrilhaObra.tsx | nao-verificado |
+| FTT-40-20-60-400A | Operação › Obra › Destaques e pessoas da obra | src/features/40-operacao/components/DestaquesObra.tsx | nao-verificado |
+| FTT-40-30-10-400A | Operação › Montadores › Ambientes por equipe, agenda e o que cada equipe recebe no dia 5 | src/features/40-operacao/components/TelaMontadores.tsx | nao-verificado |
+| FTT-40-40-10-400A | Operação › Fábrica › Saldo de cada cliente na fábrica e transferência com aprovação da diretoria | src/features/40-operacao/components/TelaSaldoFabrica.tsx | nao-verificado |
 | FTT-50-00-00-000A | Financeiro › Interface pública | src/features/50-financeiro/index.ts | nao-verificado |
 | FTT-50-00-10-200A | Financeiro › Base › Lançamentos de exemplo a partir das obras (a receber, a pagar e as datas do dia 5) | src/features/50-financeiro/lancamentos.ts | nao-verificado |
 | FTT-50-00-10-700A | Financeiro › Base › Testes dos lançamentos de exemplo | src/features/50-financeiro/lancamentos.test.ts | nao-verificado |

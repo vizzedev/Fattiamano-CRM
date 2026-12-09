@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-20-10-400A
- * Título: Pós-venda › Obra › Tela da obra em tela cheia, no mesmo desenho da tela do negócio comercial
+ * Título: Operação › Obra › Tela da obra em tela cheia, no mesmo desenho da tela do negócio comercial
  * BREX:   FTT-00-00-00-022A
  *
  * Volta para o funil com os filtros de onde veio; nome grande com tipo, etapa e código; próximo passo à
@@ -12,7 +12,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Botao, Etiqueta } from '@/components/ui';
 import { checarMovimento, proximaEtapa } from '../logic';
-import { ETAPAS_POS, PROXIMO_PASSO_POS, ROTULO_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
+import { ETAPAS_OP, PROXIMO_PASSO_OP, ROTULO_ETAPA_OP, type EtapaOp, type Obra } from '../schemas';
 import { moverPara, useObra } from '../store';
 import { AvisoExemplo } from './AvisoExemplo';
 import { DestaquesObra, ResumoObra } from './DestaquesObra';
@@ -22,23 +22,23 @@ import { PedidosFabrica } from './PedidosFabrica';
 import { situacaoDaObra, TOM_SITUACAO } from './situacao';
 import { TrilhaObra } from './TrilhaObra';
 
-/** "← Funil do pós-venda" (ou a etapa) volta para de onde a pessoa veio, com os filtros. */
+/** "← Funil da operação" (ou a etapa) volta para de onde a pessoa veio, com os filtros. */
 function origemDaVolta(estado: unknown): { readonly para: string; readonly rotulo: string } {
   const de: unknown = typeof estado === 'object' && estado !== null ? Reflect.get(estado, 'de') : undefined;
-  if (typeof de !== 'string' || !de.startsWith('/pos-venda')) return { para: '/pos-venda', rotulo: 'Funil do pós-venda' };
-  const etapa = ETAPAS_POS.find((e) => de.startsWith(`/pos-venda/etapa/${e}`));
-  return { para: de, rotulo: etapa ? ROTULO_ETAPA_POS[etapa] : 'Funil do pós-venda' };
+  if (typeof de !== 'string' || !de.startsWith('/operacao')) return { para: '/operacao', rotulo: 'Funil da operação' };
+  const etapa = ETAPAS_OP.find((e) => de.startsWith(`/operacao/etapa/${e}`));
+  return { para: de, rotulo: etapa ? ROTULO_ETAPA_OP[etapa] : 'Funil da operação' };
 }
 
 function Cabecalho({ obra, aoAvancar }: { readonly obra: Obra; readonly aoAvancar: () => void }) {
   const s = situacaoDaObra(obra);
-  const passo = PROXIMO_PASSO_POS[obra.etapa];
+  const passo = PROXIMO_PASSO_OP[obra.etapa];
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-texto-suave">
           <Etiqueta tom="primaria">Planejados</Etiqueta>
-          <span>{ROTULO_ETAPA_POS[obra.etapa]}</span>
+          <span>{ROTULO_ETAPA_OP[obra.etapa]}</span>
           <span aria-hidden>·</span>
           <span className="font-mono">{obra.codigo}</span>
         </p>
@@ -54,10 +54,10 @@ function Cabecalho({ obra, aoAvancar }: { readonly obra: Obra; readonly aoAvanca
   );
 }
 
-function ConfirmarEtapa({ de, para, aoConfirmar, aoCancelar }: { readonly de: EtapaPos; readonly para: EtapaPos; readonly aoConfirmar: () => void; readonly aoCancelar: () => void }) {
+function ConfirmarEtapa({ de, para, aoConfirmar, aoCancelar }: { readonly de: EtapaOp; readonly para: EtapaOp; readonly aoConfirmar: () => void; readonly aoCancelar: () => void }) {
   return (
     <div role="alertdialog" aria-label="Confirmar mudança de etapa" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-alerta/10 p-3 text-sm">
-      <p>Mover de <strong>{ROTULO_ETAPA_POS[de]}</strong> para <strong>{ROTULO_ETAPA_POS[para]}</strong>?</p>
+      <p>Mover de <strong>{ROTULO_ETAPA_OP[de]}</strong> para <strong>{ROTULO_ETAPA_OP[para]}</strong>?</p>
       <span className="flex gap-2">
         <Botao variante="secundario" className="h-9" onClick={aoCancelar}>Cancelar</Botao>
         <Botao className="h-9" onClick={aoConfirmar}>Mover</Botao>
@@ -68,8 +68,8 @@ function ConfirmarEtapa({ de, para, aoConfirmar, aoCancelar }: { readonly de: Et
 
 function Corpo({ obra }: { readonly obra: Obra }) {
   const [aviso, setAviso] = useState('');
-  const [destino, setDestino] = useState<EtapaPos | null>(null);
-  function escolher(etapa: EtapaPos) {
+  const [destino, setDestino] = useState<EtapaOp | null>(null);
+  function escolher(etapa: EtapaOp) {
     if (etapa === obra.etapa) { setDestino(null); return; }
     const motivo = checarMovimento(obra, etapa);
     setAviso(motivo);
@@ -100,7 +100,7 @@ export function TelaObra() {
   const { id } = useParams();
   const volta = origemDaVolta(useLocation().state);
   const obra = useObra(id);
-  if (!obra) return <p className="text-texto-suave">Obra não encontrada. <Link className="text-primaria underline" to="/pos-venda">Voltar ao funil</Link></p>;
+  if (!obra) return <p className="text-texto-suave">Obra não encontrada. <Link className="text-primaria underline" to="/operacao">Voltar ao funil</Link></p>;
   return (
     <section className="flex w-full flex-col gap-5">
       <Link to={volta.para} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {volta.rotulo}</Link>

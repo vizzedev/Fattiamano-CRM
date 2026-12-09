@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-20-40-400A
- * Título: Pós-venda › Obra › Termo de entrega pelo celular (assinatura ou print do WhatsApp) e pós-obra
+ * Título: Operação › Obra › Termo de entrega pelo celular (assinatura ou print do WhatsApp) e pós-obra
  * BREX:   FTT-00-00-00-022A
  */
 import { useRef, useState, type PointerEvent } from 'react';
@@ -50,7 +50,7 @@ function Termo({ obra }: { readonly obra: Obra }) {
   if (obra.termo) {
     return <p className="flex items-center gap-1.5 text-sm text-sucesso"><CheckCircle2 size={16} aria-hidden /> Termo registrado em {data(obra.termo.em)} {obra.termo.forma === 'assinatura' ? 'com assinatura no celular' : 'com print do WhatsApp'}.</p>;
   }
-  const registrar = (forma: 'assinatura' | 'whatsapp') => registrarTermo(obra.id, { forma, em: hoje, por: 'Coordenação do pós-venda' });
+  const registrar = (forma: 'assinatura' | 'whatsapp') => registrarTermo(obra.id, { forma, em: hoje, por: 'Coordenação da operação' });
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-texto-suave">Na vistoria, o cliente confere cada ambiente (com as fotos da montagem) e aceita a entrega de um destes jeitos:</p>

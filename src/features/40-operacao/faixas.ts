@@ -1,21 +1,21 @@
 /**
  * DMC:    FTT-40-00-15-200A
- * Título: Pós-venda › Base › Status de cada etapa (colunas do workspace da etapa)
+ * Título: Operação › Base › Status de cada etapa (colunas do workspace da etapa)
  * BREX:   FTT-00-00-00-022A
  *
  * Como no comercial, cada etapa se abre em colunas por status. A obra entra na etapa no primeiro
  * status e anda entre eles por arraste; mudar de etapa continua sendo no funil.
  */
-import type { EtapaPos, Obra } from './schemas';
+import type { EtapaOp, Obra } from './schemas';
 
-export interface FaixaPos {
+export interface FaixaOp {
   readonly id: string;
   readonly rotulo: string;
 }
 
-const f = (id: string, rotulo: string): FaixaPos => ({ id, rotulo });
+const f = (id: string, rotulo: string): FaixaOp => ({ id, rotulo });
 
-export const FAIXAS_POS: Readonly<Record<EtapaPos, readonly FaixaPos[]>> = {
+export const FAIXAS_OP: Readonly<Record<EtapaOp, readonly FaixaOp[]>> = {
   aguardando_entrada: [f('aguardando', 'Aguardando pagamento'), f('parcial', 'Entrada em parte'), f('paga', 'Entrada paga')],
   medicao: [f('agendar', 'A agendar'), f('agendada', 'Agendada'), f('medida', 'Medida')],
   conferencia_pi: [f('conferir', 'A conferir'), f('conferindo', 'Conferindo'), f('conferido', 'Conferido')],
@@ -31,11 +31,11 @@ export const FAIXAS_POS: Readonly<Record<EtapaPos, readonly FaixaPos[]>> = {
 
 /** Status da obra dentro da etapa; sem um válido, o primeiro da etapa. */
 export function faixaDaObra(o: Obra): string {
-  const faixas = FAIXAS_POS[o.etapa];
+  const faixas = FAIXAS_OP[o.etapa];
   return faixas.find((x) => x.id === o.status)?.id ?? faixas[0]?.id ?? '';
 }
 
 export function rotuloDaFaixa(o: Obra): string {
   const id = faixaDaObra(o);
-  return FAIXAS_POS[o.etapa].find((x) => x.id === id)?.rotulo ?? '';
+  return FAIXAS_OP[o.etapa].find((x) => x.id === id)?.rotulo ?? '';
 }
