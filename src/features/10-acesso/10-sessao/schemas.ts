@@ -26,7 +26,7 @@ export const ROTULO_PAPEL: Readonly<Record<Papel, string>> = {
   projetista: 'Projetista',
   supervisao_tecnica: 'Gerente de projetos',
   financeiro: 'Financeiro',
-  coordenacao_pos_venda: 'Coordenação de pós-venda',
+  coordenacao_pos_venda: 'Coordenação da operação',
   montador: 'Montador',
 };
 
@@ -56,5 +56,5 @@ export const loginSchema = z.object({
 });
 export type DadosLogin = z.infer<typeof loginSchema>;
 
-export const AREAS = ['comercial', 'pos_venda', 'financeiro', 'administracao'] as const;
+export const AREAS = ['comercial', 'operacao', 'financeiro', 'administracao'] as const;
 export type Area = (typeof AREAS)[number];

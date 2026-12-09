@@ -3,7 +3,7 @@
  * Título: Núcleo › Layout › Menu em mães e filhas (área, seções da área e abas)
  * BREX:   FTT-00-00-00-022A
  *
- * Três níveis: a mãe é a área (Comercial até o fechamento, Pós-venda, Financeiro, Configurações);
+ * Três níveis: a mãe é a área (Comercial até o fechamento, Operação, Financeiro, Configurações);
  * as filhas são as seções da área; cada seção pode ter abas.
  */
 import type { LucideIcon } from 'lucide-react';

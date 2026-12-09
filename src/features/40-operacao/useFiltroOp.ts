@@ -1,13 +1,13 @@
 /**
  * DMC:    FTT-40-10-12-300A
- * Título: Pós-venda › Funil › Filtro de pessoas e visão guardados no endereço (funil e workspace da etapa)
+ * Título: Operação › Funil › Filtro de pessoas e visão guardados no endereço (funil e workspace da etapa)
  * BREX:   FTT-00-00-00-022A
  */
 import { useSearchParams } from 'react-router-dom';
 import type { Visao } from '@/features/30-comercial';
 
 /** Pessoas e visão no endereço: voltar e recarregar não perdem o filtro. */
-export function useFiltroPos() {
+export function useFiltroOp() {
   const [params, setParams] = useSearchParams();
   const pessoas = params.getAll('pessoa');
   const visao: Visao = params.get('visao') === 'tabela' ? 'tabela' : 'kanban';

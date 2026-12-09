@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-00-40-300A
- * Título: Pós-venda › Base › Estado das telas de exemplo (só na memória do navegador)
+ * Título: Operação › Base › Estado das telas de exemplo (só na memória do navegador)
  * BREX:   FTT-00-00-00-022A
  *
  * Fase 0: avançar etapa, marcar ambiente e registrar termo mudam só esta aba do navegador.
@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from 'react';
 import { OBRAS_EXEMPLO } from './exemplo';
 import { proximaEtapa } from './logic';
-import type { EtapaPos, Obra, SituacaoAmbiente, TermoEntrega } from './schemas';
+import type { EtapaOp, Obra, SituacaoAmbiente, TermoEntrega } from './schemas';
 
 let obras: readonly Obra[] = OBRAS_EXEMPLO;
 const ouvintes = new Set<() => void>();
@@ -32,7 +32,7 @@ export function useObra(id: string | undefined): Obra | undefined {
   return useObras().find((o) => o.id === id);
 }
 
-export function moverPara(id: string, etapa: EtapaPos): void {
+export function moverPara(id: string, etapa: EtapaOp): void {
   trocar(id, (o) => (o.etapa === etapa ? o : { ...o, etapa, status: undefined, diasNaEtapa: 0 }));
 }
 

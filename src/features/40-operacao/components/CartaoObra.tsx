@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-10-20-400A
- * Título: Pós-venda › Funil › Cartão da obra, no mesmo desenho do cartão do funil comercial
+ * Título: Operação › Funil › Cartão da obra, no mesmo desenho do cartão do funil comercial
  * BREX:   FTT-00-00-00-022A
  *
  * Situação da etapa no alto, código no hover, cliente, tipo e valor, selos com ícone, quem cuida e
@@ -12,7 +12,7 @@ import { AlertTriangle, ArrowRight, CalendarDays, Compass } from 'lucide-react';
 import { acabouDeArrastar, Avatar, useCartaoArrastavel } from '@/features/30-comercial';
 import { brlCurto, data } from '@/lib/formato';
 import { parada } from '../logic';
-import { PROXIMO_PASSO_POS, RESPONSAVEL_ETAPA_POS, SLA_ETAPA_POS, type Obra } from '../schemas';
+import { PROXIMO_PASSO_OP, RESPONSAVEL_ETAPA_OP, SLA_ETAPA_OP, type Obra } from '../schemas';
 import { quemCuida, situacaoDaObra, TOM_SITUACAO, dataDaEtapa } from './situacao';
 
 function Selo({ icone, texto, titulo, tom = '' }: { readonly icone: ReactNode; readonly texto: string; readonly titulo: string; readonly tom?: string }) {
@@ -25,7 +25,7 @@ function Selos({ obra }: { readonly obra: Obra }) {
     <>
       {quando ? <Selo icone={<CalendarDays size={13} aria-hidden />} texto={data(quando.data).slice(0, 5)} titulo={`${quando.rotulo} ${data(quando.data)}`} /> : null}
       {obra.arquiteto ? <Selo icone={<Compass size={13} aria-hidden />} texto={obra.arquiteto} titulo={`Arquiteto: ${obra.arquiteto}`} /> : null}
-      {parada(obra) ? <Selo icone={<AlertTriangle size={13} aria-hidden />} texto={`${obra.diasNaEtapa}d parada`} titulo={`Parada há ${obra.diasNaEtapa} dias; o prazo da etapa é ${SLA_ETAPA_POS[obra.etapa]} dias`} tom="font-semibold text-erro" /> : null}
+      {parada(obra) ? <Selo icone={<AlertTriangle size={13} aria-hidden />} texto={`${obra.diasNaEtapa}d parada`} titulo={`Parada há ${obra.diasNaEtapa} dias; o prazo da etapa é ${SLA_ETAPA_OP[obra.etapa]} dias`} tom="font-semibold text-erro" /> : null}
     </>
   );
 }
@@ -35,7 +35,7 @@ const INTERATIVO = 'a, button, select, input, textarea';
 function useAbrir(id: string) {
   const navegar = useNavigate();
   const { pathname, search } = useLocation();
-  const destino = `/pos-venda/obras/${id}`;
+  const destino = `/operacao/obras/${id}`;
   const estado = { de: `${pathname}${search}` };
   const ir = () => void navegar(destino, { state: estado });
   const aoClicar = (e: MouseEvent<HTMLElement>) => {
@@ -51,7 +51,7 @@ interface PropsCorpo { readonly obra: Obra; readonly avancar?: (id: string) => v
 
 function Corpo({ obra, avancar, para }: PropsCorpo) {
   const s = situacaoDaObra(obra);
-  const passo = PROXIMO_PASSO_POS[obra.etapa];
+  const passo = PROXIMO_PASSO_OP[obra.etapa];
   const quem = quemCuida(obra);
   return (
     <>
@@ -65,7 +65,7 @@ function Corpo({ obra, avancar, para }: PropsCorpo) {
       <p className="mt-0.5 truncate text-xs text-texto-suave">Planejados · {brlCurto(obra.valorContrato)}</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-suave"><Selos obra={obra} /></span>
-        <Avatar nome={quem} descricao={`${quem} · ${RESPONSAVEL_ETAPA_POS[obra.etapa]}`} />
+        <Avatar nome={quem} descricao={`${quem} · ${RESPONSAVEL_ETAPA_OP[obra.etapa]}`} />
       </div>
       {passo ? (
         <button type="button" onClick={() => avancar?.(obra.id)} className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-primaria-suave px-3 py-2 text-left text-[13px] font-semibold text-primaria-escura transition-colors hover:bg-primaria hover:text-white active:translate-y-px">

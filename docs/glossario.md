@@ -14,7 +14,9 @@ Um termo por conceito, igual no banco, no código e na tela.
 | Alçada | Limite de desconto que cada papel pode aprovar |
 | PI | Projeto de Implantação, assinado pelo cliente antes do pedido |
 | PM | Plano de Montagem, entregue ao montador |
-| Leva | Parte de um contrato que segue sozinha a esteira de pós-venda |
+| Operação | Funil interno depois da assinatura do contrato: entrada, implantação e pedidos à fábrica, frete, entrega, montagem e vistoria (pasta 40-operacao) |
+| Pós-venda | Só o acompanhamento depois da entrega e da finalização (visitas de pós-obra, ajustes); não é o nome do funil interno |
+| Leva | Parte de um contrato que segue sozinha a esteira da operação |
 | Assistência | Item de correção pós-entrega, por ambiente, com situação e causa |
 | Ajustes de 60 dias | Visita de ajuste 60 dias após a vistoria de entrega |
 | Congelado | Negócio pausado pelo cliente, com data para retomar |

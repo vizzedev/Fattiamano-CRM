@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-20-60-400A
- * Título: Pós-venda › Obra › Destaques e pessoas da obra, no desenho da tela do negócio comercial
+ * Título: Operação › Obra › Destaques e pessoas da obra, no desenho da tela do negócio comercial
  * BREX:   FTT-00-00-00-022A
  */
 import type { ReactNode } from 'react';
@@ -8,7 +8,7 @@ import { Avatar } from '@/features/30-comercial';
 import { Painel } from '@/components/ui';
 import { brl, data } from '@/lib/formato';
 import { cobertura } from '../logic';
-import { RESPONSAVEL_ETAPA_POS, SLA_ETAPA_POS, type Obra } from '../schemas';
+import { RESPONSAVEL_ETAPA_OP, SLA_ETAPA_OP, type Obra } from '../schemas';
 import { quemCuida } from './situacao';
 
 const BLOCO = 'flex min-w-0 flex-col gap-1 rounded-2xl bg-superficie/70 p-3.5 shadow-[inset_0_1px_2px_rgb(255_255_255/0.6)]';
@@ -25,7 +25,7 @@ function Destaque({ rotulo, valor, apoio }: { readonly rotulo: string; readonly 
 }
 
 function prazo(o: Obra): { readonly valor: ReactNode; readonly apoio: string } {
-  const sla = SLA_ETAPA_POS[o.etapa];
+  const sla = SLA_ETAPA_OP[o.etapa];
   if (sla === 0) return { valor: 'Encerrada', apoio: 'Sem prazo' };
   const resta = sla - o.diasNaEtapa;
   return { valor: resta >= 0 ? `${resta} ${resta === 1 ? 'dia' : 'dias'}` : <span className="text-erro">Atrasada {-resta}d</span>, apoio: `${o.diasNaEtapa} de ${sla} dias na etapa` };
@@ -34,7 +34,7 @@ function prazo(o: Obra): { readonly valor: ReactNode; readonly apoio: string } {
 export function DestaquesObra({ obra }: { readonly obra: Obra }) {
   const c = cobertura(obra);
   const quem = quemCuida(obra);
-  const papel = RESPONSAVEL_ETAPA_POS[obra.etapa];
+  const papel = RESPONSAVEL_ETAPA_OP[obra.etapa];
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Destaque rotulo="Contrato" valor={brl(obra.valorContrato)} apoio={`Assinado ${data(obra.assinadoEm)}`} />

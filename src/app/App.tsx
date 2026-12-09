@@ -3,21 +3,27 @@
  * Título: Núcleo › App › Rotas e controle de sessão
  * BREX:   FTT-00-00-00-022A
  */
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Briefcase, Settings, ShieldCheck, Truck, Wallet } from 'lucide-react';
 import { Estrutura, PaginaInicio, type MaeMenu } from '@/features/00-nucleo';
 import { TelaLogin, TelaMinhaConta, TelaTrocarSenha, TelaUsuarios, podeAcessarArea, sair, useSessao, type Area, type Perfil } from '@/features/10-acesso';
 import { Botao } from '@/components/ui';
 import { FILHAS_COMERCIAL, FILHAS_CONFIG_COMERCIAL, RotasComercial } from '@/features/30-comercial';
-import { FILHAS_POS_VENDA, RotasPosVenda } from '@/features/40-pos-venda';
+import { FILHAS_OPERACAO, RotasOperacao } from '@/features/40-operacao';
 import { FILHAS_FINANCEIRO, RotasFinanceiro } from '@/features/50-financeiro';
 
-/** Mães do menu: as três fases do negócio (até o fechamento, pós-venda, financeiro) e as configurações. */
+/** Endereços antigos (/pos-venda/...) levam ao mesmo lugar na Operação, com filtros. */
+function AntigoPosVenda() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={`${pathname.replace(/^\/pos-venda/, '/operacao')}${search}`} replace />;
+}
+
+/** Mães do menu: as três fases do negócio (até o fechamento, operação, financeiro) e as configurações. */
 const MAES: readonly MaeMenu[] = [
   { id: 'comercial', rotulo: 'Comercial', subtitulo: 'Até o fechamento', icone: Briefcase, filhas: FILHAS_COMERCIAL },
   {
-    id: 'pos-venda', rotulo: 'Pós-venda', subtitulo: 'Obra, fábrica e montagem', icone: Truck,
-    filhas: FILHAS_POS_VENDA,
+    id: 'operacao', rotulo: 'Operação', subtitulo: 'Obra, fábrica e montagem', icone: Truck,
+    filhas: FILHAS_OPERACAO,
   },
   {
     id: 'financeiro', rotulo: 'Financeiro', subtitulo: 'Recebimentos e pagamentos', icone: Wallet,
@@ -74,7 +80,8 @@ export function App() {
       <Route element={<Estrutura perfil={perfil} maes={MAES} />}>
         <Route index element={<PaginaInicio perfil={perfil} />} />
         <Route path="comercial/*" element={<Protegida perfil={perfil} area="comercial"><RotasComercial perfil={perfil} /></Protegida>} />
-        <Route path="pos-venda/*" element={<Protegida perfil={perfil} area="pos_venda"><RotasPosVenda /></Protegida>} />
+        <Route path="operacao/*" element={<Protegida perfil={perfil} area="operacao"><RotasOperacao /></Protegida>} />
+        <Route path="pos-venda/*" element={<AntigoPosVenda />} />
         <Route path="financeiro/*" element={<Protegida perfil={perfil} area="financeiro"><RotasFinanceiro /></Protegida>} />
         <Route path="minha-conta" element={<TelaMinhaConta perfil={perfil} />} />
         <Route path="administracao" element={<Protegida perfil={perfil} area="administracao"><TelaUsuarios perfil={perfil} /></Protegida>} />

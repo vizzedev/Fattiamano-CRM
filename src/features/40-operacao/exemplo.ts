@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-00-20-200A
- * Título: Pós-venda › Base › Obras de exemplo da fase 0 (dados fictícios)
+ * Título: Operação › Base › Obras de exemplo da fase 0 (dados fictícios)
  * BREX:   FTT-00-00-00-022A
  *
  * Clientes e valores inventados, um ou dois por etapa, para a experiência ser conferida antes do banco.
@@ -84,7 +84,7 @@ export const OBRAS_EXEMPLO: readonly Obra[] = [
       amb('Living', 26_000, { equipe: 'Equipe Jonas', agendadoPara: '2026-10-20', situacao: 'concluido', fotos: 9, concluidoEm: '2026-10-23' }),
       amb('Suíte', 22_000, { equipe: 'Equipe Marcos', agendadoPara: '2026-10-21', situacao: 'concluido', fotos: 10, concluidoEm: '2026-10-26' }),
     ],
-    termo: { forma: 'whatsapp', em: '2026-10-28', por: 'Coordenação do pós-venda' },
+    termo: { forma: 'whatsapp', em: '2026-10-28', por: 'Coordenação da operação' },
     posObra: [
       { data: '2026-11-18', descricao: 'Regular porta do armário da suíte', feito: true },
       { data: '2026-12-10', descricao: 'Visita de 45 dias: conferir puxadores da cozinha', feito: false },

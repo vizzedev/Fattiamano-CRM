@@ -6,14 +6,14 @@
 import type { Area, Papel } from './schemas';
 
 const AREAS_POR_PAPEL: Readonly<Record<Papel, readonly Area[]>> = {
-  diretoria: ['comercial', 'pos_venda', 'financeiro', 'administracao'],
-  gerente_comercial: ['comercial', 'pos_venda'],
+  diretoria: ['comercial', 'operacao', 'financeiro', 'administracao'],
+  gerente_comercial: ['comercial', 'operacao'],
   vendedor: ['comercial'],
-  projetista: ['comercial', 'pos_venda'],
-  supervisao_tecnica: ['comercial', 'pos_venda'],
-  financeiro: ['financeiro', 'pos_venda'],
-  coordenacao_pos_venda: ['pos_venda'],
-  montador: ['pos_venda'],
+  projetista: ['comercial', 'operacao'],
+  supervisao_tecnica: ['comercial', 'operacao'],
+  financeiro: ['financeiro', 'operacao'],
+  coordenacao_pos_venda: ['operacao'],
+  montador: ['operacao'],
 };
 
 export function podeAcessarArea(papel: Papel, area: Area): boolean {

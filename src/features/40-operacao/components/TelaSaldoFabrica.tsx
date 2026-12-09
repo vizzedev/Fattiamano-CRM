@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-40-10-400A
- * Título: Pós-venda › Fábrica › Saldo de cada cliente na fábrica e transferência com aprovação da diretoria
+ * Título: Operação › Fábrica › Saldo de cada cliente na fábrica e transferência com aprovação da diretoria
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
@@ -43,7 +43,7 @@ function Linha({ o, obras, aoPedir }: { readonly o: Obra; readonly obras: readon
   return (
     <>
       <tr className="border-t border-borda">
-        <td className={TD}><Link to={`/pos-venda/obras/${o.id}`} className="font-medium hover:text-primaria">{o.cliente}</Link><p className="font-mono text-xs text-texto-suave">{o.codigo}</p></td>
+        <td className={TD}><Link to={`/operacao/obras/${o.id}`} className="font-medium hover:text-primaria">{o.cliente}</Link><p className="font-mono text-xs text-texto-suave">{o.codigo}</p></td>
         <td className={`${TD} text-right tabular-nums`}>{brl(entradaRecebida(o))}</td>
         <td className={`${TD} text-right tabular-nums`}>{brl(custoEnviado(o))}</td>
         <td className={`${TD} text-right font-semibold tabular-nums ${saldo >= 0 ? 'text-sucesso' : 'text-erro'}`}>{brl(saldo)}</td>

@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-00-30-700A
- * Título: Pós-venda › Base › Testes das regras da obra
+ * Título: Operação › Base › Testes das regras da obra
  * BREX:   FTT-00-00-00-022A
  */
 import { describe, expect, it } from 'vitest';
@@ -14,7 +14,7 @@ function obra(id: string): Obra {
   return o;
 }
 
-describe('pós-venda: regras da obra', () => {
+describe('operação: regras da obra', () => {
   it('entrada recebida conta só as parcelas pagas', () => {
     expect(entradaRecebida(obra('ex-01'))).toBe(19_000);
     expect(entradaRecebida(obra('ex-02'))).toBe(63_900);

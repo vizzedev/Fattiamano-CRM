@@ -5,7 +5,7 @@
  *
  * Fase 0: as regras abaixo seguem as recomendações do plano onde ainda falta decisão (perguntas 9, 15 e 16).
  */
-import { dia5DoMesSeguinte, somarDias, valorMontagem, type Obra } from '@/features/40-pos-venda';
+import { dia5DoMesSeguinte, somarDias, valorMontagem, type Obra } from '@/features/40-operacao';
 
 export type Tipo = 'receber' | 'pagar';
 

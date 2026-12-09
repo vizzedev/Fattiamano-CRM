@@ -1,10 +1,10 @@
 /**
  * DMC:    FTT-40-10-25-200A
- * Título: Pós-venda › Funil › Situação curta da obra em cada etapa, quem cuida e a data que importa
+ * Título: Operação › Funil › Situação curta da obra em cada etapa, quem cuida e a data que importa
  * BREX:   FTT-00-00-00-022A
  */
 import { cobertura, fimDosAjustes, parada, progressoMontagem } from '../logic';
-import { RESPONSAVEL_ETAPA_POS, type EtapaPos, type Obra } from '../schemas';
+import { RESPONSAVEL_ETAPA_OP, type EtapaOp, type Obra } from '../schemas';
 
 export type TomSituacao = 'neutro' | 'primaria' | 'petroleo' | 'alerta' | 'sucesso' | 'erro';
 
@@ -25,7 +25,7 @@ function daMontagem(o: Obra): Situacao {
   return { texto: `${p.feitos} de ${p.total} montados`, tom: p.feitos === p.total ? 'sucesso' : 'petroleo' };
 }
 
-const SITUACAO: Readonly<Record<EtapaPos, (o: Obra) => Situacao>> = {
+const SITUACAO: Readonly<Record<EtapaOp, (o: Obra) => Situacao>> = {
   aguardando_entrada: daCobertura,
   medicao: () => ({ texto: 'A medir', tom: 'primaria' }),
   conferencia_pi: () => ({ texto: 'Conferindo o PI', tom: 'primaria' }),
@@ -47,8 +47,8 @@ export function situacaoDaObra(o: Obra): Situacao {
 export function quemCuida(o: Obra): string {
   if (o.etapa === 'medicao') return o.projetista;
   if (o.etapa === 'aguardando_entrada') return o.vendedora;
-  if (o.etapa === 'entrega' || o.etapa === 'montagem') return o.ambientes.find((a) => a.situacao !== 'concluido')?.equipe ?? RESPONSAVEL_ETAPA_POS[o.etapa];
-  return RESPONSAVEL_ETAPA_POS[o.etapa];
+  if (o.etapa === 'entrega' || o.etapa === 'montagem') return o.ambientes.find((a) => a.situacao !== 'concluido')?.equipe ?? RESPONSAVEL_ETAPA_OP[o.etapa];
+  return RESPONSAVEL_ETAPA_OP[o.etapa];
 }
 
 type DataDaEtapa = { readonly rotulo: string; readonly data: string } | null;
@@ -57,7 +57,7 @@ const comData = (rotulo: string, d: string | undefined): DataDaEtapa => (d ? { r
 
 const proximaMontagem = (o: Obra): DataDaEtapa => comData('Próxima montagem', o.ambientes.find((a) => a.situacao !== 'concluido' && a.agendadoPara)?.agendadoPara);
 
-const DATA_DA_ETAPA: Partial<Record<EtapaPos, (o: Obra) => DataDaEtapa>> = {
+const DATA_DA_ETAPA: Partial<Record<EtapaOp, (o: Obra) => DataDaEtapa>> = {
   producao: (o) => comData('Despacho previsto', o.pedidos.find((p) => p.previsaoDespacho && p.situacao !== 'entregue')?.previsaoDespacho),
   frete: (o) => comData('Chega', o.frete?.previsao),
   entrega: proximaMontagem,
