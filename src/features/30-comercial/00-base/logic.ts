@@ -122,3 +122,14 @@ export function descontoLiberado(negocio: Negocio, aprovaAte: (pct: number) => b
 export function rotuloVersao(versaoProjeto: number): string {
   return versaoProjeto > 0 ? `R${versaoProjeto - 1}` : '';
 }
+
+/**
+ * O título do negócio nasce com o nome do cliente. Quando o nome do cliente muda, os títulos que
+ * ainda eram o nome antigo acompanham; um título escrito à mão (diferente do nome) fica como está.
+ */
+export function titulosComNovoNome(negocios: readonly Negocio[], clienteId: string, nomeAntigo: string, nomeNovo: string): readonly Negocio[] {
+  const antigo = nomeAntigo.trim();
+  const novo = nomeNovo.trim();
+  if (!novo || antigo === novo) return negocios;
+  return negocios.map((n) => (n.clienteId === clienteId && n.titulo.trim() === antigo ? { ...n, titulo: novo } : n));
+}

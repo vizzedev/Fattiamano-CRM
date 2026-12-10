@@ -3,11 +3,15 @@
  * Título: Comercial › Base › Ações de cadastro e configuração
  * BREX:   FTT-00-00-00-022A
  */
+import { titulosComNovoNome } from './logic';
 import type { Cliente, Configuracao, ContaBancaria, Profissional } from './schemas';
 import { auditar, definir, novoId } from './store';
 
 export function salvarCliente(cliente: Cliente, autor: string): void {
-  definir((e) => ({ ...e, clientes: e.clientes.map((c) => (c.id === cliente.id ? cliente : c)) }));
+  definir((e) => {
+    const antigo = e.clientes.find((c) => c.id === cliente.id)?.nome ?? cliente.nome;
+    return { ...e, clientes: e.clientes.map((c) => (c.id === cliente.id ? cliente : c)), negocios: titulosComNovoNome(e.negocios, cliente.id, antigo, cliente.nome) };
+  });
   auditar(autor, 'Cliente alterado', cliente.nome);
 }
 
