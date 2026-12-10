@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from './exemplos';
-import { alertaDoNegocio, DIAS_ALERTA_PARADO, podeMoverPara, titulosComNovoNome } from './logic';
+import { alertaDoNegocio, DIAS_ALERTA_PARADO, etapasDeVoltaAoFunil, podeMoverPara, podeVoltarAoFunilEm, titulosComNovoNome } from './logic';
 import type { Compromisso, Negocio } from './schemas';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
@@ -78,5 +78,14 @@ describe('titulosComNovoNome', () => {
   it('não mexe em nada quando o nome não mudou ou ficou vazio', () => {
     expect(titulosComNovoNome(lista, 'c1', 'João Maria', ' João Maria ')).toBe(lista);
     expect(titulosComNovoNome(lista, 'c1', 'João Maria', '  ')).toBe(lista);
+  });
+});
+
+describe('cliente de volta ao funil', () => {
+  it('oferece as etapas do funil do tipo, menos Contrato', () => {
+    expect(etapasDeVoltaAoFunil('soltos')).toEqual(['lead', 'visita', 'negociacao', 'nutricao']);
+    expect(etapasDeVoltaAoFunil('planejados')).toContain('projeto');
+    expect(podeVoltarAoFunilEm('planejados', 'contrato')).toBe(false);
+    expect(podeVoltarAoFunilEm('soltos', 'projeto')).toBe(false);
   });
 });

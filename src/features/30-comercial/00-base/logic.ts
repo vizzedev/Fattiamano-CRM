@@ -13,6 +13,15 @@ export function etapasDoTipo(tipo: TipoNegocio): readonly Etapa[] {
   return tipo === 'planejados' ? ETAPAS_PLANEJADOS : ETAPAS_SOLTOS;
 }
 
+/** Etapas em que um cliente do cadastro pode voltar ao funil (Contrato só entra pela emissão do contrato). */
+export function etapasDeVoltaAoFunil(tipo: TipoNegocio): readonly Etapa[] {
+  return etapasDoTipo(tipo).filter((e) => e !== 'contrato');
+}
+
+export function podeVoltarAoFunilEm(tipo: TipoNegocio, etapa: Etapa): boolean {
+  return etapasDeVoltaAoFunil(tipo).includes(etapa);
+}
+
 export function diasEntre(deIso: string, ateIso: string): number {
   const de = Date.parse(deIso);
   const ate = Date.parse(ateIso);

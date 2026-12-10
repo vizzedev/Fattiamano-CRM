@@ -100,6 +100,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-30-10-200A | Comercial › Negociação › Leitura da pasta do PROMOB | src/features/30-comercial/30-negociacao/promob.ts | nao-verificado |
 | FTT-30-40-10-400A | Comercial › Clientes › Ficha do cliente | src/features/30-comercial/40-clientes/components/FichaCliente.tsx | nao-verificado |
 | FTT-30-40-20-400A | Comercial › Clientes › Cadastro rápido de lead | src/features/30-comercial/40-clientes/components/NovoLead.tsx | nao-verificado |
+| FTT-30-40-60-400A | Comercial › Clientes › Colocar o cliente de novo no funil, já na etapa escolhida | src/features/30-comercial/40-clientes/components/VoltarAoFunil.tsx | nao-verificado |
 | FTT-30-40-00-400A | Comercial › Clientes › Lista de clientes | src/features/30-comercial/40-clientes/components/TelaClientes.tsx | nao-verificado |
 | FTT-30-00-30-400A | Comercial › Rotas da área comercial | src/features/30-comercial/RotasComercial.tsx | nao-verificado |
 | FTT-30-80-00-100A | Comercial › Fila e briefing › Pedido de orçamento: dados, situação deduzida e ordem da fila | src/features/30-comercial/80-fila/fila.ts | nao-verificado |
