@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from './exemplos';
-import { alertaDoNegocio, DIAS_ALERTA_PARADO, podeMoverPara } from './logic';
+import { alertaDoNegocio, DIAS_ALERTA_PARADO, podeMoverPara, titulosComNovoNome } from './logic';
 import type { Compromisso, Negocio } from './schemas';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
@@ -59,5 +59,24 @@ describe('podeMoverPara', () => {
   });
   it('soltos não têm briefing', () => {
     expect(podeMoverPara({ ...base, tipo: 'soltos' }, 'briefing').ok).toBe(false);
+  });
+});
+
+describe('titulosComNovoNome', () => {
+  const doCliente: Negocio = { ...base, id: 'a', clienteId: 'c1', titulo: 'João Maria' };
+  const outroTitulo: Negocio = { ...base, id: 'b', clienteId: 'c1', titulo: 'Cozinha da praia' };
+  const outroCliente: Negocio = { ...base, id: 'c', clienteId: 'c2', titulo: 'João Maria' };
+  const lista = [doCliente, outroTitulo, outroCliente];
+
+  it('troca o título que ainda era o nome antigo do cliente', () => {
+    const r = titulosComNovoNome(lista, 'c1', 'João Maria', 'Lara Cerantola');
+    expect(r.map((n) => n.titulo)).toEqual(['Lara Cerantola', 'Cozinha da praia', 'João Maria']);
+    expect(r[1]).toBe(outroTitulo);
+    expect(r[2]).toBe(outroCliente);
+  });
+
+  it('não mexe em nada quando o nome não mudou ou ficou vazio', () => {
+    expect(titulosComNovoNome(lista, 'c1', 'João Maria', ' João Maria ')).toBe(lista);
+    expect(titulosComNovoNome(lista, 'c1', 'João Maria', '  ')).toBe(lista);
   });
 });
