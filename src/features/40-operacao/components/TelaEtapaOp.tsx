@@ -110,8 +110,9 @@ function Workspace({ etapa }: { readonly etapa: EtapaOp }) {
   const { raiz, antes, depois, ir } = usePaginacao(etapa, enderecoEtapa);
   const voltar = () => void fecharEtapa(etapa, () => void navegar(enderecoFunil));
   useTeclas(ir, voltar);
-  const daEtapa = obras.filter((o) => o.etapa === etapa && (filtro.pessoas.length === 0 || filtro.pessoas.some((p) => p === o.vendedora || p === o.projetista)));
+  const daEtapa = obras.filter((o) => o.etapa === etapa && filtro.filtrar(o));
   const pessoas = [...new Set(obras.flatMap((o) => [o.vendedora, o.projetista]))].sort();
+  const nomesClientes = [...new Set(obras.filter((o) => o.etapa === etapa).map((o) => o.cliente))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   function mover(id: string, destino: EtapaOp) {
     const o = obras.find((x) => x.id === id);
     if (!o || o.etapa === destino) return;
@@ -124,7 +125,8 @@ function Workspace({ etapa }: { readonly etapa: EtapaOp }) {
     <section ref={raiz} data-workspace className="flex flex-col gap-4">
       <TrilhaEtapaOp etapa={etapa} antes={antes} depois={depois} enderecoFunil={enderecoFunil} enderecoEtapa={enderecoEtapa} voltar={voltar} irPara={(e) => ir(e === antes ? -1 : 1)} />
       <LinhaDeFiltros>
-        <FiltroPessoas escolhidas={filtro.pessoas} mudar={(p) => filtro.mudar({ pessoas: p })} pessoas={pessoas} travado={false} />
+        <FiltroPessoas escolhidas={filtro.pessoas} mudar={(p) => filtro.mudar({ pessoas: p })} pessoas={pessoas} travado={false}
+          clientes={nomesClientes} clientesEscolhidos={filtro.clientes} mudarClientes={(c) => filtro.mudar({ clientes: c })} limpar={() => filtro.mudar({ pessoas: [], clientes: [] })} />
         <SeletorVisao visao={filtro.visao} setVisao={(visao) => filtro.mudar({ visao })} rotuloQuadro="Por status" />
       </LinhaDeFiltros>
       <p data-pag className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-suave">

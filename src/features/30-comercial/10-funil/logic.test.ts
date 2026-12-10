@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from '../00-base/exemplos';
 import { checarMudancaDeEtapa } from '../00-base/logic';
 import { ETAPAS_PLANEJADOS, type Compromisso, type Negocio } from '../00-base/schemas';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto } from './logic';
+import { etapaDaRota, passaNoFiltro, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto } from './logic';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
 if (!primeiro) throw new Error('Exemplos vazios');
@@ -17,16 +17,24 @@ const HOJE = '2026-12-04';
 
 describe('contexto na URL', () => {
   it('lê funil, pessoa e visão, e volta ao padrão quando falta ou vem errado', () => {
-    expect(lerContexto(new URLSearchParams('funil=soltos&pessoa=Gabriel&visao=tabela'), 'kanban')).toEqual({ funil: 'soltos', pessoas: ['Gabriel'], visao: 'tabela' });
+    expect(lerContexto(new URLSearchParams('funil=soltos&pessoa=Gabriel&visao=tabela'), 'kanban')).toEqual({ funil: 'soltos', pessoas: ['Gabriel'], clientes: [], visao: 'tabela' });
     expect(lerContexto(new URLSearchParams('pessoa=Ana&pessoa=Bia&pessoa=Ana'), 'kanban').pessoas).toEqual(['Ana', 'Bia']);
-    expect(lerContexto(new URLSearchParams('funil=xyz&visao=grade'), 'tabela')).toEqual({ funil: 'planejados', pessoas: [], visao: 'tabela' });
+    expect(lerContexto(new URLSearchParams('funil=xyz&visao=grade'), 'tabela')).toEqual({ funil: 'planejados', pessoas: [], clientes: [], visao: 'tabela' });
   });
   it('ida e volta: escrever e ler dá o mesmo contexto', () => {
-    const c = { funil: 'todos', pessoas: ['Ana Flávia', 'Gabriel'], visao: 'kanban' } as const;
+    const c = { funil: 'todos', pessoas: ['Ana Flávia', 'Gabriel'], clientes: ['Lara Souza'], visao: 'kanban' } as const;
     expect(lerContexto(paramsDoContexto(c), 'tabela')).toEqual(c);
   });
   it('o funil padrão não entra no link', () => {
-    expect(paramsDoContexto({ funil: 'planejados', pessoas: [], visao: 'kanban' }).toString()).toBe('visao=kanban');
+    expect(paramsDoContexto({ funil: 'planejados', pessoas: [], clientes: [], visao: 'kanban' }).toString()).toBe('visao=kanban');
+  });
+  it('busca: pessoa e cliente, cada grupo com "ou", os dois juntos com "e"', () => {
+    expect(passaNoFiltro([], [], ['Ana', 'Bia'], 'Lara')).toBe(true);
+    expect(passaNoFiltro(['Bia'], [], ['Ana', 'Bia'], 'Lara')).toBe(true);
+    expect(passaNoFiltro([], ['Lara', 'Rui'], ['Ana'], 'Rui')).toBe(true);
+    expect(passaNoFiltro([], ['Lara'], ['Ana'], 'Rui')).toBe(false);
+    expect(passaNoFiltro(['Ana'], ['Lara'], ['Ana'], 'Rui')).toBe(false);
+    expect(passaNoFiltro(['Ana'], ['Lara'], ['Ana'], 'Lara')).toBe(true);
   });
   it('só aceita as 9 etapas na rota', () => {
     expect(etapaDaRota('projeto')).toBe('projeto');
