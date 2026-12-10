@@ -50,7 +50,7 @@ const prof = (id: string, tipo: Profissional['tipo'], nome: string, [escritorio,
 export const PROFISSIONAIS_EXEMPLO: readonly Profissional[] = [
   prof('p1', 'arquiteto', 'Arq. Zênite', ['Zênite Arquitetura', 10]),
   prof('p2', 'arquiteto', 'Studio Lume', ['Studio Lume Interiores', 8]),
-  prof('p3', 'indicador', 'Clube da Obra', ['Construtora parceira', 3]),
+  prof('p3', 'indicador', 'Clube da Obra', ['Construtora parceira', 3]), prof('p10', 'indicador', 'Diretoria', ['Fattiamano', 0]),
   prof('p4', 'projetista', 'Letícia'), prof('p5', 'projetista', 'Gabriel'), prof('p6', 'projetista', 'Ana Flávia'),
   prof('p7', 'vendedora', 'Cristina'), prof('p8', 'vendedora', 'Juliana'), prof('p9', 'vendedora', 'Fernanda'),
 ];
