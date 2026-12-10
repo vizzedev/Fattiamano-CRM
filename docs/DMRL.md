@@ -159,7 +159,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-17-400A | Comercial › Funil › Confirmação ao soltar um card em outra coluna ("Mover X de A para B?") | src/features/30-comercial/10-funil/components/ConfirmarMovimento.tsx | nao-verificado |
 | FTT-30-10-18-400A | Comercial › Funil › Card solto fica no destino até a mudança valer (e volta voando se não valer) | src/features/30-comercial/10-funil/components/PreviaDoArraste.ts | nao-verificado |
 | FTT-30-10-19-400A | Comercial › Funil › Contador de cards da coluna que rola para cima ou para baixo quando muda | src/features/30-comercial/10-funil/components/ContadorRolante.tsx | nao-verificado |
-| FTT-30-10-76-400A | Comercial › Funil › Filtro de pessoas: "Todos" ou busca que escolhe uma ou mais pessoas | src/features/30-comercial/10-funil/components/FiltroPessoas.tsx | nao-verificado |
+| FTT-30-10-76-400A | Comercial › Funil › Busca do funil: "Todos" ou pessoas e clientes escolhidos pelo nome | src/features/30-comercial/10-funil/components/FiltroPessoas.tsx | nao-verificado |
 | FTT-30-00-10-350A | Comercial › Base › Estado da janela de novo lead (aberta, minimizada com rascunho, fechada) | src/features/30-comercial/00-base/janelaNovoLead.ts | nao-verificado |
 | FTT-30-40-20-410A | Comercial › Clientes › Janela de novo lead por cima da tela, com rascunho minimizado no rodapé | src/features/30-comercial/40-clientes/components/JanelaNovoLead.tsx | nao-verificado |
 | FTT-30-60-20-400A | Comercial › Contrato › Documento do contrato e Anexo 01 (impressão) | src/features/30-comercial/60-contrato/components/DocumentoContrato.tsx | nao-verificado |
@@ -228,7 +228,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-85-400A | Comercial › Funil › Visão em tabela do pipeline | src/features/30-comercial/10-funil/components/TabelaFunil.tsx | nao-verificado |
 | FTT-30-10-05-200A | Comercial › Funil › Contexto na URL e colunas por status de cada etapa (workspaces) | src/features/30-comercial/10-funil/logic.ts | nao-verificado |
 | FTT-30-10-05-700A | Comercial › Funil › Testes do contexto na URL, das colunas por status e da regra de mudar de etapa | src/features/30-comercial/10-funil/logic.test.ts | nao-verificado |
-| FTT-30-10-06-300A | Comercial › Funil › Contexto do funil no endereço (funil, pessoa, visão) e memória da rolagem | src/features/30-comercial/10-funil/useContextoFunil.ts | nao-verificado |
+| FTT-30-10-06-300A | Comercial › Funil › Contexto do funil no endereço (funil, pessoa, cliente, visão) e memória da rolagem | src/features/30-comercial/10-funil/useContextoFunil.ts | nao-verificado |
 | FTT-30-10-07-300A | Comercial › Funil › Movimento entre o funil e o workspace da etapa, e entre workspaces | src/features/30-comercial/10-funil/transicao.ts | nao-verificado |
 | FTT-30-10-08-300A | Comercial › Funil › Quadro de colunas que vai até o fim da tela | src/features/30-comercial/10-funil/useAteOFundo.ts | nao-verificado |
 | FTT-30-10-15-400A | Comercial › Funil › Coluna da etapa (cabeçalho que abre o workspace, SLA, cards) | src/features/30-comercial/10-funil/components/ColunaFunil.tsx | nao-verificado |
@@ -271,7 +271,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-40-10-60-400A | Operação › Funil › Trilha do workspace da etapa | src/features/40-operacao/components/TrilhaEtapaOp.tsx | nao-verificado |
 | FTT-40-10-70-400A | Operação › Funil › Coluna de status do workspace da etapa | src/features/40-operacao/components/ColunaStatusOp.tsx | nao-verificado |
 | FTT-40-10-80-400A | Operação › Funil › Workspace da etapa (colunas por status ou tabela) | src/features/40-operacao/components/TelaEtapaOp.tsx | nao-verificado |
-| FTT-40-10-12-300A | Operação › Funil › Filtro de pessoas e visão no endereço | src/features/40-operacao/useFiltroOp.ts | nao-verificado |
+| FTT-40-10-12-300A | Operação › Funil › Filtro de pessoas, clientes e visão no endereço | src/features/40-operacao/useFiltroOp.ts | nao-verificado |
 | FTT-40-00-15-200A | Operação › Base › Status de cada etapa (colunas do workspace) | src/features/40-operacao/faixas.ts | nao-verificado |
 | FTT-40-20-10-400A | Operação › Obra › Tela da obra em tela cheia, no desenho da tela do negócio comercial | src/features/40-operacao/components/TelaObra.tsx | nao-verificado |
 | FTT-40-20-20-400A | Operação › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete | src/features/40-operacao/components/PedidosFabrica.tsx | nao-verificado |

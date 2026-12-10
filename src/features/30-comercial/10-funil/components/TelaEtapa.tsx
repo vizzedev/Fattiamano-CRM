@@ -20,9 +20,9 @@ import { checarMudancaDeEtapa } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, ordenarNaColuna, reposicionar, vizinhasNoFunil, type Faixa } from '../logic';
+import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, ordenarNaColuna, reposicionar, vizinhasNoFunil, type Faixa, passaNoFiltro } from '../logic';
 import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
-import { useContextoFunil } from '../useContextoFunil';
+import { nomeDoCliente, useContextoFunil } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
 import { useRolarQuadro } from '../useRolarQuadro';
 import { naOrdemDaPrevia, QuadroArrastavel } from './Arraste';
@@ -247,13 +247,15 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
 
   const edita = pode(perfil, 'funil', true);
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
+  const nomesClientes = [...new Set(negocios.filter((n) => n.etapa === etapa && doFunil(n, ctx.funil) && passaNoFiltro(ctx.pessoas, [], [n.vendedora, n.projetista], '')).map((n) => nomeDoCliente(clientes, n)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const abrir = (id: string) => `/comercial/etapa/${etapa}/negocio/${id}${ctx.busca}`;
 
   return (
     <section ref={raiz} data-workspace className="flex flex-col gap-4">
       <TrilhaEtapa etapa={etapa} numero={etapas.indexOf(etapa) + 1} total={etapas.length} antes={antes} depois={depois} enderecoFunil={enderecoFunil} enderecoEtapa={enderecoEtapa} voltar={voltar} irPara={(e) => ir(e === antes ? -1 : 1)} />
       <LinhaDeFiltros>
-        <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado} />
+        <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado}
+          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Por status" />
       </LinhaDeFiltros>
       <ResumoDaEtapa etapa={etapa} quantos={daEtapa.length} papel={config.responsaveis[etapa]} />

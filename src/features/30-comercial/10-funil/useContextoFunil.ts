@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-30-10-06-300A
- * Título: Comercial › Funil › Contexto do funil no endereço (funil, pessoa, visão) e memória da rolagem
+ * Título: Comercial › Funil › Contexto do funil no endereço (funil, pessoa, cliente, visão) e memória da rolagem
  * BREX:   FTT-00-00-00-022A
  */
 import { useEffect, type RefObject } from 'react';
@@ -8,8 +8,8 @@ import { useSearchParams } from 'react-router-dom';
 import type { Perfil } from '@/features/10-acesso';
 import { rolarPara } from '@/lib/rolagemSuave';
 import type { Negocio } from '../00-base/schemas';
-import { useComercial } from '../00-base/store';
-import { lerContexto, paramsDoContexto, type ContextoFunil, type Visao } from './logic';
+import { clienteDe, useComercial } from '../00-base/store';
+import { lerContexto, paramsDoContexto, passaNoFiltro, type ContextoFunil, type Visao } from './logic';
 
 const CHAVE_VISAO = 'ftt-visao-funil';
 
@@ -26,7 +26,7 @@ export interface Contexto extends ContextoFunil {
   readonly travado: boolean;
   /** Texto do chip travado. */
   readonly rotuloTravado: string;
-  /** "?funil=…&pessoa=…&pessoa=…&visao=…" para levar o contexto nos links. */
+  /** "?funil=…&pessoa=…&cliente=…&visao=…" para levar o contexto nos links. */
   readonly busca: string;
   readonly mudar: (m: Partial<ContextoFunil>) => void;
   readonly filtrar: (n: Negocio) => boolean;
@@ -38,7 +38,7 @@ export interface Contexto extends ContextoFunil {
  */
 export function useContextoFunil(perfil: Perfil): Contexto {
   const [params, setParams] = useSearchParams();
-  const { profissionais } = useComercial();
+  const { profissionais, clientes } = useComercial();
   const ctx = lerContexto(params, lerVisao());
   const travado = perfil.papel === 'vendedor' || perfil.papel === 'projetista';
   const ligado = profissionais.some((p) => p.perfilId === perfil.id);
@@ -55,8 +55,13 @@ export function useContextoFunil(perfil: Perfil): Contexto {
     rotuloTravado: ligado ? 'Seus negócios' : primeiroNome,
     busca: `?${paramsDoContexto(atual).toString()}`,
     mudar,
-    filtrar: (n) => pessoas.length === 0 || pessoas.some((p) => n.vendedora === p || n.projetista === p),
+    filtrar: (n) => passaNoFiltro(pessoas, atual.clientes, [n.vendedora, n.projetista], nomeDoCliente(clientes, n)),
   };
+}
+
+/** Nome do cliente como o card mostra; sem cadastro achado, o título do negócio. */
+export function nomeDoCliente(clientes: Parameters<typeof clienteDe>[0], n: Negocio): string {
+  return clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
 }
 
 interface Posicao {
