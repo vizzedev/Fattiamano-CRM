@@ -151,6 +151,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-50-10-400A | Comercial › Cadastros › Formulário de profissional | src/features/30-comercial/50-cadastros/components/FormProfissional.tsx | nao-verificado |
 | FTT-30-50-00-400A | Comercial › Cadastros › Profissionais (arquitetos, indicadores; projetistas, vendedoras e gerentes ligados ao login) | src/features/30-comercial/50-cadastros/components/TelaProfissionais.tsx | nao-verificado |
 | FTT-30-50-00-600A | Comercial › Cadastros › Gerentes na equipe (gerente comercial e gerente de projetos) (banco) | supabase/migrations/20261204000009_gerentes_na_equipe.sql | nao-verificado |
+| FTT-30-50-00-610A | Comercial › Cadastros › Diretoria como opção de "Quem indicou" (banco) | supabase/migrations/20261210000013_diretoria_indica.sql | nao-verificado |
 | FTT-30-50-00-720A | Comercial › Cadastros › Testes dos gerentes na equipe (banco) | supabase/testes/80_gerentes.sql | nao-verificado |
 | FTT-30-10-00-600A | Comercial › Funil › Ordem manual dos cards na coluna (banco) | supabase/migrations/20261204000010_ordem_dos_cards.sql | nao-verificado |
 | FTT-30-10-00-720A | Comercial › Funil › Testes da ordem manual dos cards (banco) | supabase/testes/90_ordem_dos_cards.sql | nao-verificado |

@@ -16,6 +16,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-10-diretoria-indica',
+    data: '2026-12-10',
+    titulo: 'Diretoria em "Quem indicou"',
+    itens: [
+      'No novo lead, em Quem trouxe o contato › Indicação, a lista Quem indicou tem a opção Diretoria (sem comissão)',
+    ],
+  },
+  {
     id: '2026-12-09-operacao',
     data: '2026-12-09',
     titulo: 'Pós-venda agora se chama Operação',
