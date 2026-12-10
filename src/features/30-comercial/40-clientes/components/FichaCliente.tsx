@@ -7,13 +7,14 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Pencil } from 'lucide-react';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
-import { pode, type Perfil } from '@/features/10-acesso';
+import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
 import { ROTULO_CAPTACAO, ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente, type Negocio } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { pendenciasParaContrato } from '../logic';
 import { FormCliente } from './FormCliente';
+import { BotaoVoltarAoFunil } from './VoltarAoFunil';
 
 const SITUACAO = { ganho: 'Ganho', perdido: 'Perdido' } as const;
 
@@ -68,7 +69,10 @@ export function FichaCliente({ perfil }: { readonly perfil: Perfil }) {
   return (
     <section className="flex w-full flex-col gap-4">
       <Link to="/comercial/clientes" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Clientes</Link>
-      <h1 className="text-2xl font-semibold">{cliente.nome}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="min-w-0 text-2xl font-semibold break-words">{cliente.nome}</h1>
+        {criaLead(perfil) ? <BotaoVoltarAoFunil cliente={cliente} perfil={perfil} /> : null}
+      </div>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Painel titulo="Cadastro" acao={acao}>
           {editando ? <FormCliente cliente={cliente} autor={perfil.nome} aoTerminar={() => setEditando(false)} /> : <Dados cliente={cliente} />}

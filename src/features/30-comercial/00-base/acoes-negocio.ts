@@ -8,9 +8,9 @@ import { brl } from '@/lib/formato';
 import { apresentar, versaoDepoisDeImportar } from '../90-promob/versoes';
 import { reposicionarAmbiente } from '../90-promob/importar';
 import { entrarNaEtapa } from './acoes-agenda';
-import { rotuloVersao } from './logic';
+import { podeVoltarAoFunilEm, rotuloVersao } from './logic';
 import { planoPadrao } from './exemplos';
-import type { Ambiente, Atividade, Cliente, Negocio, Origem, TipoCaptacao, TipoNegocio } from './schemas';
+import { ROTULO_ETAPA, type Ambiente, type Atividade, type Cliente, type Etapa, type Negocio, type Origem, type TipoCaptacao, type TipoNegocio } from './schemas';
 import { alterarNegocio, auditar, auditarDepois, definir, hoje, lerEstado, nomeDoNegocio, novaAtividade, novoId } from './store';
 
 /** Ordem manual dos cards: grava a posição nova de cada card (sem histórico: é só arrumação da coluna). */
@@ -91,6 +91,43 @@ export function criarLead(d: DadosNovoLead): string {
   definir((e) => ({ ...e, clientes: [cliente, ...e.clientes], negocios: [...negocios, ...e.negocios] }));
   auditar(d.vendedora, 'Novo lead', `${d.nome} (${d.tipos.join(' e ')}).`);
   return clienteId;
+}
+
+export interface DadosVoltaAoFunil {
+  readonly clienteId: string;
+  readonly tipo: TipoNegocio;
+  readonly etapa: Etapa;
+  readonly vendedora: string;
+  readonly autor: string;
+}
+
+type Captacao = Pick<Negocio, 'captacaoTipo' | 'captacao' | 'arquiteto' | 'rtPct'>;
+
+/** Quem trouxe, arquiteto e RT do último negócio do cliente (de preferência do mesmo tipo). */
+function captacaoAnterior(negocios: readonly Negocio[], d: DadosVoltaAoFunil, rtPadrao: number): Captacao {
+  const a = negocios.find((n) => n.clienteId === d.clienteId && n.tipo === d.tipo) ?? negocios.find((n) => n.clienteId === d.clienteId);
+  if (!a) return { captacaoTipo: 'vendedora', captacao: d.vendedora, arquiteto: '', rtPct: rtPadrao };
+  return { captacaoTipo: a.captacaoTipo, captacao: a.captacao, arquiteto: a.arquiteto, rtPct: a.rtPct };
+}
+
+/**
+ * Coloca um cliente já cadastrado de novo no funil: abre um negócio novo, já na etapa escolhida.
+ * Quem trouxe, arquiteto e RT vêm do último negócio do cliente (a captação continua a mesma).
+ */
+export function colocarNoFunil(d: DadosVoltaAoFunil): string | null {
+  const estado = lerEstado();
+  const cliente = estado.clientes.find((c) => c.id === d.clienteId);
+  if (!cliente || !podeVoltarAoFunilEm(d.tipo, d.etapa)) return null;
+  const base: Negocio = {
+    id: novoId(), clienteId: cliente.id, titulo: cliente.nome, tipo: d.tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto',
+    vendedora: d.vendedora, projetista: '', ...captacaoAnterior(estado.negocios, d, estado.config.parametros.comissaoArquitetoPct), proximoContato: hoje(), ultimoContato: hoje(),
+    versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: estado.config.contaFabricaId },
+    atividades: [novaAtividade('Cliente colocado de novo no funil pelo cadastro.', d.autor)],
+  };
+  const negocio = d.etapa === 'lead' ? base : entrarNaEtapa(base, d.etapa, d.autor);
+  definir((e) => ({ ...e, negocios: [negocio, ...e.negocios] }));
+  auditar(d.autor, 'Cliente de volta ao funil', `${cliente.nome} (${d.tipo === 'planejados' ? 'planejados' : 'móveis soltos'}), na etapa ${ROTULO_ETAPA[d.etapa]}.`);
+  return negocio.id;
 }
 
 export interface MudancaProposta extends Partial<Pick<Negocio, 'descontoPct' | 'rtPct'>> {
