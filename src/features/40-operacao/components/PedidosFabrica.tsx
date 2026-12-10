@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-20-20-400A
- * Título: Pós-venda › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete
+ * Título: Operação › Obra › Pedidos à fábrica, cobertura da entrada, saldo na fábrica e frete
  * BREX:   FTT-00-00-00-022A
  */
 import { Factory, Lock, Truck } from 'lucide-react';

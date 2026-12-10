@@ -1,9 +1,9 @@
 /**
  * DMC:    FTT-40-00-30-200A
- * Título: Pós-venda › Base › Regras da obra: cobertura da entrada, saldo na fábrica, montagem e datas do dia 5
+ * Título: Operação › Base › Regras da obra: cobertura da entrada, saldo na fábrica, montagem e datas do dia 5
  * BREX:   FTT-00-00-00-022A
  */
-import { ETAPAS_POS, type AmbienteObra, type EtapaPos, type Obra, type PedidoFabrica } from './schemas';
+import { ETAPAS_OP, ROTULO_ETAPA_OP, SLA_ETAPA_OP, type AmbienteObra, type EtapaOp, type Obra, type PedidoFabrica } from './schemas';
 
 /** Dia do mês em que a loja paga comissões, montagem, frete e RT (pedido do usuário de teste). */
 export const DIA_DE_PAGAMENTO = 5;
@@ -72,21 +72,33 @@ export function somarDias(iso: string, dias: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function obrasDaEtapa(obras: readonly Obra[], etapa: EtapaPos): readonly Obra[] {
+export function obrasDaEtapa(obras: readonly Obra[], etapa: EtapaOp): readonly Obra[] {
   return obras.filter((o) => o.etapa === etapa);
 }
 
 /** Etapa seguinte do funil (a última fica onde está). */
-export function proximaEtapa(etapa: EtapaPos): EtapaPos {
-  const i = ETAPAS_POS.indexOf(etapa);
-  return ETAPAS_POS[Math.min(i + 1, ETAPAS_POS.length - 1)] ?? etapa;
+export function proximaEtapa(etapa: EtapaOp): EtapaOp {
+  const i = ETAPAS_OP.indexOf(etapa);
+  return ETAPAS_OP[Math.min(i + 1, ETAPAS_OP.length - 1)] ?? etapa;
 }
 
-/** Alerta de parado do pós-venda: mais dias na etapa que o combinado no comercial. */
-export const DIAS_PARADO = 7;
-
+/** Parada: mais dias na etapa que o prazo combinado dela. */
 export function parada(o: Obra): boolean {
-  return o.etapa !== 'finalizado' && o.diasNaEtapa > DIAS_PARADO;
+  return o.etapa !== 'finalizado' && o.diasNaEtapa > SLA_ETAPA_OP[o.etapa];
+}
+
+/**
+ * Por que a obra não pode ir para `destino` (vazio = pode). Anda uma etapa por vez, para frente ou
+ * para trás; o pedido só vai à fábrica com a entrada cobrindo o custo; a vistoria só fecha com o termo.
+ */
+export function checarMovimento(o: Obra, destino: EtapaOp): string {
+  const salto = ETAPAS_OP.indexOf(destino) - ETAPAS_OP.indexOf(o.etapa);
+  if (Math.abs(salto) !== 1) return 'Na operação a obra anda uma etapa por vez.';
+  if (salto < 0) return '';
+  const c = cobertura(o);
+  if (destino === 'implantacao' && c.tom !== 'sucesso') return `A entrada cobre só ${c.pct}% da fábrica: o pedido espera a entrada ou a liberação da diretoria.`;
+  if (destino === 'ajustes' && !o.termo) return `Falta o termo de entrega para sair de ${ROTULO_ETAPA_OP[o.etapa]}.`;
+  return '';
 }
 
 /** Data em que a obra entra no funil de pós-obra (60 dias depois do termo). */

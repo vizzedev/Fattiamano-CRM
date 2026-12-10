@@ -41,6 +41,9 @@ export default defineConfig({
         // Bibliotecas em arquivos próprios: mudam pouco, então o navegador as mantém em cache
         // entre uma publicação e outra (só o código do app é baixado de novo).
         manualChunks(id) {
+          // Peças do quadro (arraste, filtros) usadas pelos funis do comercial e do pós-venda: um pedaço
+          // só delas, baixado com o primeiro funil aberto, fora do que a tela inicial baixa.
+          if (/[\\/]30-comercial[\\/]10-funil[\\/](components[\\/](Arraste|PreviaDoArraste|ContadorRolante|FiltroPessoas|FiltrosFunil|Segmentado|pilula)|useAteOFundo|useRolarQuadro|transicao)/.test(id)) return 'quadro';
           if (!id.includes('node_modules')) return undefined;
           if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
           if (/[\\/]node_modules[\\/](@supabase|@tanstack|zod)[\\/]/.test(id)) return 'supabase';

@@ -9,7 +9,7 @@ import { PAPEIS, type Area } from '@/features/10-acesso';
 import { linhaDePermissao, REGRAS, type GrupoRegra, type LinhaPermissao } from '../regras';
 
 const GRUPOS: readonly GrupoRegra[] = ['Funil', 'Agenda', 'Negociação', 'Contrato', 'Alertas'];
-const ROTULO_AREA: Readonly<Record<Area, string>> = { comercial: 'Comercial', pos_venda: 'Pós-venda', financeiro: 'Financeiro', administracao: 'Administração' };
+const ROTULO_AREA: Readonly<Record<Area, string>> = { comercial: 'Comercial', operacao: 'Operação', financeiro: 'Financeiro', administracao: 'Administração' };
 const TH = 'py-1.5 pr-3 text-left font-medium text-texto-suave';
 const TD = 'py-1.5 pr-3';
 

@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-00-40-300A
- * Título: Pós-venda › Base › Estado das telas de exemplo (só na memória do navegador)
+ * Título: Operação › Base › Estado das telas de exemplo (só na memória do navegador)
  * BREX:   FTT-00-00-00-022A
  *
  * Fase 0: avançar etapa, marcar ambiente e registrar termo mudam só esta aba do navegador.
@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from 'react';
 import { OBRAS_EXEMPLO } from './exemplo';
 import { proximaEtapa } from './logic';
-import type { Obra, SituacaoAmbiente, TermoEntrega } from './schemas';
+import type { EtapaOp, Obra, SituacaoAmbiente, TermoEntrega } from './schemas';
 
 let obras: readonly Obra[] = OBRAS_EXEMPLO;
 const ouvintes = new Set<() => void>();
@@ -32,8 +32,12 @@ export function useObra(id: string | undefined): Obra | undefined {
   return useObras().find((o) => o.id === id);
 }
 
+export function moverPara(id: string, etapa: EtapaOp): void {
+  trocar(id, (o) => (o.etapa === etapa ? o : { ...o, etapa, status: undefined, diasNaEtapa: 0 }));
+}
+
 export function avancarEtapa(id: string): void {
-  trocar(id, (o) => ({ ...o, etapa: proximaEtapa(o.etapa), diasNaEtapa: 0 }));
+  trocar(id, (o) => ({ ...o, etapa: proximaEtapa(o.etapa), status: undefined, diasNaEtapa: 0 }));
 }
 
 const SEGUINTE: Readonly<Record<SituacaoAmbiente, SituacaoAmbiente>> = {
@@ -58,4 +62,9 @@ export function registrarTermo(id: string, termo: TermoEntrega): void {
 
 export function marcarPosObra(id: string, indice: number): void {
   trocar(id, (o) => ({ ...o, posObra: o.posObra.map((p, i) => (i === indice ? { ...p, feito: !p.feito } : p)) }));
+}
+
+/** Muda o status da obra dentro da etapa (colunas do workspace da etapa). */
+export function mudarStatus(id: string, status: string): void {
+  trocar(id, (o) => ({ ...o, status }));
 }

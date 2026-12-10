@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-20-30-400A
- * Título: Pós-venda › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5)
+ * Título: Operação › Obra › Montagem por ambiente (equipe, descarga com fotos, conclusão e pagamento no dia 5)
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';

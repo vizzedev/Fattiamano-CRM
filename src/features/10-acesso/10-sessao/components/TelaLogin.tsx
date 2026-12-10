@@ -82,7 +82,7 @@ export function TelaLogin() {
         <p className="mt-5 text-xs text-texto-suave">Esqueceu a senha? Peça à diretoria para redefinir.</p>
       </section>
 
-      <p className="login-surgir mt-8 text-xs text-white/50">Comercial · Projeto · Pós-venda · Financeiro</p>
+      <p className="login-surgir mt-8 text-xs text-white/50">Comercial · Projeto · Operação · Financeiro</p>
       <div aria-hidden className="absolute right-0 bottom-0 h-32 w-32 bg-primaria [clip-path:polygon(100%_0,100%_100%,0_100%)]" />
     </main>
   );

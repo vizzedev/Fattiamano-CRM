@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, FileDown, Undo2 } from 'lucide-react';
-import { AvisoExemplo } from '@/features/40-pos-venda';
+import { AvisoExemplo } from '@/features/40-operacao';
 import { brl, data } from '@/lib/formato';
 import { mesesDe, situacao, type Lancamento, type Situacao, type Tipo } from '../lancamentos';
 import { alternarBaixa, useLancamentos } from '../store';
@@ -36,7 +36,7 @@ function Linha({ l, hoje, podeDesfazer }: { readonly l: Lancamento; readonly hoj
   return (
     <tr className="border-t border-borda sem-quebra">
       <td className={`${TD} tabular-nums`}>{data(l.vencimento)}</td>
-      <td className={TD}><Link to={`/pos-venda/obras/${l.obraId}`} className="font-medium hover:text-primaria">{l.cliente}</Link><p className="font-mono text-xs text-texto-suave">{l.codigo}</p></td>
+      <td className={TD}><Link to={`/operacao/obras/${l.obraId}`} className="font-medium hover:text-primaria">{l.cliente}</Link><p className="font-mono text-xs text-texto-suave">{l.codigo}</p></td>
       <td className={TD}>{l.descricao}<p className="text-xs text-texto-suave">{l.categoria}</p></td>
       <td className={`${TD} text-right font-semibold tabular-nums`}>{brl(l.valor)}</td>
       <td className={TD}><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${SITUACAO[s].classe}`}>{SITUACAO[s].texto}</span>{l.pagoEm ? <p className="mt-0.5 text-xs text-texto-suave">em {data(l.pagoEm)}</p> : null}</td>
@@ -69,7 +69,7 @@ export function TelaContas({ tipo }: { readonly tipo: Tipo }) {
   const titulo = tipo === 'receber' ? 'Contas a receber' : 'Contas a pagar';
   return (
     <section className="flex flex-col gap-4">
-      <AvisoExemplo>{tipo === 'receber' ? 'As parcelas nascem do cronograma do contrato assinado.' : 'Fábrica, frete, montagem e comissões nascem dos eventos do pós-venda, com vencimento no dia 5.'} Dar baixa aqui não grava nada.</AvisoExemplo>
+      <AvisoExemplo>{tipo === 'receber' ? 'As parcelas nascem do cronograma do contrato assinado.' : 'Fábrica, frete, montagem e comissões nascem dos eventos da operação, com vencimento no dia 5.'} Dar baixa aqui não grava nada.</AvisoExemplo>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Filtros meses={mesesDe(doTipo)} mes={mes} setMes={setMes} filtro={filtro} setFiltro={setFiltro} />
         <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-md border border-borda px-3 py-1.5 text-xs font-medium hover:border-primaria hover:text-primaria print:hidden"><FileDown size={14} aria-hidden /> Exportar PDF para o Conta Azul</button>

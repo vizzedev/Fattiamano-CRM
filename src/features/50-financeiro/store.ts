@@ -5,7 +5,7 @@
  */
 import { useMemo, useSyncExternalStore } from 'react';
 import { horarioDaLoja } from '@/lib/formato';
-import { useObras } from '@/features/40-pos-venda';
+import { useObras } from '@/features/40-operacao';
 import { gerarLancamentos, type Lancamento } from './lancamentos';
 
 let baixas: ReadonlyMap<string, string> = new Map();

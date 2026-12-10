@@ -16,11 +16,31 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-09-operacao',
+    data: '2026-12-09',
+    titulo: 'Pós-venda agora se chama Operação',
+    itens: [
+      'O funil que começa na assinatura do contrato (fábrica, frete, entrega, montagem) passou a se chamar Operação no menu e nas telas',
+      'Pós-venda fica para o acompanhamento depois da entrega',
+      'Links antigos continuam abrindo a mesma tela',
+    ],
+  },
+  {
+    id: '2026-12-07-funil-pos-venda',
+    data: '2026-12-07',
+    titulo: 'Funil da operação no mesmo desenho do funil comercial',
+    itens: [
+      'Mesmas colunas, cartões, filtros de pessoas, Kanban ou Tabela e "Para fazer hoje"',
+      'Arraste a obra entre as etapas: anda uma etapa por vez e a coluna avisa quando a regra barra',
+      'Botão do próximo passo em cada cartão e aviso de obra parada pelo prazo de cada etapa',
+    ],
+  },
+  {
     id: '2026-12-06-pos-venda-exemplo',
     data: '2026-12-06',
-    titulo: 'Pós-venda e financeiro: telas de exemplo para conferir',
+    titulo: 'Operação e financeiro: telas de exemplo para conferir',
     itens: [
-      'Funil do pós-venda com 11 etapas, da entrada paga ao pós-obra, incluindo implantação na fábrica e frete',
+      'Funil da operação com 11 etapas, da entrada paga ao pós-obra, incluindo implantação na fábrica e frete',
       'Ficha da obra: pedidos à fábrica, entrada contra custo de fábrica, saldo do cliente na fábrica, frete, montagem por ambiente e termo de entrega pelo celular',
       'Montadores por equipe e Saldo na fábrica, com transferência entre clientes só com a diretoria',
       'Contas a receber, Contas a pagar (vencimentos no dia 5) e Caixa do mês, com PDF para lançar no Conta Azul',
@@ -174,7 +194,7 @@ export const NOVIDADES: readonly Novidade[] = [
     id: '2026-12-03-visual',
     data: '2026-12-03',
     titulo: 'Novo visual e menu em sanfona',
-    itens: ['Áreas agrupadas em Comercial, Pós-venda, Financeiro e Configurações', 'As opções de cada área surgem ao passar o mouse', 'Estilo com volume macio: cartões, botões e colunas do funil em tons pastel'],
+    itens: ['Áreas agrupadas em Comercial, Operação, Financeiro e Configurações', 'As opções de cada área surgem ao passar o mouse', 'Estilo com volume macio: cartões, botões e colunas do funil em tons pastel'],
   },
   {
     id: '2026-12-02-banco',

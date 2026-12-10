@@ -15,6 +15,7 @@ import { clienteDe } from '../../00-base/store';
 import { AvisoDeRecusa, classeDoAlvo, ListaComEspaco, useColunaAlvo } from './Arraste';
 import { CartaoNegocio } from './CartaoNegocio';
 import { ContadorRolante } from './ContadorRolante';
+import { PILULA } from './pilula';
 
 /** Cartões desenhados por coluna antes do "Mostrar mais": coluna cheia não pesa na abertura do funil. */
 const CARTOES_POR_VEZ = 20;
@@ -27,8 +28,7 @@ export const PASTEL_ETAPA: Readonly<Record<Etapa, Pastel>> = {
   ajustes: 'pessego', negociacao: 'coral', contrato: 'menta', nutricao: 'areia',
 };
 
-/** Pílula do cabeçalho: o mesmo desenho no funil e no título do workspace. */
-export const PILULA = 'rounded-full shadow-[0_6px_14px_-6px_rgb(56_61_75/0.3),inset_0_2px_3px_rgb(255_255_255/0.6),inset_0_-2px_4px_rgb(56_61_75/0.08)]';
+export { PILULA } from './pilula';
 
 /**
  * Variáveis CSS: --col (ordem da coluna, para a entrada em sequência) e as cores da etapa. Com um card

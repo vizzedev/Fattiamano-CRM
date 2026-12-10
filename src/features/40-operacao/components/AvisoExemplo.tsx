@@ -1,6 +1,6 @@
 /**
  * DMC:    FTT-40-00-60-400A
- * Título: Pós-venda › Base › Aviso de tela de exemplo (fase 0)
+ * Título: Operação › Base › Aviso de tela de exemplo (fase 0)
  * BREX:   FTT-00-00-00-022A
  */
 import { FlaskConical } from 'lucide-react';

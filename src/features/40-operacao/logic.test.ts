@@ -1,11 +1,11 @@
 /**
  * DMC:    FTT-40-00-30-700A
- * Título: Pós-venda › Base › Testes das regras da obra
+ * Título: Operação › Base › Testes das regras da obra
  * BREX:   FTT-00-00-00-022A
  */
 import { describe, expect, it } from 'vitest';
 import { OBRAS_EXEMPLO } from './exemplo';
-import { cobertura, dia5DoMesSeguinte, entradaRecebida, fimDosAjustes, progressoMontagem, proximaEtapa, saldoNaFabrica, somarDias } from './logic';
+import { checarMovimento, cobertura, dia5DoMesSeguinte, entradaRecebida, fimDosAjustes, progressoMontagem, proximaEtapa, saldoNaFabrica, somarDias } from './logic';
 import type { Obra } from './schemas';
 
 function obra(id: string): Obra {
@@ -14,7 +14,7 @@ function obra(id: string): Obra {
   return o;
 }
 
-describe('pós-venda: regras da obra', () => {
+describe('operação: regras da obra', () => {
   it('entrada recebida conta só as parcelas pagas', () => {
     expect(entradaRecebida(obra('ex-01'))).toBe(19_000);
     expect(entradaRecebida(obra('ex-02'))).toBe(63_900);
@@ -39,5 +39,12 @@ describe('pós-venda: regras da obra', () => {
     expect(progressoMontagem(obra('ex-06'))).toEqual({ feitos: 1, total: 3 });
     expect(proximaEtapa('frete')).toBe('entrega');
     expect(proximaEtapa('finalizado')).toBe('finalizado');
+  });
+  it('a obra anda uma etapa por vez e respeita a entrada e o termo', () => {
+    expect(checarMovimento(obra('ex-02'), 'conferencia_pi')).toBe('');
+    expect(checarMovimento(obra('ex-02'), 'producao')).toMatch(/uma etapa por vez/);
+    expect(checarMovimento(obra('ex-02'), 'aguardando_entrada')).toBe('');
+    expect(checarMovimento({ ...obra('ex-01'), etapa: 'conferencia_pi' }, 'implantacao')).toMatch(/55%/);
+    expect(checarMovimento(obra('ex-07'), 'ajustes')).toMatch(/termo/);
   });
 });
