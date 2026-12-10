@@ -63,8 +63,10 @@ export function TelaFunilOp() {
   const navegar = useNavigate();
   const semEntrada = useEntrouPorTransicao();
   const [aviso, setAviso] = useState('');
-  const visiveis = useMemo(() => obras.filter((o) => filtro.pessoas.length === 0 || filtro.pessoas.some((p) => p === o.vendedora || p === o.projetista)), [obras, filtro.pessoas]);
+  const { filtrar } = filtro;
+  const visiveis = useMemo(() => obras.filter(filtrar), [obras, filtrar]);
   const pessoas = [...new Set(obras.flatMap((o) => [o.vendedora, o.projetista]))].sort();
+  const nomesClientes = [...new Set(obras.map((o) => o.cliente))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const ativas = visiveis.filter((o) => o.etapa !== 'finalizado');
   useAteOFundo(quadro, filtro.visao);
   useRolarQuadro(quadro, filtro.visao);
@@ -84,7 +86,8 @@ export function TelaFunilOp() {
     <section data-funil className={`flex flex-col gap-4 ${semEntrada ? 'sem-entrada-dupla' : ''}`}>
       <BarraOp emObra={ativas.reduce((s, o) => s + o.valorContrato, 0)} paradas={ativas.filter(parada).length} />
       <LinhaDeFiltros>
-        <FiltroPessoas escolhidas={filtro.pessoas} mudar={(p) => filtro.mudar({ pessoas: p })} pessoas={pessoas} travado={false} />
+        <FiltroPessoas escolhidas={filtro.pessoas} mudar={(p) => filtro.mudar({ pessoas: p })} pessoas={pessoas} travado={false}
+          clientes={nomesClientes} clientesEscolhidos={filtro.clientes} mudarClientes={(c) => filtro.mudar({ clientes: c })} limpar={() => filtro.mudar({ pessoas: [], clientes: [] })} />
         <SeletorVisao visao={filtro.visao} setVisao={(visao) => filtro.mudar({ visao })} rotuloQuadro="Kanban" />
       </LinhaDeFiltros>
       <ParaHojeOp obras={ativas} />

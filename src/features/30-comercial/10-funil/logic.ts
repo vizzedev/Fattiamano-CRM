@@ -3,7 +3,7 @@
  * Título: Comercial › Funil › Contexto na URL e colunas por status de cada etapa (workspaces)
  * BREX:   FTT-00-00-00-022A
  *
- * O funil escolhido, as pessoas filtradas e a visão ficam no endereço da página: voltar, recarregar
+ * O funil escolhido, as pessoas e os clientes filtrados e a visão ficam no endereço da página: voltar, recarregar
  * e abrir por link dão a mesma tela. Cada etapa aberta como workspace mostra os mesmos negócios do
  * funil, espalhados em colunas pelos status daquela etapa.
  */
@@ -17,7 +17,22 @@ export interface ContextoFunil {
   readonly funil: Funil;
   /** Pessoas escolhidas no filtro (vazio = todos). */
   readonly pessoas: readonly string[];
+  /** Clientes escolhidos na busca (vazio = todos). */
+  readonly clientes: readonly string[];
   readonly visao: Visao;
+}
+
+/** Valores repetidos do endereço, sem vazios nem duplicados, com limite de tamanho e quantidade. */
+function lista(params: URLSearchParams, chave: string): string[] {
+  return [...new Set(params.getAll(chave).map((p) => p.trim().slice(0, 80)).filter(Boolean))].slice(0, 20);
+}
+
+/**
+ * Filtro da busca do funil: com pessoas escolhidas, o item precisa ser de uma delas; com clientes
+ * escolhidos, precisa ser de um deles. Escolher pessoa e cliente junta as duas condições.
+ */
+export function passaNoFiltro(pessoas: readonly string[], clientes: readonly string[], pessoasDoItem: readonly string[], clienteDoItem: string): boolean {
+  return (pessoas.length === 0 || pessoas.some((p) => pessoasDoItem.includes(p))) && (clientes.length === 0 || clientes.includes(clienteDoItem));
 }
 
 const FUNIL_PADRAO: Funil = 'planejados';
@@ -27,8 +42,7 @@ export function lerContexto(params: URLSearchParams, visaoPadrao: Visao): Contex
   const funil = FUNIS.find((f) => f === params.get('funil')) ?? FUNIL_PADRAO;
   const v = params.get('visao');
   const visao: Visao = v === 'tabela' || v === 'kanban' ? v : visaoPadrao;
-  const pessoas = [...new Set(params.getAll('pessoa').map((p) => p.trim().slice(0, 80)).filter(Boolean))].slice(0, 20);
-  return { funil, pessoas, visao };
+  return { funil, pessoas: lista(params, 'pessoa'), clientes: lista(params, 'cliente'), visao };
 }
 
 /** Parâmetros do endereço para o contexto; o funil padrão não aparece, para o link ficar curto. */
@@ -36,6 +50,7 @@ export function paramsDoContexto(c: ContextoFunil): URLSearchParams {
   const p = new URLSearchParams();
   if (c.funil !== FUNIL_PADRAO) p.set('funil', c.funil);
   for (const pessoa of c.pessoas) p.append('pessoa', pessoa);
+  for (const cliente of c.clientes) p.append('cliente', cliente);
   p.set('visao', c.visao);
   return p;
 }
