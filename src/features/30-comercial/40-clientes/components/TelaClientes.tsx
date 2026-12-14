@@ -50,7 +50,7 @@ export function TelaClientes({ perfil }: { readonly perfil: Perfil }) {
             <Link to={`/comercial/clientes/${c.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-fundo">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{c.nome}</p>
-                <p className="text-xs text-texto-suave">{c.telefone} · {ROTULO_ORIGEM[c.origem]}</p>
+                <p className="text-xs text-texto-suave">{[c.telefone || 'Sem telefone', ROTULO_ORIGEM[c.origem]].join(' · ')}</p>
               </div>
               <span className="flex flex-wrap gap-1">
                 {(porCliente.get(c.id) ?? []).map((n) => (

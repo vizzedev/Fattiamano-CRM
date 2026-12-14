@@ -19,7 +19,7 @@ export type Operacao =
 
 /** Ações cujo histórico e auditoria o próprio banco escreve. */
 const AUDITORIA_DO_BANCO: ReadonlySet<string> = new Set(['Pedido de aprovação', 'Desconto aprovado', 'Desconto recusado', 'Importação PROMOB', 'Contrato emitido', 'Modelo do briefing', 'Versão apresentada', 'Catálogo de cores',
-  'Pedido de exceção no pagamento', 'Exceção no pagamento aprovada', 'Exceção no pagamento recusada']);
+  'Pedido de exceção no pagamento', 'Exceção no pagamento aprovada', 'Exceção no pagamento recusada', 'Cliente excluído', 'Negócio excluído', 'Profissional excluído']);
 const ROTULOS_DE_COMPROMISSO = ['Visita', 'Briefing', 'Apresentação'];
 
 const igual = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -130,6 +130,22 @@ function operacoesDeNegocioNovo(d: Negocio, equipe: Equipe): Operacao[] {
   return ops;
 }
 
+const saiu = <T extends { readonly id: string }>(antes: readonly T[], depois: readonly T[]): T[] => antes.filter((a) => !depois.some((d) => d.id === a.id));
+
+/**
+ * Exclusões vão pelas funções do banco, que conferem o papel e apagam junto o que depende.
+ * Cliente excluído leva os negócios dele: esses não pedem exclusão à parte.
+ */
+function operacoesDeExclusao(antes: EstadoComercial, depois: EstadoComercial): Operacao[] {
+  const clientes = saiu(antes.clientes, depois.clientes);
+  const doCliente = new Set(clientes.map((c) => c.id));
+  return [
+    ...saiu(antes.negocios, depois.negocios).filter((n) => !doCliente.has(n.clienteId)).map((n): Operacao => ({ tipo: 'funcao', nome: 'excluir_negocio', args: { p_negocio: n.id } })),
+    ...clientes.map((c): Operacao => ({ tipo: 'funcao', nome: 'excluir_cliente', args: { p_cliente: c.id } })),
+    ...saiu(antes.profissionais, depois.profissionais).map((p): Operacao => ({ tipo: 'funcao', nome: 'excluir_profissional', args: { p_profissional: p.id } })),
+  ];
+}
+
 /** Operações, na ordem em que precisam ir ao banco. Lança ErroCadastro se faltar alguém da equipe. */
 export function planoDeGravacao(antes: EstadoComercial, depois: EstadoComercial): Operacao[] {
   const equipe = equipeDe(depois.profissionais);
@@ -139,6 +155,7 @@ export function planoDeGravacao(antes: EstadoComercial, depois: EstadoComercial)
     if (!a) ops.push(...operacoesDeNegocioNovo(d, equipe));
     else if (a !== d) ops.push(...operacoesDoNegocio(a, d, equipe));
   }
+  ops.push(...operacoesDeExclusao(antes, depois));
   const auditoria = novos(antes.auditoria, depois.auditoria).filter((r) => !AUDITORIA_DO_BANCO.has(r.acao)).reverse();
   if (auditoria.length > 0) ops.push({ tipo: 'gravar', tabela: 'auditoria', linhas: auditoria.map((r) => ({ acao: r.acao.slice(0, 80), detalhe: r.detalhe.slice(0, 1000) })) });
   return ops;

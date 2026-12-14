@@ -5,7 +5,7 @@
  */
 import { titulosComNovoNome } from './logic';
 import type { Cliente, Configuracao, ContaBancaria, Profissional } from './schemas';
-import { auditar, definir, novoId } from './store';
+import { auditar, definir, lerEstado, novoId } from './store';
 
 export function salvarCliente(cliente: Cliente, autor: string): void {
   definir((e) => {
@@ -25,6 +25,23 @@ export function salvarProfissional(p: Omit<Profissional, 'id'> & { readonly id?:
   }));
   auditar(autor, p.id ? 'Profissional alterado' : 'Profissional cadastrado', p.nome);
   return id;
+}
+
+/** Exclui o cliente e todos os negócios dele (o banco apaga junto ambientes, histórico e agenda). */
+export function excluirCliente(id: string, autor: string): void {
+  const e = lerEstado();
+  const nome = e.clientes.find((c) => c.id === id)?.nome ?? 'Cliente';
+  const qtd = e.negocios.filter((n) => n.clienteId === id).length;
+  definir((x) => ({ ...x, clientes: x.clientes.filter((c) => c.id !== id), negocios: x.negocios.filter((n) => n.clienteId !== id) }));
+  auditar(autor, 'Cliente excluído', `${nome}, com ${qtd} negócio(s)`);
+}
+
+/** Exclui um arquiteto ou indicador que não está em nenhum negócio. */
+export function excluirProfissional(id: string, autor: string): void {
+  const p = lerEstado().profissionais.find((x) => x.id === id);
+  if (!p) return;
+  definir((x) => ({ ...x, profissionais: x.profissionais.filter((y) => y.id !== id) }));
+  auditar(autor, 'Profissional excluído', `${p.nome} (${p.tipo})`);
 }
 
 export function salvarConfiguracao(config: Configuracao, autor: string): void {
