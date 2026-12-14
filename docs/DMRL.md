@@ -185,7 +185,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-40-400A | Comercial › Funil › Botão principal do card (próximo passo) | src/features/30-comercial/10-funil/components/BotaoAcao.tsx | nao-verificado |
 | FTT-30-10-50-400A | Comercial › Funil › Agendar ou remarcar visita, briefing e apresentação | src/features/30-comercial/10-funil/components/DialogoAgendar.tsx | nao-verificado |
 | FTT-30-10-55-400A | Comercial › Funil › Registrar contato, qualificar, classificar, pedir ajustes e avisar status que ainda não pode | src/features/30-comercial/10-funil/components/DialogosEtapa.tsx | nao-verificado |
-| FTT-30-10-60-400A | Comercial › Funil › Menu "⋯" do card (remarcar, agenda, nutrição, perdido) | src/features/30-comercial/10-funil/components/MenuCartao.tsx | nao-verificado |
+| FTT-30-10-60-400A | Comercial › Funil › Menu "⋯" do card (remarcar, agenda, nutrição, perdido, excluir) | src/features/30-comercial/10-funil/components/MenuCartao.tsx | nao-verificado |
 | FTT-30-10-70-400A | Comercial › Funil › Lista "Para fazer hoje" (recolhida numa linha discreta; abre no clique) | src/features/30-comercial/10-funil/components/ParaHoje.tsx | nao-verificado |
 | FTT-30-10-80-400A | Comercial › Agenda › Visitas, briefings e apresentações da semana | src/features/30-comercial/10-funil/components/TelaAgenda.tsx | nao-verificado |
 | FTT-30-10-90-400A | Comercial › Funil › Janela de diálogo das ações do card | src/features/30-comercial/10-funil/components/Dialogo.tsx | nao-verificado |
@@ -253,6 +253,10 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-30-55-700A | Comercial › Negociação › Testes do pagamento fora do padrão | src/features/30-comercial/30-negociacao/excecao.test.ts | nao-verificado |
 | FTT-30-30-55-720A | Comercial › Negociação › Testes do pagamento fora do padrão (banco) | supabase/testes/95_pagamento_fora_do_padrao.sql | nao-verificado |
 | FTT-30-40-50-720A | Comercial › Clientes › Testes do endereço em partes (banco) | supabase/testes/92_endereco_em_partes.sql | nao-verificado |
+| FTT-30-10-14-400A | Comercial › Funil › Confirmação de exclusão (negócio, cliente, arquiteto ou indicador) | src/features/30-comercial/10-funil/components/ConfirmarExclusao.tsx | nao-verificado |
+| FTT-30-00-00-720A | Comercial › Base › Testes da exclusão (quem exclui, impedimentos e plano de gravação) | src/features/30-comercial/00-base/exclusao.test.ts | nao-verificado |
+| FTT-30-40-00-620A | Comercial › Clientes › Excluir cliente, negócio e arquiteto/indicador (gestão) e telefone opcional (banco) | supabase/migrations/20261214000014_excluir_cadastros.sql | nao-verificado |
+| FTT-30-40-00-730A | Comercial › Clientes › Testes da exclusão de cliente, negócio e arquiteto (banco) | supabase/testes/97_excluir_cadastros.sql | nao-verificado |
 | FTT-30-00-10-360A | Comercial › Base › Ações do pagamento fora do padrão (pedir e decidir a aprovação) | src/features/30-comercial/00-base/acoes-excecao.ts | nao-verificado |
 | FTT-40-00-00-000A | Operação › Interface pública | src/features/40-operacao/index.ts | nao-verificado |
 | FTT-40-00-10-200A | Operação › Base › Etapas da operação e a forma de uma obra (fase 0, sem banco) | src/features/40-operacao/schemas.ts | nao-verificado |

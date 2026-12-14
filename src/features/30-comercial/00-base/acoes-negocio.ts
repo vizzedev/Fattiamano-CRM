@@ -19,6 +19,13 @@ export function posicionarCards(posicoes: ReadonlyMap<string, number>): void {
   definir((e) => ({ ...e, negocios: e.negocios.map((n) => { const p = posicoes.get(n.id); return p === undefined || p === n.posicao ? n : { ...n, posicao: p }; }) }));
 }
 
+/** Exclui o negócio (o banco apaga junto ambientes, histórico e agenda); o cliente continua cadastrado. */
+export function excluirNegocio(id: string, autor: string): void {
+  const nome = nomeDoNegocio(id);
+  definir((e) => ({ ...e, negocios: e.negocios.filter((n) => n.id !== id) }));
+  auditar(autor, 'Negócio excluído', nome);
+}
+
 export function registrar(id: string, texto: string, autor: string, tipo: Atividade['tipo'] = 'sistema'): void {
   alterarNegocio(id, (n) => ({ ...n, ultimoContato: tipo === 'sistema' ? n.ultimoContato : hoje(), atividades: [novaAtividade(texto, autor, tipo), ...n.atividades] }));
 }

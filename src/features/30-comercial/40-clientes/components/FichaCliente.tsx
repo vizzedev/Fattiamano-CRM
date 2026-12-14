@@ -4,14 +4,17 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
 import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { brl, data } from '@/lib/formato';
+import { excluirCliente } from '../../00-base/acoes-cadastro';
+import { checarExclusaoDeNegocios, podeExcluir } from '../../00-base/logic';
 import { ROTULO_CAPTACAO, ROTULO_ETAPA, ROTULO_ORIGEM, type Cliente, type Negocio } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
+import { ConfirmarExclusao } from '../../10-funil/components/ConfirmarExclusao';
 import { pendenciasParaContrato } from '../logic';
 import { FormCliente } from './FormCliente';
 import { BotaoVoltarAoFunil } from './VoltarAoFunil';
@@ -59,26 +62,48 @@ function Dados({ cliente }: { readonly cliente: Cliente }) {
   );
 }
 
+/** Excluir o cliente (gerente e diretoria), sempre com confirmação; depois volta para a lista. */
+function BotaoExcluirCliente({ cliente, negocios, perfil }: { readonly cliente: Cliente; readonly negocios: readonly Negocio[]; readonly perfil: Perfil }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const ir = useNavigate();
+  const qtd = negocios.length;
+  return (
+    <>
+      <Botao variante="fantasma" className="h-9 text-erro hover:text-erro" onClick={() => setConfirmando(true)}><Trash2 size={14} aria-hidden /> Excluir cliente</Botao>
+      {confirmando ? (
+        <ConfirmarExclusao titulo={`Excluir o cliente ${cliente.nome}?`} impedimento={checarExclusaoDeNegocios(negocios, perfil.papel)} cancelar={() => setConfirmando(false)}
+          confirmar={() => { excluirCliente(cliente.id, perfil.nome); void ir('/comercial/clientes'); }}>
+          <p>{qtd === 0 ? 'Some o cadastro do cliente.' : `Some o cadastro do cliente e ${qtd === 1 ? 'o negócio' : `os ${qtd} negócios`} dele, com projeto, histórico e agenda.`}</p>
+        </ConfirmarExclusao>
+      ) : null}
+    </>
+  );
+}
+
 export function FichaCliente({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { clientes, negocios } = useComercial();
   const [editando, setEditando] = useState(false);
   const cliente = clienteDe(clientes, id);
   if (!cliente) return <p className="text-texto-suave">Cliente não encontrado.</p>;
+  const doCliente = negocios.filter((n) => n.clienteId === cliente.id);
   const acao = editando || !pode(perfil, 'clientes', true) ? null : <Botao variante="fantasma" className="h-8" onClick={() => setEditando(true)}><Pencil size={14} aria-hidden /> Editar</Botao>;
   return (
     <section className="flex w-full flex-col gap-4">
       <Link to="/comercial/clientes" className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> Clientes</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="min-w-0 text-2xl font-semibold break-words">{cliente.nome}</h1>
-        {criaLead(perfil) ? <BotaoVoltarAoFunil cliente={cliente} perfil={perfil} /> : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {podeExcluir(perfil.papel) ? <BotaoExcluirCliente cliente={cliente} negocios={doCliente} perfil={perfil} /> : null}
+          {criaLead(perfil) ? <BotaoVoltarAoFunil cliente={cliente} perfil={perfil} /> : null}
+        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Painel titulo="Cadastro" acao={acao}>
           {editando ? <FormCliente cliente={cliente} autor={perfil.nome} aoTerminar={() => setEditando(false)} /> : <Dados cliente={cliente} />}
         </Painel>
         <div className="grid content-start gap-3 sm:grid-cols-2">
-          {negocios.filter((n) => n.clienteId === cliente.id).map((n) => <CartaoNegocioCliente key={n.id} n={n} />)}
+          {doCliente.map((n) => <CartaoNegocioCliente key={n.id} n={n} />)}
         </div>
       </div>
     </section>
