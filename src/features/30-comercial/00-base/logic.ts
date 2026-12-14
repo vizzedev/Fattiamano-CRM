@@ -142,3 +142,34 @@ export function titulosComNovoNome(negocios: readonly Negocio[], clienteId: stri
   if (!novo || antigo === novo) return negocios;
   return negocios.map((n) => (n.clienteId === clienteId && n.titulo.trim() === antigo ? { ...n, titulo: novo } : n));
 }
+
+// ---------------------------------------------------------------- exclusão (gerente e diretoria)
+
+const EXCLUI: ReadonlySet<string> = new Set(['gerente_comercial', 'diretoria']);
+
+/** Excluir cliente, negócio, arquiteto ou indicador é da gerência comercial e da diretoria. */
+export const podeExcluir = (papel: string | undefined): boolean => papel !== undefined && EXCLUI.has(papel);
+
+/**
+ * Impedimento para excluir negócios (de um card, ou todos os de um cliente), ou vazio quando pode.
+ * Com contrato emitido, só a diretoria exclui. A mesma regra vale no banco (excluir_negocio/excluir_cliente).
+ */
+export function checarExclusaoDeNegocios(negocios: readonly Negocio[], papel: string | undefined): string {
+  if (!podeExcluir(papel)) return 'Só a gerência e a diretoria excluem.';
+  if (papel !== 'diretoria' && negocios.some((n) => n.contrato)) return 'Tem contrato emitido: só a diretoria exclui.';
+  return '';
+}
+
+/** Negócios em que o arquiteto ou indicador aparece (como arquiteto ou como quem trouxe o cliente). */
+export function negociosDoEspecificador(negocios: readonly Negocio[], nome: string): readonly Negocio[] {
+  return negocios.filter((n) => n.arquiteto === nome || (n.captacaoTipo !== 'vendedora' && n.captacao === nome));
+}
+
+/** Impedimento para excluir um arquiteto ou indicador, ou vazio quando pode. */
+export function checarExclusaoDeEspecificador(p: { readonly tipo: string; readonly nome: string }, negocios: readonly Negocio[], papel: string | undefined): string {
+  if (!podeExcluir(papel)) return 'Só a gerência e a diretoria excluem.';
+  if (p.tipo !== 'arquiteto' && p.tipo !== 'indicador') return 'Equipe sai pelo login, em Usuários e acessos.';
+  if (p.tipo === 'indicador' && p.nome === 'Diretoria') return 'A opção Diretoria de "Quem indicou" não pode ser excluída.';
+  const uso = negociosDoEspecificador(negocios, p.nome).length;
+  return uso === 0 ? '' : `Está em ${uso} ${uso === 1 ? 'negócio' : 'negócios'}: troque nesses negócios ou desative o cadastro.`;
+}

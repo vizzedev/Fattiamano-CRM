@@ -3,14 +3,16 @@
  * Título: Comercial › Cadastros › Profissionais (arquitetos, indicadores; projetistas, vendedoras e gerentes ligados ao login)
  * BREX:   FTT-00-00-00-022A
  */
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { KeyRound, Pencil, Plus } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Botao, Etiqueta, Painel } from '@/components/ui';
 import { pode, type Perfil } from '@/features/10-acesso';
-import { salvarProfissional } from '../../00-base/acoes-cadastro';
+import { excluirProfissional, salvarProfissional } from '../../00-base/acoes-cadastro';
+import { checarExclusaoDeEspecificador, podeExcluir } from '../../00-base/logic';
 import { ROTULO_PROFISSIONAL, type Profissional, type TipoProfissional } from '../../00-base/schemas';
 import { useComercial } from '../../00-base/store';
+import { ConfirmarExclusao } from '../../10-funil/components/ConfirmarExclusao';
 import { FormProfissional } from './FormProfissional';
 
 /** Abas da tela: uma por tipo, e os dois gerentes juntos. */
@@ -66,7 +68,37 @@ function PainelEdicao({ edicao, tipo, autor, aoTerminar }: { readonly edicao: Ed
   );
 }
 
-function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; readonly negocios: number; readonly aoEditar: (() => void) | null; readonly autor: string }) {
+/** Lixeira de arquiteto ou indicador (gerente e diretoria), com confirmação; em uso, a janela explica por que não dá. */
+function BotaoExcluir({ p, perfil }: { readonly p: Profissional; readonly perfil: Perfil }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const { negocios } = useComercial();
+  return (
+    <>
+      <Botao variante="fantasma" className="h-8 text-erro hover:text-erro" onClick={() => setConfirmando(true)} aria-label={`Excluir ${p.nome}`}><Trash2 size={14} aria-hidden /></Botao>
+      {confirmando ? (
+        <ConfirmarExclusao titulo={`Excluir ${p.nome}?`} impedimento={checarExclusaoDeEspecificador(p, negocios, perfil.papel)} cancelar={() => setConfirmando(false)}
+          confirmar={() => { excluirProfissional(p.id, perfil.nome); setConfirmando(false); }}>
+          <p>Some o cadastro de {ROTULO_PROFISSIONAL[p.tipo].toLowerCase()} e deixa de aparecer nas listas do novo lead e do negócio.</p>
+        </ConfirmarExclusao>
+      ) : null}
+    </>
+  );
+}
+
+const normal = (s: string): string => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const combina = (p: Profissional, busca: string): boolean => busca.trim() === '' || normal(`${p.nome} ${p.escritorio} ${p.telefone} ${p.email}`).includes(normal(busca.trim()));
+
+function AcoesLinha({ p, aoEditar, autor, excluir }: { readonly p: Profissional; readonly aoEditar: () => void; readonly autor: string; readonly excluir: Perfil | null }) {
+  return (
+    <>
+      <Botao variante="fantasma" className="h-8" onClick={() => salvarProfissional({ ...p, ativo: !p.ativo }, autor)}>{p.ativo ? 'Desativar' : 'Reativar'}</Botao>
+      <Botao variante="fantasma" className="h-8" onClick={aoEditar} aria-label={`Editar ${p.nome}`}><Pencil size={14} aria-hidden /></Botao>
+      {excluir && !DA_EQUIPE.has(p.tipo) ? <BotaoExcluir p={p} perfil={excluir} /> : null}
+    </>
+  );
+}
+
+function Linha({ p, negocios, aoEditar, autor, excluir }: { readonly p: Profissional; readonly negocios: number; readonly aoEditar: (() => void) | null; readonly autor: string; readonly excluir: Perfil | null }) {
   return (
     <li className={`flex flex-wrap items-center gap-3 py-3 ${p.ativo ? '' : 'opacity-50'}`}>
       <div className="min-w-0 flex-1">
@@ -74,12 +106,7 @@ function Linha({ p, negocios, aoEditar, autor }: { readonly p: Profissional; rea
         <p className="text-xs text-texto-suave">{[p.escritorio, p.telefone, p.email].filter(Boolean).join(' · ') || 'Sem contato'}</p>
       </div>
       {GERENTES.has(p.tipo) ? null : <span className="text-xs text-texto-suave">{negocios} {negocios === 1 ? 'negócio' : 'negócios'}</span>}
-      {aoEditar ? (
-        <>
-          <Botao variante="fantasma" className="h-8" onClick={() => salvarProfissional({ ...p, ativo: !p.ativo }, autor)}>{p.ativo ? 'Desativar' : 'Reativar'}</Botao>
-          <Botao variante="fantasma" className="h-8" onClick={aoEditar} aria-label={`Editar ${p.nome}`}><Pencil size={14} aria-hidden /></Botao>
-        </>
-      ) : null}
+      {aoEditar ? <AcoesLinha p={p} aoEditar={aoEditar} autor={autor} excluir={excluir} /> : null}
     </li>
   );
 }
@@ -88,8 +115,11 @@ export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
   const { profissionais, negocios } = useComercial();
   const [grupo, setGrupo] = useState<Grupo>(GRUPOS[0]);
   const [edicao, setEdicao] = useState<Edicao>(null);
+  const [busca, setBusca] = useState('');
+  const termo = useDeferredValue(busca);
   const contar = (nome: string): number => negocios.filter((n) => [n.captacao, n.arquiteto, n.projetista, n.vendedora].includes(nome)).length;
-  const lista = profissionais.filter((p) => doGrupo(grupo, p));
+  const doGrupoAtual = profissionais.filter((p) => doGrupo(grupo, p));
+  const lista = doGrupoAtual.filter((p) => combina(p, termo));
   const edita = pode(perfil, 'especificadores', true);
   const tipo = grupo.tipos[0] ?? 'arquiteto';
   const equipe = DA_EQUIPE.has(tipo);
@@ -103,10 +133,16 @@ export function TelaProfissionais({ perfil }: { readonly perfil: Perfil }) {
       <PainelEdicao edicao={edicao} tipo={tipo} autor={perfil.nome} aoTerminar={() => setEdicao(null)} />
       <Abas grupo={grupo} setGrupo={setGrupo} profissionais={profissionais} />
       {equipe ? <AvisoEquipe diretoria={perfil.papel === 'diretoria'} /> : null}
+      {doGrupoAtual.length > 10 ? (
+        <label className="relative">
+          <Search size={16} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-texto-suave" />
+          <input value={busca} onChange={(e) => setBusca(e.currentTarget.value)} placeholder="Buscar por nome, escritório, telefone ou e-mail" aria-label="Buscar profissional" className="h-10 w-full clay-campo rounded-xl pr-3 pl-9 text-sm" />
+        </label>
+      ) : null}
       <Painel>
-        {lista.length === 0 ? <p className="text-sm text-texto-suave">Ninguém cadastrado ainda.</p> : null}
+        {lista.length === 0 ? <p className="text-sm text-texto-suave">{doGrupoAtual.length === 0 ? 'Ninguém cadastrado ainda.' : 'Ninguém encontrado.'}</p> : null}
         <ul className="divide-y divide-borda">
-          {lista.map((p) => <Linha key={p.id} p={p} negocios={contar(p.nome)} autor={perfil.nome} aoEditar={edita ? () => setEdicao({ modo: 'editar', p }) : null} />)}
+          {lista.map((p) => <Linha key={p.id} p={p} negocios={contar(p.nome)} autor={perfil.nome} aoEditar={edita ? () => setEdicao({ modo: 'editar', p }) : null} excluir={podeExcluir(perfil.papel) ? perfil : null} />)}
         </ul>
       </Painel>
     </section>
