@@ -11,7 +11,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import express, { type Request, type Response } from 'express';
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import { ErroCadastro, lerCadastros, ligarAoCadastro, soltarDoCadastro, type TipoEquipe } from './cadastro-equipe.ts';
+import { aplicarEscolha, ErroCadastro, lerCadastros, ligarAoCadastro, TIPOS_EQUIPE, type TipoEquipe } from './cadastro-equipe.ts';
 
 const PAPEIS = [
   'diretoria', 'gerente_comercial', 'vendedor', 'projetista', 'supervisao_tecnica', 'financeiro', 'coordenacao_pos_venda', 'montador',
@@ -48,7 +48,10 @@ const novoSchema = z.object({
   /** Cadastro da equipe (vendedor ou projetista) que a diretoria escolheu ligar a este login. */
   profissionalId: z.uuid().optional(),
 });
-const ligacaoSchema = z.object({ profissionalId: z.uuid().nullable() });
+/** Uma escolha por tipo da equipe: '' solta, 'auto' acha ou cria, ou o id do cadastro. */
+const ligacaoSchema = z.object({
+  ligacoes: z.array(z.object({ tipo: z.enum(TIPOS_EQUIPE), escolha: z.union([z.literal(''), z.literal('auto'), z.uuid()]) })).min(1).max(TIPOS_EQUIPE.length),
+});
 const senhaSchema = z.object({
   senha: z.string().min(SENHA_MINIMA).max(72).optional(),
   exigirTroca: z.boolean().default(false),
@@ -188,16 +191,16 @@ async function novaSenha(adm: SupabaseClient, quem: Quem, id: string, corpo: unk
   return { senha: gerada ? senha : '' };
 }
 
-/** Diretoria liga o login a um cadastro da equipe, ou solta (profissionalId nulo). */
+/** Diretoria liga o login aos cadastros da equipe, um por tipo (pode ser gerente e vendedor ao mesmo tempo). */
 async function ligarCadastro(adm: SupabaseClient, quem: Quem, id: string, corpo: unknown): Promise<unknown> {
-  const { profissionalId } = ligacaoSchema.parse(corpo);
+  const { ligacoes } = ligacaoSchema.parse(corpo);
   const { data } = await adm.from('perfis').select('nome, papel, ativo, email').eq('id', id).maybeSingle();
   const perfil = perfilSchema.safeParse(data);
   if (!perfil.success) throw new ErroHttp(404, 'Usuário não encontrado.');
-  const ligado = profissionalId === null
-    ? await soltarDoCadastro(adm, id).then(() => null)
-    : await ligarAoCadastro(adm, { perfilId: id, nome: perfil.data.nome, email: perfil.data.email ?? '', tipo: 'vendedora', escolhido: profissionalId });
-  await auditar(adm, quem, 'Login e cadastro da equipe', `${perfil.data.nome}: ${ligado === null ? 'sem cadastro' : `ligado a ${ligado.nome}`}`);
+  const base = { perfilId: id, nome: perfil.data.nome, email: perfil.data.email ?? '' };
+  const feitos: string[] = [];
+  for (const { tipo, escolha } of ligacoes) feitos.push(await aplicarEscolha(adm, base, tipo, escolha));
+  await auditar(adm, quem, 'Login e cadastro da equipe', `${perfil.data.nome}: ${feitos.join('; ')}`);
   return { ok: true };
 }
 

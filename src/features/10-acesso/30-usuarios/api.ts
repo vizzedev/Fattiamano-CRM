@@ -106,14 +106,17 @@ const equipeNaMemoria: CadastroEquipe[] = [
   { id: 'p-leo', tipo: 'projetista', nome: 'Léo Exemplo', email: 'leo@exemplo.com', perfil_id: null, ativo: true },
 ];
 
-function ligarNaMemoria(perfilId: string, profissionalId: string | null): void {
-  const alvo = equipeNaMemoria.find((c) => c.id === profissionalId);
+function ligarNaMemoria(perfilId: string, tipo: TipoEquipe, escolha: Escolha): void {
   equipeNaMemoria.forEach((c, i) => {
-    if (c.perfil_id === perfilId && (alvo === undefined || c.tipo === alvo.tipo)) equipeNaMemoria[i] = { ...c, perfil_id: null };
+    if (c.perfil_id === perfilId && c.tipo === tipo && c.id !== escolha) equipeNaMemoria[i] = { ...c, perfil_id: null };
   });
-  const i = equipeNaMemoria.findIndex((c) => c.id === profissionalId);
+  const i = escolha === 'auto'
+    ? equipeNaMemoria.findIndex((c) => c.tipo === tipo && (c.perfil_id === perfilId || c.perfil_id === null))
+    : equipeNaMemoria.findIndex((c) => c.id === escolha && c.tipo === tipo);
   const atual = equipeNaMemoria[i];
-  if (atual) equipeNaMemoria[i] = { ...atual, perfil_id: perfilId };
+  if (atual) { equipeNaMemoria[i] = { ...atual, perfil_id: perfilId }; return; }
+  const dono = memoria.find((u) => u.id === perfilId);
+  if (escolha === 'auto' && dono) equipeNaMemoria.push({ id: `p-${Date.now()}`, tipo, nome: dono.nome, email: dono.email, perfil_id: perfilId, ativo: true });
 }
 
 function comCadastros(u: Usuario): Usuario {
@@ -138,7 +141,8 @@ export async function criarUsuario(novo: NovoUsuario): Promise<z.infer<typeof cr
     const id = `u-${Date.now()}`;
     const { senha, exigirTroca, profissionalId, ...dados } = novo;
     memoria.push({ ...dados, id, email: novo.email.toLowerCase(), ativo: true, trocar_senha: senha === undefined || exigirTroca, created_at: new Date().toISOString(), ultimo_acesso: null, cadastros: [] });
-    if (profissionalId !== undefined) ligarNaMemoria(id, profissionalId);
+    const escolhido = equipeNaMemoria.find((c) => c.id === profissionalId);
+    if (escolhido) ligarNaMemoria(id, escolhido.tipo, escolhido.id);
     return { id, senha: senha === undefined ? SENHA_EXEMPLO : '', aviso: '' };
   }
   return criadoSchema.parse(await chamar('', 'POST', novo));
@@ -167,8 +171,12 @@ export async function listarEquipe(): Promise<readonly CadastroEquipe[]> {
   return z.array(cadastroEquipeSchema).parse(await chamar('/equipe', 'GET'));
 }
 
-/** Liga o login a um cadastro da equipe; nulo solta o login de todos. */
-export async function ligarCadastro(id: string, profissionalId: string | null): Promise<void> {
-  if (emPrototipo()) { ligarNaMemoria(id, profissionalId); return; }
-  await chamar(`/${id}/cadastro`, 'PUT', { profissionalId });
+/** Escolha para um tipo da equipe: '' solta, 'auto' acha pelo e-mail ou nome (ou cria), ou o id do cadastro. */
+export type Escolha = '' | 'auto' | (string & {});
+export interface Ligacao { readonly tipo: TipoEquipe; readonly escolha: Escolha }
+
+/** Liga o login aos cadastros da equipe, um por tipo: a mesma pessoa pode ser gerente e vendedora. */
+export async function ligarCadastros(id: string, ligacoes: readonly Ligacao[]): Promise<void> {
+  if (emPrototipo()) { ligacoes.forEach((l) => ligarNaMemoria(id, l.tipo, l.escolha)); return; }
+  await chamar(`/${id}/cadastro`, 'PUT', { ligacoes });
 }

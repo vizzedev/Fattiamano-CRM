@@ -1,49 +1,41 @@
 /**
  * DMC:    FTT-10-30-00-440A
- * Título: Identidade e acesso › Usuários › Diretoria liga o login ao cadastro da equipe (vendedor ou projetista)
+ * Título: Identidade e acesso › Usuários › Papéis da pessoa na equipe (vendedor, projetista, gerentes), marcados na linha do login
  * BREX:   FTT-00-00-00-022A
+ *
+ * Papéis na equipe como botões de marcar na linha da pessoa: um clique liga ou tira.
+ * A mesma pessoa pode ter vários (ex.: gerente comercial e vendedora). Ao ligar, o servidor
+ * acha o cadastro livre pelo e-mail ou nome, ou cria um com o nome do login.
  */
-import { useState } from 'react';
-import { Botao } from '@/components/ui';
-import { ROTULO_EQUIPE, TIPO_DO_PAPEL, TIPOS_EQUIPE, type CadastroEquipe, type Usuario } from '../api';
+import { Check, Plus } from 'lucide-react';
+import { ROTULO_EQUIPE, TIPOS_EQUIPE, type Ligacao, type TipoEquipe, type Usuario } from '../api';
 
 interface Props {
   readonly u: Usuario;
-  readonly equipe: readonly CadastroEquipe[];
   readonly ocupado: boolean;
-  readonly aoSalvar: (profissionalId: string | null) => void;
-  readonly aoCancelar: () => void;
+  readonly aoMudar: (ligacoes: readonly Ligacao[]) => void;
 }
 
-/** Só cadastros livres ou já deste login; o tipo do perfil vem primeiro. */
-function opcoes(u: Usuario, equipe: readonly CadastroEquipe[]) {
-  const preferido = TIPO_DO_PAPEL[u.papel];
-  const tipos = [...TIPOS_EQUIPE].sort((a, b) => Number(b === preferido) - Number(a === preferido));
-  const disponiveis = equipe.filter((c) => c.perfil_id === null || c.perfil_id === u.id);
-  return tipos.map((tipo) => ({ tipo, cadastros: disponiveis.filter((c) => c.tipo === tipo) })).filter((g) => g.cadastros.length > 0);
-}
+const BASE = 'inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-medium transition-colors disabled:opacity-50';
 
-export function FormCadastroEquipe({ u, equipe, ocupado, aoSalvar, aoCancelar }: Props) {
-  const [escolhido, setEscolhido] = useState(u.cadastros[0]?.id ?? '');
-  const grupos = opcoes(u, equipe);
+export function PapeisNaEquipe({ u, ocupado, aoMudar }: Props) {
+  const nomeDe = (t: TipoEquipe) => u.cadastros.find((c) => c.tipo === t)?.nome;
   return (
-    <div className="clay-afundado flex w-full flex-col gap-3 rounded-2xl p-3">
-      <label className="flex w-full max-w-md min-w-0 flex-col gap-1.5 text-sm font-medium">
-        Cadastro na equipe de {u.nome.split(' ')[0] ?? u.nome}
-        <select value={escolhido} onChange={(e) => setEscolhido(e.currentTarget.value)} className="h-11 w-full min-w-0 clay-campo rounded-xl px-3 font-normal">
-          <option value="">Sem cadastro na equipe</option>
-          {grupos.map((g) => (
-            <optgroup key={g.tipo} label={ROTULO_EQUIPE[g.tipo]}>
-              {g.cadastros.map((c) => <option key={c.id} value={c.id}>{c.nome}{c.email ? ` · ${c.email}` : ''}</option>)}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <p className="text-xs text-texto-suave">Vendedor(a) ligado ao login vê os próprios negócios; projetista vê a própria fila. Quem não aparece na lista já está ligado a outro login.</p>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Botao type="button" variante="fantasma" onClick={aoCancelar}>Cancelar</Botao>
-        <Botao type="button" disabled={ocupado || escolhido === (u.cadastros[0]?.id ?? '')} onClick={() => aoSalvar(escolhido === '' ? null : escolhido)}>Salvar</Botao>
-      </div>
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5" role="group" aria-label={`Papéis de ${u.nome} na equipe`}>
+      <span className="text-xs text-texto-suave">Na equipe:</span>
+      {TIPOS_EQUIPE.map((t) => {
+        const nome = nomeDe(t);
+        const ligado = nome !== undefined;
+        return (
+          <button key={t} type="button" aria-pressed={ligado} disabled={ocupado || !u.ativo}
+            title={ligado ? `Ligado ao cadastro ${nome}. Clique para tirar este papel.` : 'Clique para marcar este papel.'}
+            onClick={() => aoMudar([{ tipo: t, escolha: ligado ? '' : 'auto' }])}
+            className={`${BASE} ${ligado ? 'bg-petroleo text-white hover:bg-petroleo/85' : 'clay-campo text-texto-suave hover:text-texto'}`}>
+            {ligado ? <Check size={13} aria-hidden /> : <Plus size={13} aria-hidden />}
+            {ROTULO_EQUIPE[t]}
+          </button>
+        );
+      })}
     </div>
   );
 }
