@@ -9,7 +9,7 @@ import { Plus, Search } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
 import type { Perfil } from '../../10-sessao/schemas';
 import { MatrizPermissoes } from '../../20-permissoes/components/MatrizPermissoes';
-import { alterarUsuario, criarUsuario, definirSenha, ligarCadastro, listarEquipe, listarUsuarios, type Alteracao, type NovoUsuario, type PedidoSenha, type Usuario } from '../api';
+import { alterarUsuario, criarUsuario, definirSenha, ligarCadastros, listarEquipe, listarUsuarios, type Alteracao, type Ligacao, type NovoUsuario, type PedidoSenha, type Usuario } from '../api';
 import { CartaoSenha, FormNovoUsuario, type SenhaGerada } from './FormNovoUsuario';
 import { ListaUsuarios, type AcoesUsuario } from './ListaUsuarios';
 
@@ -35,7 +35,7 @@ function useEquipe(aoGerar: (s: SenhaGerada) => void) {
     onSuccess: ({ u, senha: s }) => { aoGerar({ nome: u.nome, email: u.email, senha: s, aviso: '' }); void recarregar(); },
   });
   const ligar = useMutation({
-    mutationFn: ({ u, profissionalId }: { readonly u: Usuario; readonly profissionalId: string | null }) => ligarCadastro(u.id, profissionalId),
+    mutationFn: ({ u, ligacoes }: { readonly u: Usuario; readonly ligacoes: readonly Ligacao[] }) => ligarCadastros(u.id, ligacoes),
     onSettled: recarregar,
   });
   return { lista, equipe, criar, alterar, senha, ligar };
@@ -80,7 +80,7 @@ function acoesDa({ alterar, senha, ligar, equipe }: ReturnType<typeof useEquipe>
     ocupado: alterar.isPending || senha.isPending || ligar.isPending, equipe: equipe.data ?? [],
     alterar: (u, mudanca) => alterar.mutate({ u, mudanca }),
     novaSenha: (u, pedido) => senha.mutate({ u, pedido }),
-    ligar: (u, profissionalId) => ligar.mutate({ u, profissionalId }),
+    ligar: (u, ligacoes) => ligar.mutate({ u, ligacoes }),
   };
 }
 

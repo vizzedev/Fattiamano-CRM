@@ -7,14 +7,14 @@ import { useState } from 'react';
 import { Etiqueta } from '@/components/ui';
 import { dataHora } from '@/lib/formato';
 import { PAPEIS, ROTULO_PAPEL, type Papel } from '../../10-sessao/schemas';
-import { ROTULO_EQUIPE, TIPO_DO_PAPEL, type Alteracao, type CadastroEquipe, type PedidoSenha, type Usuario } from '../api';
+import { ROTULO_EQUIPE, TIPO_DO_PAPEL, type Alteracao, type CadastroEquipe, type Ligacao, type PedidoSenha, type Usuario } from '../api';
 import { FormCadastroEquipe } from './FormCadastroEquipe';
 import { FormSenha } from './FormSenha';
 
 export interface AcoesUsuario {
   readonly alterar: (u: Usuario, mudanca: Alteracao) => void;
   readonly novaSenha: (u: Usuario, pedido: PedidoSenha) => void;
-  readonly ligar: (u: Usuario, profissionalId: string | null) => void;
+  readonly ligar: (u: Usuario, ligacoes: readonly Ligacao[]) => void;
   readonly equipe: readonly CadastroEquipe[];
   readonly ocupado: boolean;
 }
@@ -68,7 +68,7 @@ function AcoesLinha({ u, souEu, acoes, confirmar, setConfirmar, executar }: Prop
         <FormSenha u={u} ocupado={acoes.ocupado} aoSalvar={(pedido) => { acoes.novaSenha(u, pedido); setConfirmar(null); }} aoCancelar={() => setConfirmar(null)} />
       ) : null}
       {confirmar === 'cadastro' ? (
-        <FormCadastroEquipe u={u} equipe={acoes.equipe} ocupado={acoes.ocupado} aoSalvar={(id) => { acoes.ligar(u, id); setConfirmar(null); }} aoCancelar={() => setConfirmar(null)} />
+        <FormCadastroEquipe u={u} equipe={acoes.equipe} ocupado={acoes.ocupado} aoSalvar={(l) => { acoes.ligar(u, l); setConfirmar(null); }} aoCancelar={() => setConfirmar(null)} />
       ) : null}
       {confirmar === 'ativo' ? (
         <Confirmacao texto={`${u.ativo ? 'Desativar' : 'Reativar'} o acesso de ${u.nome}?`} aoSim={executar} aoNao={() => setConfirmar(null)} />
