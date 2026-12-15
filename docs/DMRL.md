@@ -70,7 +70,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-10-30-00-500A | Identidade e acesso › Usuários › API do servidor para os logins da equipe (só diretoria) | server/usuarios.ts | nao-verificado |
 | FTT-10-30-00-510A | Identidade e acesso › Usuários › Ligação do login ao cadastro da equipe (vendedores, projetistas e gerentes) | server/cadastro-equipe.ts | nao-verificado |
 | FTT-10-30-00-710A | Identidade e acesso › Usuários › Testes da ligação do login ao cadastro da equipe | server/cadastro-equipe.test.ts | nao-verificado |
-| FTT-10-30-00-440A | Identidade e acesso › Usuários › Diretoria liga o login ao cadastro da equipe (vendedor ou projetista) | src/features/10-acesso/30-usuarios/components/FormCadastroEquipe.tsx | nao-verificado |
+| FTT-10-30-00-440A | Identidade e acesso › Usuários › Papéis da pessoa na equipe (vendedor, projetista, gerentes), marcados na linha do login | src/features/10-acesso/30-usuarios/components/FormCadastroEquipe.tsx | nao-verificado |
 | FTT-90-00-00-900A | Infraestrutura › Configuração do Vite | vite.config.ts | nao-verificado |
 | FTT-90-10-00-500A | Infraestrutura › Servidor › Servidor web (estáticos, saúde, configuração e API de usuários) | server/index.ts | nao-verificado |
 | FTT-90-10-00-900A | Infraestrutura › Imagem de produção (Coolify) | Dockerfile | nao-verificado |

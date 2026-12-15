@@ -114,7 +114,9 @@ function ligarNaMemoria(perfilId: string, tipo: TipoEquipe, escolha: Escolha): v
     ? equipeNaMemoria.findIndex((c) => c.tipo === tipo && (c.perfil_id === perfilId || c.perfil_id === null))
     : equipeNaMemoria.findIndex((c) => c.id === escolha && c.tipo === tipo);
   const atual = equipeNaMemoria[i];
-  if (atual) equipeNaMemoria[i] = { ...atual, perfil_id: perfilId };
+  if (atual) { equipeNaMemoria[i] = { ...atual, perfil_id: perfilId }; return; }
+  const dono = memoria.find((u) => u.id === perfilId);
+  if (escolha === 'auto' && dono) equipeNaMemoria.push({ id: `p-${Date.now()}`, tipo, nome: dono.nome, email: dono.email, perfil_id: perfilId, ativo: true });
 }
 
 function comCadastros(u: Usuario): Usuario {
