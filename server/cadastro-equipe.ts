@@ -7,6 +7,7 @@
  * (profissionais.perfil_id). É por essa ligação que o vendedor vê os próprios negócios e o projetista a própria fila.
  * Ao criar o login, o servidor liga ao cadastro escolhido pela diretoria; sem escolha, procura pelo e-mail,
  * depois pelo nome (sem acento e sem diferença de maiúsculas) e só cria um cadastro novo se não achar.
+ * Um login pode ocupar um cadastro de cada tipo ao mesmo tempo (ex.: gerente comercial que também vende).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -79,8 +80,30 @@ export async function ligarAoCadastro(adm: SupabaseClient, p: PedidoLigacao): Pr
   return { nome: p.nome, tipo: p.tipo };
 }
 
-/** Solta o login de todos os cadastros da equipe (o cadastro continua, só fica sem login). */
-export async function soltarDoCadastro(adm: SupabaseClient, perfilId: string): Promise<void> {
-  const { error } = await adm.from('profissionais').update({ perfil_id: null }).eq('perfil_id', perfilId).not('tipo', 'in', '(arquiteto,indicador)');
-  if (error !== null) throw new ErroCadastro(error.message);
+/** Escolha da diretoria para um tipo: '' solta, 'auto' acha ou cria, ou o id de um cadastro. */
+export type Escolha = '' | 'auto' | (string & {});
+
+/** Confere que o cadastro escolhido é do tipo pedido e está livre ou já é deste login. */
+export function conferirEscolha(cadastros: readonly Cadastro[], perfilId: string, tipo: TipoEquipe, id: string): Cadastro {
+  const alvo = cadastros.find((c) => c.id === id);
+  if (alvo === undefined) throw new ErroCadastro('Cadastro da equipe não encontrado.');
+  if (alvo.tipo !== tipo) throw new ErroCadastro(`${alvo.nome} não é do tipo escolhido.`);
+  if (alvo.perfil_id !== null && alvo.perfil_id !== perfilId) throw new ErroCadastro(`${alvo.nome} já está ligado a outro login.`);
+  return alvo;
+}
+
+/** Aplica a escolha de um tipo: solta, liga ao escolhido ou acha/cria. Devolve o texto para a auditoria. */
+export async function aplicarEscolha(adm: SupabaseClient, base: Omit<PedidoLigacao, 'tipo' | 'escolhido'>, tipo: TipoEquipe, escolha: Escolha): Promise<string> {
+  if (escolha === '') {
+    const { error } = await adm.from('profissionais').update({ perfil_id: null }).eq('perfil_id', base.perfilId).eq('tipo', tipo);
+    if (error !== null) throw new ErroCadastro(error.message);
+    return `${tipo}: sem cadastro`;
+  }
+  if (escolha === 'auto') {
+    const feito = await ligarAoCadastro(adm, { ...base, tipo });
+    return `${tipo}: ${feito?.nome ?? 'já ligado'}`;
+  }
+  const alvo = conferirEscolha(await lerCadastros(adm), base.perfilId, tipo, escolha);
+  await ligar(adm, base.perfilId, alvo);
+  return `${tipo}: ${alvo.nome}`;
 }
