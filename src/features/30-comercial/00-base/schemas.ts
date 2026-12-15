@@ -187,6 +187,8 @@ export interface Configuracao {
   readonly modeloBriefing?: ModeloBriefing | undefined;
   /** Catálogo de cores do Promob; vazio usa as cores de partida. */
   readonly cores?: readonly CorDePlanejados[] | undefined;
+  /** Visualização: o vendedor vê o funil todo (e filtra os seus) ou só os próprios negócios. Sem valor: vê tudo. */
+  readonly vendedorVeTodoFunil?: boolean | undefined;
 }
 
 export interface RegistroAuditoria {

@@ -79,6 +79,7 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-10-50-400A | Núcleo › Design system › Logo do menu lateral (o nome se recolhe em "F/" e volta, com animação) | src/components/ui/LogoMenu.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-20-410A | Comercial › Base › Modo "só ver" (matriz de permissões): trava os controles e avisa | src/features/30-comercial/00-base/components/SoLeitura.tsx | nao-verificado |
+| FTT-30-00-80-300A | Comercial › Base › Quem altera cada negócio (vendedor vê o funil todo, mas só mexe nos seus) | src/features/30-comercial/00-base/edicao.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |

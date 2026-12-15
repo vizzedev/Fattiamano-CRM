@@ -24,6 +24,7 @@ import { codigoDoNegocio } from '../../00-base/funis';
 import { Historico } from './Historico';
 import { ResumoLateral } from './ResumoLateral';
 import { agoraNaLoja } from '@/lib/formato';
+import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
 
 const MOTIVOS = ['Preço', 'Prazo', 'Fechou com concorrente', 'Desistiu da obra', 'Sem retorno'] as const;
 
@@ -74,6 +75,9 @@ function Cabecalho({ negocio, nome, autor, aoPerder }: { readonly negocio: Negoc
   );
 }
 
+/** Altera quem edita o funil e, se for vendedor, só nos negócios dele. */
+const editaONegocio = (perfil: Perfil, seu: boolean): boolean => pode(perfil, 'funil', true) && seu;
+
 export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const volta = origemDaVolta(useLocation().state);
@@ -81,6 +85,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
   const [aviso, setAviso] = useState('');
   const [perdendo, setPerdendo] = useState(false);
   const [destino, setDestino] = useState<Etapa | null>(null);
+  const altera = useAlteraNegocio();
   const negocio = negocios.find((n) => n.id === id);
   if (!negocio) return <p className="text-texto-suave">Negócio não encontrado. <Link className="text-primaria underline" to="/comercial">Voltar ao funil</Link></p>;
   const cliente = clienteDe(clientes, negocio.clienteId);
@@ -92,12 +97,12 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
     setDestino(motivo ? null : etapa);
   }
   const nome = cliente?.nome ?? negocio.titulo;
-  const edita = pode(perfil, 'funil', true);
+  const edita = editaONegocio(perfil, altera(negocio));
 
   return (
     <section className="flex w-full flex-col gap-5">
       <Link to={volta.para} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {volta.rotulo}</Link>
-      {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados." />}
+      {edita ? null : <AvisoSoLeitura texto={altera(negocio) ? 'Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados.' : avisoDeOutro(negocio)} />}
       <PedidoNoNegocio negocio={negocio} perfil={perfil} />
       <SoLeitura editar={edita}>
       <Cabecalho negocio={negocio} nome={nome} autor={perfil.nome} aoPerder={() => setPerdendo(!perdendo)} />

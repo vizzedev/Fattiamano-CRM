@@ -12,6 +12,7 @@ import { AreaDePagina } from '@/lib/sobDemanda';
 import { SECOES_COMERCIAL } from '../../menu';
 import { iniciarSincronia, limparErro, pararSincronia, useSincronia } from '../banco/sincronia';
 import { useComercial } from '../store';
+import { ProvedorEdicao } from '../edicao';
 
 /** Com APP_AMBIENTE=prototipo o comercial roda só com os dados de exemplo. */
 const SO_EXEMPLO = lerConfig().ambiente === 'prototipo';
@@ -49,6 +50,7 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
     return pararSincronia;
   }, [perfil.id]);
   return (
+    <ProvedorEdicao perfil={perfil}>
     <div className="flex flex-col gap-4">
       <AvisoDados />
       {abas.length > 1 ? (
@@ -62,5 +64,6 @@ export function LayoutComercial({ perfil }: { readonly perfil: Perfil }) {
       ) : null}
       <AreaDePagina><Outlet /></AreaDePagina>
     </div>
+    </ProvedorEdicao>
   );
 }

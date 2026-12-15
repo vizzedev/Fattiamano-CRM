@@ -189,6 +189,8 @@ export function configuracaoDaLinha(l: LinhaConfiguracao, contas: readonly Conta
     responsaveis: responsaveis.success ? { ...RESPONSAVEIS_PADRAO, ...responsaveis.data } : RESPONSAVEIS_PADRAO,
     modeloBriefing: modeloDaLinha(l.modelo_briefing),
     cores: coresDaLinha(l.cores),
+    // Guardado dentro de parametros (jsonb), que o banco lê na migração 15; só "false" desliga.
+    vendedorVeTodoFunil: l.parametros['vendedorVeTodoFunil'] !== false,
   };
 }
 

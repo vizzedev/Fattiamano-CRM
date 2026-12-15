@@ -3,6 +3,7 @@
  * Título: Comercial › Base › Testes das regras do funil
  * BREX:   FTT-00-00-00-022A
  */
+import { alteraONegocio, nomesDoPerfil } from './edicao';
 import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from './exemplos';
 import { alertaDoNegocio, DIAS_ALERTA_PARADO, etapasDeVoltaAoFunil, podeMoverPara, podeVoltarAoFunilEm, titulosComNovoNome } from './logic';
@@ -87,5 +88,18 @@ describe('cliente de volta ao funil', () => {
     expect(etapasDeVoltaAoFunil('planejados')).toContain('projeto');
     expect(podeVoltarAoFunilEm('planejados', 'contrato')).toBe(false);
     expect(podeVoltarAoFunilEm('soltos', 'projeto')).toBe(false);
+  });
+});
+
+describe('quem altera o negócio (vendedor vê tudo, mexe só nos seus)', () => {
+  it('vendedor altera só os negócios dele; os outros perfis seguem a matriz', () => {
+    const meus = nomesDoPerfil({ id: 'p1', nome: 'Juliana Souza' }, [{ perfilId: 'p1', nome: 'Juliana' }, { perfilId: 'p2', nome: 'Fernanda' }]);
+    expect(meus).toEqual(['Juliana']);
+    expect(alteraONegocio('vendedor', meus, { vendedora: 'Juliana' })).toBe(true);
+    expect(alteraONegocio('vendedor', meus, { vendedora: 'Fernanda' })).toBe(false);
+    expect(alteraONegocio('gerente_comercial', meus, { vendedora: 'Fernanda' })).toBe(true);
+  });
+  it('sem cadastro ligado ao login, vale o primeiro nome', () => {
+    expect(nomesDoPerfil({ id: 'p9', nome: 'Cristina Alves' }, [])).toEqual(['Cristina']);
   });
 });

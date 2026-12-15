@@ -27,6 +27,8 @@ interface Props {
   readonly limpar?: () => void;
   /** Vendedores do funil: a gestão marca um ou mais de uma vez, sem digitar. */
   readonly vendedores?: readonly string[];
+  /** Vendedor que vê o funil todo: os próprios nomes, para o atalho "Só os meus". */
+  readonly meus?: readonly string[];
 }
 
 type Tipo = 'pessoa' | 'cliente';
@@ -193,6 +195,16 @@ function EscolhaVendedores({ vendedores = [], escolhidas, alternar }: { readonly
   );
 }
 
+/** Atalho do vendedor: liga e desliga o filtro com os próprios negócios. */
+function SoOsMeus({ meus = [], escolhidas, mudar }: { readonly meus?: readonly string[] | undefined; readonly escolhidas: readonly string[]; readonly mudar: (p: readonly string[]) => void }) {
+  if (meus.length === 0) return null;
+  const ligado = meus.every((m) => escolhidas.includes(m));
+  return (
+    <button type="button" aria-pressed={ligado} onClick={() => mudar(ligado ? escolhidas.filter((p) => !meus.includes(p)) : [...new Set([...escolhidas, ...meus])])}
+      className={`${SEGMENTO} ${ligado ? MARCADO : 'text-texto-suave hover:text-texto'}`}>Só os meus</button>
+  );
+}
+
 /** Vendedor e projetista: etiqueta travada com os próprios negócios e, ao lado, a busca de cliente. */
 function FiltroTravado({ rotulo, etiquetas, busca }: { readonly rotulo: string | undefined; readonly etiquetas: ReactNode; readonly busca: ReactNode }) {
   return (
@@ -204,7 +216,7 @@ function FiltroTravado({ rotulo, etiquetas, busca }: { readonly rotulo: string |
   );
 }
 
-export function FiltroPessoas({ escolhidas, mudar, pessoas, travado, rotuloTravado = '', clientes = [], clientesEscolhidos = [], mudarClientes, limpar, vendedores }: Props) {
+export function FiltroPessoas({ escolhidas, mudar, pessoas, travado, rotuloTravado = '', clientes = [], clientesEscolhidos = [], mudarClientes, limpar, vendedores, meus }: Props) {
   const buscaCliente = mudarClientes !== undefined;
   const alternarCliente = (c: string) => mudarClientes?.(clientesEscolhidos.includes(c) ? clientesEscolhidos.filter((x) => x !== c) : [...clientesEscolhidos, c]);
   const alternarPessoa = (p: string) => mudar(escolhidas.includes(p) ? escolhidas.filter((x) => x !== p) : [...escolhidas, p]);
@@ -221,8 +233,9 @@ export function FiltroPessoas({ escolhidas, mudar, pessoas, travado, rotuloTrava
   return (
     <div role="group" aria-label="Pessoas e clientes" className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-[var(--clay-neutro)] p-1 shadow-[inset_0_2px_4px_rgb(56_61_75/0.08)]">
       <button type="button" aria-pressed={nada} onClick={() => (limpar ? limpar() : mudar([]))} className={`${SEGMENTO} ${nada ? MARCADO : 'text-texto-suave hover:text-texto'}`}>Todos</button>
+      <SoOsMeus meus={meus} escolhidas={escolhidas} mudar={mudar} />
       <EscolhaVendedores vendedores={vendedores} escolhidas={escolhidas} alternar={alternarPessoa} />
-      {escolhidas.map((p) => <Etiqueta key={p} nome={p} tirar={() => alternarPessoa(p)} />)}
+      {escolhidas.filter((p) => !meus?.includes(p)).map((p) => <Etiqueta key={p} nome={p} tirar={() => alternarPessoa(p)} />)}
       {etiquetasCliente}
       <Busca nada={nada} pessoas={pessoas} clientes={opcoesCliente} marcada={marcada} alternar={alternar} tirarUltima={tirarUltima} />
     </div>

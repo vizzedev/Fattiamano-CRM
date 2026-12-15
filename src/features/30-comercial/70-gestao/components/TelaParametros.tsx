@@ -80,6 +80,12 @@ export function TelaParametros({ perfil }: { readonly perfil: Perfil }) {
           <input type="number" min={1} value={rascunho.proximoContrato} onChange={(e) => mudar({ ...rascunho, proximoContrato: Math.max(1, Math.round(Number(e.currentTarget.value))) })} className="h-10 clay-campo rounded-xl px-2 text-sm text-texto" />
         </label>
       </Painel>
+      <Painel titulo="Visualização">
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={rascunho.vendedorVeTodoFunil !== false} onChange={(e) => mudar({ ...rascunho, vendedorVeTodoFunil: e.currentTarget.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-primaria" />
+          <span>O vendedor vê o funil todo <span className="block text-xs text-texto-suave">Ele filtra "Só os meus" quando quiser e só altera os negócios dele. Desmarcado, cada vendedor vê só os próprios negócios.</span></span>
+        </label>
+      </Painel>
       <ResponsaveisEtapas valores={rascunho.responsaveis} aoMudar={(r) => mudar({ ...rascunho, responsaveis: r })} />
       <Painel titulo="Dados da empresa nos documentos">
         <div className="grid gap-3 sm:grid-cols-2">

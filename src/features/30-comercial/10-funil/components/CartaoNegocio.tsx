@@ -20,6 +20,7 @@ import { acabouDeArrastar, useCartaoArrastavel } from './Arraste';
 import { BotaoAcao } from './BotaoAcao';
 import { MenuCartao } from './MenuCartao';
 import { ChipStatus } from './SeletorStatus';
+import { useAlteraNegocio } from '../../00-base/edicao';
 
 /** Uma informação curta do card: ícone + texto, com a frase completa no título. */
 function Selo({ icone, texto, titulo, tom = '' }: { readonly icone: ReactNode; readonly texto: string; readonly titulo: string; readonly tom?: string | undefined }) {
@@ -144,6 +145,7 @@ export function CartaoFlutuante(props: Props) {
 }
 
 function CorpoDoCartao({ negocio, cliente, autor, para }: Props & { readonly para: string | undefined }) {
+  const altera = useAlteraNegocio()(negocio);
   const agora = agoraNaLoja();
   const acao = acaoPrincipal(negocio, agora);
   const nome = cliente?.nome ?? negocio.titulo;
@@ -154,7 +156,7 @@ function CorpoDoCartao({ negocio, cliente, autor, para }: Props & { readonly par
         <ChipStatus negocio={negocio} />
         <span className="flex items-center gap-1">
           <span className="font-mono text-[10px] text-texto-suave opacity-0 transition-opacity duration-200 group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100">{codigoDoNegocio(negocio)}</span>
-          <MenuCartao negocio={negocio} nomeCliente={nome} autor={autor} />
+          {altera ? <MenuCartao negocio={negocio} nomeCliente={nome} autor={autor} /> : null}
         </span>
       </div>
       <h3 className="mt-2.5 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-texto">
@@ -166,7 +168,7 @@ function CorpoDoCartao({ negocio, cliente, autor, para }: Props & { readonly par
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-suave"><Selos negocio={negocio} hoje={agora} /></span>
         <QuemCuida negocio={negocio} />
       </div>
-      {acao ? <BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={autor} variante="suave" /> : null}
+      {acao && altera ? <BotaoAcao negocio={negocio} acao={acao} nomeCliente={nome} autor={autor} variante="suave" /> : null}
     </>
   );
 }

@@ -20,6 +20,7 @@ import { ListaAmbientes } from './ListaAmbientes';
 import { PainelDre } from './PainelDre';
 import { PainelPagamento } from './PainelPagamento';
 import { BotaoApresentar, PainelVersoes } from '../../90-promob/components/Versoes';
+import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
 
 function Kpi({ rotulo, valor, destaque = false }: { readonly rotulo: string; readonly valor: string; readonly destaque?: boolean }) {
   return (
@@ -68,9 +69,16 @@ function liberadoNaMesa(negocio: Negocio, parametros: Parametros, perfil: Perfil
   return descontoLiberado(negocio, (pct) => papelAprovaDesconto(perfil.papel, pct)) && pagamentoLiberadoDoNegocio(negocio, parametros, perfil.papel);
 }
 
+/** Por que a mesa está só para ver: o perfil não edita, ou o negócio é de outra vendedora. */
+const textoSoLeitura = (negocio: Negocio, seu: boolean): string => (seu ? 'Seu perfil só vê a mesa: os valores aparecem, mas não dá para mudar desconto, ambientes ou pagamento.' : avisoDeOutro(negocio));
+
+/** Mexe na mesa quem tem a permissão e, se for vendedor, só nos negócios dele. */
+const editaAMesa = (perfil: Perfil, seu: boolean): boolean => pode(perfil, 'mesa', true) && seu;
+
 export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const { id } = useParams();
   const { negocios, clientes, config } = useComercial();
+  const altera = useAlteraNegocio();
   const negocio = negocios.find((n) => n.id === id);
   if (!negocio) return <p className="text-texto-suave">Negócio não encontrado.</p>;
   const cliente = clienteDe(clientes, negocio.clienteId);
@@ -78,14 +86,14 @@ export function MesaNegociacao({ perfil }: { readonly perfil: Perfil }) {
   const parametros = parametrosDoNegocio(negocio, config.parametros);
   const p = dre.proposta;
   const travada = negocio.contrato !== undefined;
-  const edita = pode(perfil, 'mesa', true);
+  const edita = editaAMesa(perfil, altera(negocio));
   const parcelas = cronograma(p, negocio.pagamento, hoje());
   const liberado = liberadoNaMesa(negocio, config.parametros, perfil);
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4">
       <Link to={`/comercial/negocios/${negocio.id}`} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {cliente?.nome ?? 'Negócio'}</Link>
       <Topo negocio={negocio} perfil={perfil} liberado={liberado} total={p.negociado} />
-      <AvisoSoLeitura mostrar={!edita} texto="Seu perfil só vê a mesa: os valores aparecem, mas não dá para mudar desconto, ambientes ou pagamento." />
+      <AvisoSoLeitura mostrar={!edita} texto={textoSoLeitura(negocio, altera(negocio))} />
       {travada ? (
         <p className="flex items-start gap-2 rounded-2xl bg-petroleo/10 p-3 text-sm text-petroleo">
           <Lock size={16} aria-hidden className="mt-0.5 shrink-0" />

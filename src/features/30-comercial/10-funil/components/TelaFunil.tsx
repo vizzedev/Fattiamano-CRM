@@ -31,6 +31,7 @@ import { BarraFunil, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './Filtro
 import { FiltroPessoas } from './FiltroPessoas';
 import { ParaHoje } from './ParaHoje';
 import { TabelaFunil } from './TabelaFunil';
+import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
 
 const etapaDoAlvo = (alvo: string): Etapa | undefined => etapaDaRota(alvo.replace(/^etapa:/, ''));
 
@@ -76,6 +77,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const quadro = useRef<HTMLDivElement>(null);
   const semEntrada = useEntrouPorTransicao();
   const edita = pode(perfil, 'funil', true);
+  const altera = useAlteraNegocio();
   const [aviso, setAviso] = useState('');
   const { funil, filtrar } = ctx;
   const visiveis = useMemo(() => negocios.filter((n) => doFunil(n, funil) && filtrar(n)), [negocios, funil, filtrar]);
@@ -90,6 +92,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   function mover(negocioId: string, etapa: Etapa) {
     const n = negocios.find((x) => x.id === negocioId);
     if (!n || n.etapa === etapa || !edita) return;
+    if (!altera(n)) { setAviso(avisoDeOutro(n)); return; }
     const motivo = checarMudancaDeEtapa(n, etapa, perfil.papel);
     setAviso(motivo);
     if (!motivo) irPara(n.id, etapa, perfil.nome);
@@ -102,7 +105,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       <BarraFunil carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} />
       <LinhaDeFiltros direita={criaLead(perfil) ? <BotaoNovoLead /> : null}>
         <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado}
-          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} vendedores={vendedores} />
+          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} vendedores={ctx.meus.length > 0 ? [] : vendedores} meus={ctx.meus} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Kanban" />
         <SeletorFunil funil={funil} setFunil={(f) => ctx.mudar({ funil: f })} />
       </LinhaDeFiltros>

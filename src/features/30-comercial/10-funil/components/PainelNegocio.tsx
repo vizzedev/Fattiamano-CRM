@@ -23,6 +23,7 @@ import { ResumoLateral } from '../../20-negocio/components/ResumoLateral';
 import { Destaques } from '../../20-negocio/components/Destaques';
 import { BotaoAcao } from './BotaoAcao';
 import { SeletorStatus } from './SeletorStatus';
+import { useAlteraNegocio } from '../../00-base/edicao';
 
 /** Esc fecha o painel, a menos que um diálogo ou campo esteja em uso. */
 const SAIDA_MS = 340;
@@ -62,8 +63,9 @@ interface PropsConteudo {
 function Conteudo({ negocio, cliente, nome, perfil }: PropsConteudo) {
   const { pathname, search } = useLocation();
   const acao = negocio.situacao === 'aberto' ? acaoPrincipal(negocio, agoraNaLoja()) : null;
+  const altera = useAlteraNegocio();
   return (
-    <SoLeitura editar={pode(perfil, 'funil', true)}>
+    <SoLeitura editar={pode(perfil, 'funil', true) && altera(negocio)}>
       <div className="flex flex-wrap items-center gap-2">
         <SeletorStatus negocio={negocio} nomeCliente={nome} autor={perfil.nome} />
         <Link to={`/comercial/negocios/${negocio.id}`} state={{ de: `${pathname}${search}` }} className="ml-auto flex items-center gap-1 text-sm text-primaria hover:underline">Abrir negócio completo <ExternalLink size={13} aria-hidden /></Link>

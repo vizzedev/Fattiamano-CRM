@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { agruparPor, lerPagina, lerTodas, medir, type Ordem, type Pagina } from '@/lib/dados';
 import { supabase } from '@/lib/supabase';
-import type { Atividade, RegistroAuditoria } from '../schemas';
+import { STATUS_COMPROMISSO, TIPOS_COMPROMISSO, type Atividade, type Compromisso, type RegistroAuditoria } from '../schemas';
 import { CONFIGURACAO_EXEMPLO, planoPadrao } from '../exemplos';
 import type { EstadoComercial } from '../store';
 import {
@@ -156,4 +156,38 @@ export async function executarPlano(ops: readonly Operacao[]): Promise<void> {
   for (const op of ops) {
     await executar(op);
   }
+}
+
+/** Um compromisso da agenda da loja (migração 15): com o cliente, a vendedora e se a pessoa pode abrir o negócio. */
+export interface ItemAgenda {
+  readonly id: string;
+  readonly negocioId: string;
+  readonly tipo: Compromisso['tipo'];
+  readonly status: Compromisso['status'];
+  readonly inicio: string; // 'AAAA-MM-DDTHH:mm'
+  readonly local: string;
+  readonly responsavel: string;
+  readonly cliente: string;
+  readonly vendedora: string;
+  readonly aberto: boolean;
+}
+
+const linhaAgenda = z.object({
+  id: z.string(), negocio_id: z.string(), tipo: z.enum(TIPOS_COMPROMISSO), status: z.enum(STATUS_COMPROMISSO), inicio: z.string(),
+  local: z.string(), responsavel: z.string(), cliente: z.string(), vendedora: z.string(), aberto: z.boolean(),
+});
+
+/**
+ * Agenda da loja inteira entre duas datas (AAAA-MM-DD, fim exclusivo). Devolve null se a função ainda não
+ * existe no banco (migração 15 não aplicada): a tela usa então os compromissos que já carregou.
+ */
+export async function lerAgendaDaLoja(inicio: string, fim: string): Promise<ItemAgenda[] | null> {
+  const resposta: { readonly data: unknown; readonly error: unknown } = await supabase.rpc('agenda_da_loja', { p_inicio: `${inicio} 00:00:00`, p_fim: `${fim} 00:00:00` });
+  if (resposta.error) return null;
+  const linhas = z.array(linhaAgenda).safeParse(resposta.data);
+  if (!linhas.success) return null;
+  return linhas.data.map((l) => ({
+    id: l.id, negocioId: l.negocio_id, tipo: l.tipo, status: l.status, inicio: l.inicio.replace(' ', 'T').slice(0, 16),
+    local: l.local, responsavel: l.responsavel, cliente: l.cliente, vendedora: l.vendedora, aberto: l.aberto,
+  }));
 }

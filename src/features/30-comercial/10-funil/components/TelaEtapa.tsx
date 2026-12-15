@@ -36,6 +36,7 @@ import { ParaHoje } from './ParaHoje';
 import { useTrocaDeStatus } from './SeletorStatus';
 import { TabelaFunil } from './TabelaFunil';
 import { TrilhaEtapa } from './TrilhaEtapa';
+import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
 
 /** Fora de campo, diálogo ou painel: a tecla vale para a tela. */
 function teclaDaTela(e: KeyboardEvent): boolean {
@@ -144,10 +145,12 @@ function useAcoesDoWorkspace(perfil: Perfil, daEtapa: readonly Negocio[], hoje: 
   const [assinando, setAssinando] = useState<Negocio | null>(null);
   const [aviso, setAviso] = useState('');
   const edita = pode(perfil, 'funil', true);
+  const altera = useAlteraNegocio();
   const nomeDe = (n: Negocio) => clienteDe(clientes, n.clienteId)?.nome ?? n.titulo;
   function soltar(id: string, faixa: Faixa) {
     const n = daEtapa.find((x) => x.id === id);
     if (!n || !edita || faixaDoNegocio(n, hoje) === faixa.id) return;
+    if (!altera(n)) { setAviso(avisoDeOutro(n)); return; }
     const motivo = impedimentoDaFaixa(n, faixa, hoje);
     setAviso(motivo);
     if (motivo) return;
@@ -157,6 +160,7 @@ function useAcoesDoWorkspace(perfil: Perfil, daEtapa: readonly Negocio[], hoje: 
   function mover(id: string, destino: Etapa) {
     const n = daEtapa.find((x) => x.id === id);
     if (!n || n.etapa === destino || !edita) return;
+    if (!altera(n)) { setAviso(avisoDeOutro(n)); return; }
     const motivo = checarMudancaDeEtapa(n, destino, perfil.papel);
     setAviso(motivo);
     if (!motivo) irPara(n.id, destino, perfil.nome);
@@ -256,7 +260,7 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
       <TrilhaEtapa etapa={etapa} numero={etapas.indexOf(etapa) + 1} total={etapas.length} antes={antes} depois={depois} enderecoFunil={enderecoFunil} enderecoEtapa={enderecoEtapa} voltar={voltar} irPara={(e) => ir(e === antes ? -1 : 1)} />
       <LinhaDeFiltros>
         <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado}
-          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} vendedores={vendedores} />
+          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} vendedores={ctx.meus.length > 0 ? [] : vendedores} meus={ctx.meus} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Por status" />
       </LinhaDeFiltros>
       <ResumoDaEtapa etapa={etapa} quantos={daEtapa.length} papel={config.responsaveis[etapa]} />
