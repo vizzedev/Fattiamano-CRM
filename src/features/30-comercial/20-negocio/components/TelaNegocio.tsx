@@ -25,6 +25,7 @@ import { Historico } from './Historico';
 import { ResumoLateral } from './ResumoLateral';
 import { agoraNaLoja } from '@/lib/formato';
 import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
+import { ConviteNoNegocio, EquipeDoNegocio } from './EquipeDoNegocio';
 
 const MOTIVOS = ['Preço', 'Prazo', 'Fechou com concorrente', 'Desistiu da obra', 'Sem retorno'] as const;
 
@@ -104,6 +105,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
       <Link to={volta.para} className="flex items-center gap-1 text-sm text-texto-suave hover:text-texto"><ArrowLeft size={14} aria-hidden /> {volta.rotulo}</Link>
       {edita ? null : <AvisoSoLeitura texto={altera(negocio) ? 'Seu perfil só vê este negócio: dá para consultar tudo, mas não mudar etapa, status ou dados.' : avisoDeOutro(negocio)} />}
       <PedidoNoNegocio negocio={negocio} perfil={perfil} />
+      <ConviteNoNegocio negocio={negocio} perfil={perfil} />
       <SoLeitura editar={edita}>
       <Cabecalho negocio={negocio} nome={nome} autor={perfil.nome} aoPerder={() => setPerdendo(!perdendo)} />
       {perdendo ? (
@@ -121,6 +123,7 @@ export function TelaNegocio({ perfil }: { readonly perfil: Perfil }) {
         <ResumoLateral negocio={negocio} cliente={cliente} autor={perfil.nome} />
       </div>
       </SoLeitura>
+      <EquipeDoNegocio negocio={negocio} perfil={perfil} />
     </section>
   );
 }

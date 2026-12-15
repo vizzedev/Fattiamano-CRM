@@ -14,6 +14,7 @@ import { ROTULO_PAPEL, areasDoPapel, sair, type Perfil } from '@/features/10-ace
 import { maesPara, tituloDaPagina, type MaeMenu } from '../menu';
 import { OpcoesTelaNoMenu } from '../../30-preferencias/components/ControlesTela';
 import { MenuMaes } from './MenuMaes';
+import { Sino } from '../../40-notificacoes/components/Sino';
 
 const CHAVE_RECOLHIDO = 'ftt-menu-recolhido';
 
@@ -56,6 +57,7 @@ function Topo({ perfil, titulo, area }: { readonly perfil: Perfil; readonly titu
         <p className="text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl">{titulo}</p>
       </div>
       <div className="clay flex shrink-0 items-center gap-2 rounded-full py-1.5 pr-1.5 pl-1.5 sm:gap-3 sm:pr-3">
+        <Sino />
         <Link to="/minha-conta" title="Minha conta: dados e senha" aria-label={`Minha conta (${perfil.nome}, ${ROTULO_PAPEL[perfil.papel]})`} className="flex min-w-0 items-center gap-2 rounded-full hover:opacity-85 sm:gap-3">
           <span aria-hidden className="clay-primario flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white">{perfil.nome.slice(0, 1)}</span>
           <span className="hidden text-left leading-tight sm:block">

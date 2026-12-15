@@ -9,7 +9,9 @@
  */
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { Perfil } from '@/features/10-acesso';
+import { useQuery } from '@tanstack/react-query';
 import type { Negocio, Profissional } from './schemas';
+import { carregarMinhasParticipacoes } from './equipe';
 import { useComercial } from './store';
 
 /** Nomes da pessoa logada na equipe (um login pode ter um cadastro por tipo). Sem cadastro ligado, o primeiro nome. */
@@ -18,20 +20,25 @@ export function nomesDoPerfil(perfil: Pick<Perfil, 'id' | 'nome'>, profissionais
   return ligados.length > 0 ? ligados : [perfil.nome.split(' ')[0] ?? ''];
 }
 
-/** Vendedor altera só os negócios em que é a vendedora; os outros perfis seguem a matriz de permissões. */
-export function alteraONegocio(papel: Perfil['papel'], meusNomes: readonly string[], n: Pick<Negocio, 'vendedora'>): boolean {
-  return papel !== 'vendedor' || meusNomes.includes(n.vendedora);
+/**
+ * Vendedor altera só os negócios em que é a vendedora ou para os quais entrou como convidado; os outros
+ * perfis seguem a matriz de permissões (o banco já limita o projetista aos negócios dele).
+ */
+export function alteraONegocio(papel: Perfil['papel'], meusNomes: readonly string[], n: Pick<Negocio, 'vendedora' | 'id'>, convidadoEm: ReadonlySet<string> = new Set()): boolean {
+  return papel !== 'vendedor' || meusNomes.includes(n.vendedora) || convidadoEm.has(n.id);
 }
 
-type Regra = (n: Pick<Negocio, 'vendedora'>) => boolean;
+type Regra = (n: Pick<Negocio, 'vendedora' | 'id'>) => boolean;
 const Contexto = createContext<Regra>(() => true);
 
 export function ProvedorEdicao({ perfil, children }: { readonly perfil: Perfil; readonly children: ReactNode }) {
   const { profissionais } = useComercial();
+  const { data: participacoes = [] } = useQuery({ queryKey: ['minhas-participacoes', perfil.id], queryFn: () => carregarMinhasParticipacoes(perfil.id) });
   const regra = useMemo<Regra>(() => {
     const meus = nomesDoPerfil(perfil, profissionais);
-    return (n) => alteraONegocio(perfil.papel, meus, n);
-  }, [perfil, profissionais]);
+    const entrei = new Set(participacoes.filter((p) => p.aceito).map((p) => p.negocioId));
+    return (n) => alteraONegocio(perfil.papel, meus, n, entrei);
+  }, [perfil, profissionais, participacoes]);
   return <Contexto.Provider value={regra}>{children}</Contexto.Provider>;
 }
 

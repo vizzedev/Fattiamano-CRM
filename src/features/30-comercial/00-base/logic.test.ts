@@ -96,9 +96,10 @@ describe('quem altera o negócio (vendedor vê tudo, mexe só nos seus)', () => 
   it('vendedor altera só os negócios dele; os outros perfis seguem a matriz', () => {
     const meus = nomesDoPerfil({ id: 'p1', nome: 'Juliana Souza' }, [{ perfilId: 'p1', nome: 'Juliana' }, { perfilId: 'p2', nome: 'Fernanda' }]);
     expect(meus).toEqual(['Juliana']);
-    expect(alteraONegocio('vendedor', meus, { vendedora: 'Juliana' })).toBe(true);
-    expect(alteraONegocio('vendedor', meus, { vendedora: 'Fernanda' })).toBe(false);
-    expect(alteraONegocio('gerente_comercial', meus, { vendedora: 'Fernanda' })).toBe(true);
+    expect(alteraONegocio('vendedor', meus, { id: 'n1', vendedora: 'Juliana' })).toBe(true);
+    expect(alteraONegocio('vendedor', meus, { id: 'n2', vendedora: 'Fernanda' })).toBe(false);
+    expect(alteraONegocio('vendedor', meus, { id: 'n2', vendedora: 'Fernanda' }, new Set(['n2']))).toBe(true);
+    expect(alteraONegocio('gerente_comercial', meus, { id: 'n2', vendedora: 'Fernanda' })).toBe(true);
   });
   it('sem cadastro ligado ao login, vale o primeiro nome', () => {
     expect(nomesDoPerfil({ id: 'p9', nome: 'Cristina Alves' }, [])).toEqual(['Cristina']);
