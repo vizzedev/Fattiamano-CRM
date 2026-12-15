@@ -65,12 +65,32 @@ export function ordemFoiMudada(lista: readonly Ambiente[]): boolean {
   return lista.some((a, i) => a.id !== pelaNumeracao[i]?.id);
 }
 
-/** Leva o ambiente da posição "de" para a posição "para" e renumera; posição fora da lista não muda nada. */
+/** Número no começo do nome, com separador: "01. Living", "2) Cozinha", "3 - Lavanderia". */
+const NUMERO_NO_NOME = /^\s*(\d+)(\s*[.)-]\s*)(.+)$/;
+
+/**
+ * Refaz o número do começo dos nomes na ordem da lista (pedido de 15/12: ao mover, os números se arrumam).
+ * Só mexe quando algum nome já tem número; aí todos ganham o seu, com o mesmo separador e zeros à esquerda
+ * do primeiro numerado. A reimportação do Promob acha o ambiente pelo nome sem o número, então nada se perde.
+ */
+export function renumerarNomes(lista: readonly Ambiente[]): Ambiente[] {
+  const modelo = lista.map((a) => NUMERO_NO_NOME.exec(a.nome)).find((m) => m !== null);
+  if (!modelo) return [...lista];
+  const [, numero = '', separador = '. '] = modelo;
+  const largura = Math.max(numero.length, String(lista.length).length);
+  return lista.map((a, i) => {
+    const resto = NUMERO_NO_NOME.exec(a.nome)?.[3] ?? a.nome.trim();
+    const nome = `${String(i + 1).padStart(largura, '0')}${separador}${resto}`;
+    return nome === a.nome ? a : { ...a, nome };
+  });
+}
+
+/** Leva o ambiente da posição "de" para a posição "para" e renumera (ordem e números dos nomes); posição fora da lista não muda nada. */
 export function reposicionarAmbiente(lista: readonly Ambiente[], de: number, para: number): Ambiente[] {
   const item = lista[de];
   if (item === undefined || para < 0 || para >= lista.length || de === para) return [...lista];
   const sem = lista.filter((_, i) => i !== de);
-  return numerar([...sem.slice(0, para), item, ...sem.slice(para)]);
+  return renumerarNomes(numerar([...sem.slice(0, para), item, ...sem.slice(para)]));
 }
 
 /** Um ambiente por arquivo: o que já existe (mesmo nome) é substituído e mantém id, nome, textos revisados e lugar na lista; o resto entra novo. */

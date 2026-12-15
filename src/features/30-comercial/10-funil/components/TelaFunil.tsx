@@ -80,6 +80,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const { funil, filtrar } = ctx;
   const visiveis = useMemo(() => negocios.filter((n) => doFunil(n, funil) && filtrar(n)), [negocios, funil, filtrar]);
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
+  const vendedores = [...new Set(negocios.map((n) => n.vendedora).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const nomesClientes = useMemo(() => [...new Set(negocios.filter((n) => doFunil(n, funil) && passaNoFiltro(ctx.pessoas, [], [n.vendedora, n.projetista], '')).map((n) => nomeDoCliente(clientes, n)))].sort((a, b) => a.localeCompare(b, 'pt-BR')), [negocios, clientes, funil, ctx.pessoas]);
   const carteira = visiveis.filter((n) => n.situacao === 'aberto').reduce((s, n) => s + (propostaDoNegocio(n, config.parametros)?.negociado ?? 0), 0);
   useMemoriaDeRolagem(`ftt-funil:${ctx.busca}`, quadro);
@@ -101,7 +102,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       <BarraFunil carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} />
       <LinhaDeFiltros direita={criaLead(perfil) ? <BotaoNovoLead /> : null}>
         <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado}
-          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} />
+          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} vendedores={vendedores} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Kanban" />
         <SeletorFunil funil={funil} setFunil={(f) => ctx.mudar({ funil: f })} />
       </LinhaDeFiltros>

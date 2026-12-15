@@ -92,7 +92,7 @@ export function criarLead(d: DadosNovoLead): string {
   const negocios: Negocio[] = d.tipos.map((tipo) => ({
     id: novoId(), clienteId, titulo: d.nome, tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto', vendedora: d.vendedora, projetista: '',
     captacaoTipo: d.captacaoTipo, captacao: d.captacao, arquiteto: d.arquiteto, rtPct: d.rtPct, proximoContato: hoje(), ultimoContato: hoje(),
-    versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: lerEstado().config.contaFabricaId },
+    versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: lerEstado().config.contaFabricaId, contaSaldoId: '' },
     atividades: [...anotacoes, novaAtividade('Lead cadastrado.', d.vendedora)],
   }));
   definir((e) => ({ ...e, clientes: [cliente, ...e.clientes], negocios: [...negocios, ...e.negocios] }));
@@ -128,7 +128,7 @@ export function colocarNoFunil(d: DadosVoltaAoFunil): string | null {
   const base: Negocio = {
     id: novoId(), clienteId: cliente.id, titulo: cliente.nome, tipo: d.tipo, etapa: 'lead', etapaDesde: hoje(), status: 'novo', compromissos: [], situacao: 'aberto',
     vendedora: d.vendedora, projetista: '', ...captacaoAnterior(estado.negocios, d, estado.config.parametros.comissaoArquitetoPct), proximoContato: hoje(), ultimoContato: hoje(),
-    versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: estado.config.contaFabricaId },
+    versaoProjeto: 0, ambientes: [], descontoPct: 0, pagamento: { ...planoPadrao(), contaEntradaId: estado.config.contaFabricaId, contaSaldoId: '' },
     atividades: [novaAtividade('Cliente colocado de novo no funil pelo cadastro.', d.autor)],
   };
   const negocio = d.etapa === 'lead' ? base : entrarNaEtapa(base, d.etapa, d.autor);
@@ -164,7 +164,7 @@ export function ajustarProposta(id: string, autor: string, mudanca: MudancaPropo
 
 const ROTULO_PAGAMENTO: Readonly<Partial<Record<keyof PlanoPagamento, string>>> = {
   entradaValor: 'entrada', entradaVezes: 'divisão da entrada', dataPedidoFabrica: 'data do pedido à fábrica', contaEntradaId: 'conta da entrada',
-  modalidade: 'modalidade do saldo', parcelasSaldo: 'parcelas do saldo', diaVencimento: 'dia do vencimento', contaSaldoId: 'conta das parcelas',
+  modalidade: 'modalidade do saldo', parcelasSaldo: 'parcelas do saldo', diaVencimento: 'dia do vencimento', contaSaldoId: 'conta das parcelas', notaFiscalPct: 'faturamento da nota fiscal',
 };
 
 export function ajustarPagamento(id: string, mudanca: Partial<PlanoPagamento>, autor = ''): void {

@@ -17,6 +17,7 @@ import { pendenciasParaContrato } from '../../40-clientes/logic';
 import { dataPorExtenso, formaDePagamento, memorial, valorComExtenso } from '../logic';
 import { montarContrato } from '../modelo';
 import { DocumentoContrato } from './DocumentoContrato';
+import { Faturamento } from './Faturamento';
 
 function Bloqueio({ titulo, children, voltar }: { readonly titulo: string; readonly children: React.ReactNode; readonly voltar: string }) {
   return (
@@ -41,6 +42,17 @@ function Documento({ negocio, cliente, estado, numero }: { readonly negocio: Neg
   return <DocumentoContrato numero={numero} dataExtenso={dataExtenso} secoes={secoes} memorial={memorial(negocio.ambientes, p.negociado)} negociado={p.negociado} negocio={negocio} cliente={cliente} empresa={config.empresa} />;
 }
 
+/** Emitir só depois de informar o faturamento da nota fiscal (integral ou parcial). */
+function BotaoEmitir({ negocio, perfil, proximo }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly proximo: string }) {
+  const falta = negocio.pagamento.notaFiscalPct === undefined;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Botao disabled={falta} onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao>
+      {falta ? <span className="text-xs text-alerta">Informe o faturamento da nota fiscal acima.</span> : null}
+    </span>
+  );
+}
+
 function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly proximo: string }) {
   if (negocio.contrato) {
     return (
@@ -53,9 +65,14 @@ function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readon
   return (
     <div className="flex flex-wrap items-center gap-3">
       <p className="text-sm text-texto-suave">Prévia. Ao emitir, o contrato recebe o número {proximo} e fica registrado no histórico.</p>
-      {pode(perfil, 'orcamentos', true) ? <Botao onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao> : <span className="text-sm text-texto-suave">Seu perfil não emite contratos.</span>}
+      {pode(perfil, 'orcamentos', true) ? <BotaoEmitir negocio={negocio} perfil={perfil} proximo={proximo} /> : <span className="text-sm text-texto-suave">Seu perfil não emite contratos.</span>}
     </div>
   );
+}
+
+function FaturamentoDoNegocio({ negocio, estado, perfil }: { readonly negocio: Negocio; readonly estado: EstadoComercial; readonly perfil: Perfil }) {
+  const total = propostaDoNegocio(negocio, estado.config.parametros)?.totalCliente ?? 0;
+  return <Faturamento negocio={negocio} total={total} autor={perfil.nome} soLeitura={negocio.contrato !== undefined || !pode(perfil, 'orcamentos', true)} />;
 }
 
 function Conteudo({ negocio, cliente, estado, perfil, voltar }: { readonly negocio: Negocio; readonly cliente: Cliente; readonly estado: EstadoComercial; readonly perfil: Perfil; readonly voltar: string }) {
@@ -71,6 +88,7 @@ function Conteudo({ negocio, cliente, estado, perfil, voltar }: { readonly negoc
   if (faltas.length > 0) return <Bloqueio titulo="Cadastro do cliente incompleto" voltar={`/comercial/clientes/${cliente.id}`}>Falta: {faltas.join(', ')}.</Bloqueio>;
   return (
     <>
+      <FaturamentoDoNegocio negocio={negocio} estado={estado} perfil={perfil} />
       <Barra negocio={negocio} perfil={perfil} proximo={proximo} />
       <Documento negocio={negocio} cliente={cliente} estado={estado} numero={negocio.contrato?.numero ?? proximo} />
     </>

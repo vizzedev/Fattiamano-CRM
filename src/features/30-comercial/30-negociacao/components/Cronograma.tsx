@@ -9,7 +9,7 @@ import type { ContaBancaria } from '../../00-base/schemas';
 import type { Parcela } from '../pagamento';
 
 export function TabelaParcelas({ parcelas, contas }: { readonly parcelas: readonly Parcela[]; readonly contas: readonly ContaBancaria[] }) {
-  const conta = (id: string): string => contas.find((c) => c.id === id)?.apelido ?? '—';
+  const conta = (id: string): string => contas.find((c) => c.id === id)?.apelido ?? 'A definir';
   return (
     <table className="w-full text-sm">
       <thead><tr className="text-left text-xs text-texto-suave"><th className="py-1 font-medium">Parcela</th><th className="font-medium">Vencimento</th><th className="hidden font-medium sm:table-cell">Conta</th><th className="text-right font-medium">Valor</th></tr></thead>

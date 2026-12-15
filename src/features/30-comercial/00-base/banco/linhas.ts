@@ -76,7 +76,7 @@ const empresaSchema = z.object({
 });
 const prazosSchema = z.object({ entregaDias: z.number(), inicioMontagemDiasUteis: z.number(), conclusaoMontagemDias: z.number(), avariaDias: z.number(), validadeOrcamentoDias: z.number() });
 const pagamentoSchema = z.object({
-  entradaValor: z.number().optional(), descontoValor: z.number().optional(), semJurosForaDoPadrao: z.boolean().optional(),
+  entradaValor: z.number().optional(), descontoValor: z.number().optional(), notaFiscalPct: z.number().optional(), semJurosForaDoPadrao: z.boolean().optional(),
   excecao: z.object({
     situacao: z.enum(['pendente', 'aprovada', 'recusada']), pedidoPor: z.string(), decididoPor: z.string().optional(), motivo: z.string().optional(),
     semJurosAte: z.number(), entradaVezes: z.number(), entradaMinima: z.number(),

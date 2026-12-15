@@ -20,6 +20,8 @@ export interface Recurso {
   readonly editar: string;
   /** Recursos em que só a diretoria edita: os outros perfis podem no máximo ver. */
   readonly soVer?: boolean;
+  /** Só estes perfis (e a diretoria) podem receber o recurso; para os outros, vale "não vê" mesmo que o banco diga outra coisa. */
+  readonly papeis?: readonly Papel[];
 }
 
 export const RECURSOS: readonly Recurso[] = [
@@ -29,7 +31,8 @@ export const RECURSOS: readonly Recurso[] = [
   { id: 'clientes', grupo: 'Comercial', rotulo: 'Clientes', editar: 'Cadastrar e alterar clientes' },
   { id: 'especificadores', grupo: 'Comercial', rotulo: 'Especificadores e equipe', editar: 'Cadastrar arquitetos, indicadores e equipe' },
   { id: 'mesa', grupo: 'Negociação', rotulo: 'Mesa de negociação', editar: 'Desconto, pagamento e pedir aprovação' },
-  { id: 'dre', grupo: 'Negociação', rotulo: 'DRE da mesa', editar: '', soVer: true },
+  // Pedido de 15/12: a DRE da mesa é só da gerência comercial e da diretoria (antes a vendedora via).
+  { id: 'dre', grupo: 'Negociação', rotulo: 'DRE da mesa', editar: '', soVer: true, papeis: ['gerente_comercial'] },
   { id: 'aprovacoes', grupo: 'Negociação', rotulo: 'Aprovações de desconto', editar: 'Aprovar ou recusar (dentro da alçada)' },
   { id: 'orcamentos', grupo: 'Negociação', rotulo: 'Orçamentos e contratos', editar: 'Gerar orçamento e emitir contrato' },
   { id: 'fila', grupo: 'Projetos', rotulo: 'Fila de orçamentos', editar: 'Pedir, pegar e encerrar pedidos' },
@@ -79,8 +82,15 @@ export interface QuemAcessa {
   readonly acessos?: Acessos | undefined;
 }
 
+/** O recurso pode ser dado a este perfil? (a diretoria sempre pode) */
+export function recursoPermitido(recurso: string, papel: Papel): boolean {
+  const papeis = RECURSOS.find((r) => r.id === recurso)?.papeis;
+  return papel === 'diretoria' || papeis === undefined || papeis.includes(papel);
+}
+
 export function nivelDe(quem: QuemAcessa, recurso: string): Nivel {
   if (quem.papel === 'diretoria') return 'editar';
+  if (!recursoPermitido(recurso, quem.papel)) return 'nenhum';
   return (quem.acessos ?? acessosPadrao(quem.papel))[recurso] ?? 'nenhum';
 }
 
@@ -91,7 +101,8 @@ export function pode(quem: QuemAcessa, recurso: string, editar = false): boolean
 }
 
 /** Níveis que a diretoria pode escolher para o recurso (os "só ver" não oferecem editar). */
-export function niveisDe(recurso: Recurso): readonly Nivel[] {
+export function niveisDe(recurso: Recurso, papel: Papel = 'diretoria'): readonly Nivel[] {
+  if (!recursoPermitido(recurso.id, papel)) return ['nenhum'];
   return recurso.soVer ? ['nenhum', 'ver'] : NIVEIS;
 }
 

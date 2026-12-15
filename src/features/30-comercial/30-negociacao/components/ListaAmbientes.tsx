@@ -12,6 +12,7 @@ import { alternarAmbiente, moverAmbiente, trocarAmbientes } from '../../00-base/
 import { novoId } from '../../00-base/store';
 import { EditarAmbiente } from './EditarAmbiente';
 import { AreaSoltar, BotoesImportar, useImportacao } from '../../90-promob/components/ImportarPromob';
+import { renumerarNomes } from '../../90-promob/importar';
 import { rotuloVersao } from '../../00-base/logic';
 
 const CAMPO = 'h-10 w-full clay-campo rounded-xl px-3 text-sm';
@@ -206,7 +207,7 @@ function textosDaLista(negocio: Negocio): { readonly titulo: string; readonly va
   if (negocio.tipo === 'soltos') return { titulo: 'Itens', vazio: 'Lance os itens abaixo ou importe do Promob.', aviso: '' };
   return {
     titulo: `Ambientes${negocio.versaoProjeto > 0 ? ` · ${rotuloVersao(negocio.versaoProjeto)}` : ''}`,
-    vazio: 'Solte aqui os arquivos exportados do Promob (.txt ou PDF, um por ambiente) ou use o botão "Arquivos do Promob".',
+    vazio: 'Solte aqui os arquivos exportados do Promob (.txt ou PDF, um por ambiente) ou use o botão "Arquivos do Promob". Ao mudar a ordem, os números dos nomes se arrumam sozinhos.',
     aviso: problemasDaImportacao(negocio.ambientes.filter((a) => a.ativo)),
   };
 }
@@ -215,7 +216,7 @@ export function ListaAmbientes({ negocio, autor, markup, travada }: Props) {
   const soltos = negocio.tipo === 'soltos';
   const { titulo, vazio, aviso } = textosDaLista(negocio);
   const imp = useImportacao(negocio, autor);
-  const remover = (id: string) => trocarAmbientes(negocio.id, negocio.ambientes.filter((a) => a.id !== id), autor, 'manual');
+  const remover = (id: string) => trocarAmbientes(negocio.id, renumerarNomes(negocio.ambientes.filter((a) => a.id !== id).map((a, i) => ({ ...a, ordem: i + 1 }))), autor, 'manual');
   const [resumido, alternar] = useResumo();
   const olho = negocio.ambientes.length > 0 ? <BotaoResumo resumido={resumido} alternar={alternar} /> : null;
   const mover = (id: string, para: number) => moverAmbiente(negocio.id, id, para);

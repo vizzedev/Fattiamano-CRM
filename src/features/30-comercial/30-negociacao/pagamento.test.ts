@@ -48,4 +48,13 @@ describe('dreDoNegocio', () => {
     expect(d.coberturaFabricaPct).toBe(100);
     expect(d.markupEfetivo).toBe(2.75);
   });
+  it('com nota parcial, o imposto incide só sobre a parte com nota e o resultado sobe', () => {
+    const e = { custos: [10000], descontoPct: 0, parcelas: 5, comArquiteto: false };
+    const cheia = dreDoNegocio(e);
+    const meia = dreDoNegocio(e, undefined, '', 50);
+    const imposto = (d: typeof cheia) => d.linhas.find((l) => l.rotulo === 'Imposto')?.valor ?? 0;
+    expect(imposto(meia)).toBeCloseTo(imposto(cheia) / 2, 2);
+    expect(meia.lucro).toBeCloseTo(cheia.lucro + imposto(cheia) / 2, 1);
+    expect(meia.linhas.reduce((s, l) => s + l.valor, 0)).toBeCloseTo(meia.proposta.custosTotais, 1);
+  });
 });

@@ -89,7 +89,7 @@ function montar(l: Linhas): EstadoComercial {
   const profissionais = l.profissionais.map(profissionalDaLinha);
   const equipe = equipeDe(profissionais);
   const configuracao = configuracaoDaLinha(l.configuracao, l.contas_bancarias.filter((c) => c.ativo).map(contaDaLinha), CONFIGURACAO_EXEMPLO);
-  const padrao = { ...planoPadrao(), contaEntradaId: configuracao.contaFabricaId };
+  const padrao = { ...planoPadrao(), contaEntradaId: configuracao.contaFabricaId, contaSaldoId: '' };
   const ambientes = agruparPor(l.ambientes, (x) => x.negocio_id);
   const compromissos = agruparPor(l.compromissos, (x) => x.negocio_id);
   return {
