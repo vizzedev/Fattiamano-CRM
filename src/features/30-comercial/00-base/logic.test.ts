@@ -4,6 +4,7 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { alteraONegocio, nomesDoPerfil } from './edicao';
+import { contratosParaAditivo, numeroDoAditivo } from './logic';
 import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from './exemplos';
 import { alertaDoNegocio, DIAS_ALERTA_PARADO, etapasDeVoltaAoFunil, podeMoverPara, podeVoltarAoFunilEm, titulosComNovoNome } from './logic';
@@ -101,5 +102,23 @@ describe('quem altera o negócio (vendedor vê tudo, mexe só nos seus)', () => 
   });
   it('sem cadastro ligado ao login, vale o primeiro nome', () => {
     expect(nomesDoPerfil({ id: 'p9', nome: 'Cristina Alves' }, [])).toEqual(['Cristina']);
+  });
+});
+
+describe('termo aditivo', () => {
+  const neg = (id: string, clienteId: string, contrato?: { numero: string; principalId?: string }) =>
+    ({ id, clienteId, contrato: contrato ? { emitidoEm: '2026-12-01T10:00:00Z', emitidoPor: 'x', ...contrato } : undefined });
+  it('numera A1, A2… a partir do contrato principal', () => {
+    const lista = [neg('p', 'c1', { numero: '00012/2026' }), neg('a1', 'c1', { numero: '00012/2026-A1', principalId: 'p' })];
+    expect(numeroDoAditivo('00012/2026', 'p', lista)).toBe('00012/2026-A2');
+    expect(numeroDoAditivo('00013/2026', 'q', lista)).toBe('00013/2026-A1');
+  });
+  it('oferece contratos do mesmo cliente ou do mesmo endereço da obra, sem aditivos', () => {
+    const obras: Record<string, string> = { c1: 'Rua das Flores, 10 - Campo Grande', c2: 'rua das flores 10, campo grande', c3: 'Outra rua' };
+    const lista = [
+      neg('novo', 'c1'), neg('p1', 'c1', { numero: '00001/2026' }), neg('p2', 'c2', { numero: '00002/2026' }),
+      neg('p3', 'c3', { numero: '00003/2026' }), neg('a', 'c1', { numero: '00001/2026-A1', principalId: 'p1' }),
+    ];
+    expect(contratosParaAditivo(neg('novo', 'c1'), lista, (id) => obras[id] ?? '').map((n) => n.id).sort()).toEqual(['p1', 'p2']);
   });
 });

@@ -8,7 +8,7 @@ import { brl } from '@/lib/formato';
 import { apresentar, versaoDepoisDeImportar } from '../90-promob/versoes';
 import { reposicionarAmbiente } from '../90-promob/importar';
 import { entrarNaEtapa } from './acoes-agenda';
-import { podeVoltarAoFunilEm, rotuloVersao } from './logic';
+import { numeroDoAditivo, podeVoltarAoFunilEm, rotuloVersao } from './logic';
 import { planoPadrao } from './exemplos';
 import { ROTULO_ETAPA, type Ambiente, type Atividade, type Cliente, type Etapa, type Negocio, type Origem, type TipoCaptacao, type TipoNegocio } from './schemas';
 import { alterarNegocio, auditar, auditarDepois, definir, hoje, lerEstado, nomeDoNegocio, novaAtividade, novoId } from './store';
@@ -237,14 +237,16 @@ export function definirPessoas(id: string, autor: string, mudanca: Pessoas): voi
 }
 
 /** Emite o contrato com o próximo número; devolve o número. */
-export function emitirContrato(id: string, autor: string): string {
-  const { config } = lerEstado();
-  const numero = `${String(config.proximoContrato).padStart(5, '0')}/${new Date().getFullYear()}`;
-  definir((e) => ({ ...e, config: { ...e.config, proximoContrato: e.config.proximoContrato + 1 } }));
+/** Emite o contrato; com `principalId`, emite um termo aditivo ao contrato daquele negócio (número com -A1, -A2…). */
+export function emitirContrato(id: string, autor: string, principalId?: string): string {
+  const { config, negocios } = lerEstado();
+  const principal = principalId ? negocios.find((x) => x.id === principalId)?.contrato : undefined;
+  const numero = principal ? numeroDoAditivo(principal.numero, principalId ?? '', negocios) : `${String(config.proximoContrato).padStart(5, '0')}/${new Date().getFullYear()}`;
+  if (!principal) definir((e) => ({ ...e, config: { ...e.config, proximoContrato: e.config.proximoContrato + 1 } }));
   alterarNegocio(id, (n0) => {
     const n = entrarNaEtapa(n0, 'contrato', autor);
     // Congela os parâmetros de cálculo junto com o pagamento (o banco trava o pagamento depois da emissão).
-    return { ...n, pagamento: { ...n.pagamento, parametros: config.parametros }, contrato: { numero, emitidoEm: new Date().toISOString(), emitidoPor: autor }, atividades: [novaAtividade(`Contrato ${numero} emitido.`, autor), ...n.atividades] };
+    return { ...n, pagamento: { ...n.pagamento, parametros: config.parametros }, contrato: { numero, emitidoEm: new Date().toISOString(), emitidoPor: autor, principalId: principal ? principalId : undefined }, atividades: [novaAtividade(`${principal ? 'Termo aditivo' : 'Contrato'} ${numero} emitido.`, autor), ...n.atividades] };
   });
   auditar(autor, 'Contrato emitido', `Contrato ${numero}, ${nomeDoNegocio(id)}.`);
   return numero;

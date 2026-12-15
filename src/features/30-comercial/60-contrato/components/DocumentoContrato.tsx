@@ -18,6 +18,8 @@ interface Props {
   readonly negocio: Negocio;
   readonly cliente: Cliente;
   readonly empresa: Empresa;
+  /** Termo aditivo: número do contrato original. */
+  readonly aditivoDe?: string | undefined;
 }
 
 function TabelaGarantia() {
@@ -68,6 +70,23 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
   );
 }
 
+function TituloDocumento({ numero, aditivoDe, soltos }: { readonly numero: string; readonly aditivoDe: string | undefined; readonly soltos: boolean }) {
+  if (aditivoDe) {
+    return (
+      <>
+        <h1 className="mt-1 text-lg font-bold">TERMO ADITIVO: {numero}</h1>
+        <p className="text-xs font-semibold">ADITIVO AO CONTRATO DE COMPRA E VENDA Nº {aditivoDe}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>
+      <p className="text-xs font-semibold">CONTRATO DE COMPRA E VENDA{soltos ? ' — MÓVEIS SOLTOS' : ''}</p>
+    </>
+  );
+}
+
 /** Logo no alto de cada página do contrato. */
 function CabecalhoMarca({ numero }: { readonly numero: string }) {
   return (
@@ -99,8 +118,7 @@ export function DocumentoContrato(props: Props) {
         <tbody><tr><td className="p-0 align-top">
       <header className="mb-6 border-b-2 border-zinc-900 pb-3 text-center">
         <p className="text-xs font-semibold tracking-widest">{empresa.cabecalho}</p>
-        <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>
-        <p className="text-xs font-semibold">CONTRATO DE COMPRA E VENDA{negocio.tipo === 'soltos' ? ' — MÓVEIS SOLTOS' : ''}</p>
+        <TituloDocumento numero={numero} aditivoDe={props.aditivoDe} soltos={negocio.tipo === 'soltos'} />
       </header>
       {secoes.map((s) => (
         <section key={s.titulo} className="mt-4">

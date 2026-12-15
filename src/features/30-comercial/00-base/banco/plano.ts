@@ -62,7 +62,10 @@ const projetoDe = (n: Negocio): string => n.ambientes.map((x) => `${x.id}:${x.cu
 
 /** Mudança de aprovação, PROMOB, versão apresentada ou contrato: a função do banco correspondente, ou nada. */
 function funcaoDoBanco(a: Negocio, d: Negocio): Operacao | null {
-  if (!a.contrato && d.contrato) return { tipo: 'funcao', nome: 'emitir_contrato', args: { p_negocio: d.id } };
+  if (!a.contrato && d.contrato) {
+    // Termo aditivo: a função recebe o negócio do contrato principal (migração 16); contrato novo segue como antes.
+    return { tipo: 'funcao', nome: 'emitir_contrato', args: d.contrato.principalId ? { p_negocio: d.id, p_principal: d.contrato.principalId } : { p_negocio: d.id } };
+  }
   const nova = d.versoes?.at(-1);
   if (nova && !igual(a.versoes, d.versoes)) return { tipo: 'funcao', nome: 'apresentar_versao', args: { p_negocio: d.id, p_total: nova.total } };
   if (d.versaoProjeto > a.versaoProjeto || projetoDe(a) !== projetoDe(d)) {

@@ -3,21 +3,23 @@
  * Título: Comercial › Contrato › Emissão do contrato
  * BREX:   FTT-00-00-00-022A
  */
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Botao, Painel } from '@/components/ui';
 import { papelAprovaDesconto, pode, type Perfil } from '@/features/10-acesso';
 import { emitirContrato } from '../../00-base/acoes-negocio';
-import { descontoLiberado } from '../../00-base/logic';
+import { contratosParaAditivo, descontoLiberado, numeroDoAditivo } from '../../00-base/logic';
 import type { Cliente, Negocio } from '../../00-base/schemas';
 import { clienteDe, hoje, useComercial, type EstadoComercial } from '../../00-base/store';
 import { pagamentoLiberadoDoNegocio, propostaDoNegocio } from '../../30-negociacao/doNegocio';
 import { cronograma } from '../../30-negociacao/pagamento';
 import { pendenciasParaContrato } from '../../40-clientes/logic';
 import { dataPorExtenso, formaDePagamento, memorial, valorComExtenso } from '../logic';
-import { montarContrato } from '../modelo';
+import { montarAditivo, montarContrato } from '../modelo';
 import { DocumentoContrato } from './DocumentoContrato';
 import { Faturamento } from './Faturamento';
+import { EscolhaAditivo } from './EscolhaAditivo';
 
 function Bloqueio({ titulo, children, voltar }: { readonly titulo: string; readonly children: React.ReactNode; readonly voltar: string }) {
   return (
@@ -28,32 +30,60 @@ function Bloqueio({ titulo, children, voltar }: { readonly titulo: string; reado
   );
 }
 
-function Documento({ negocio, cliente, estado, numero }: { readonly negocio: Negocio; readonly cliente: Cliente; readonly estado: EstadoComercial; readonly numero: string }) {
+interface PropsDocumento {
+  readonly negocio: Negocio;
+  readonly cliente: Cliente;
+  readonly estado: EstadoComercial;
+  readonly numero: string;
+  /** Termo aditivo: o negócio do contrato principal. */
+  readonly principal: Negocio | undefined;
+}
+
+function Documento({ negocio, cliente, estado, numero, principal }: PropsDocumento) {
   const { config } = estado;
   const p = propostaDoNegocio(negocio, config.parametros);
   if (!p) return null;
   const assinatura = negocio.contrato?.emitidoEm.slice(0, 10) ?? hoje();
   const parcelas = cronograma(p, negocio.pagamento, assinatura);
   const dataExtenso = dataPorExtenso(assinatura);
-  const secoes = montarContrato({
+  const dados = {
     numero, dataExtenso, cliente, empresa: config.empresa, prazos: config.prazos,
     valorTotal: valorComExtenso(p.totalCliente), formaPagamento: formaDePagamento(parcelas, config.contas, negocio.pagamento.modalidade),
-  });
-  return <DocumentoContrato numero={numero} dataExtenso={dataExtenso} secoes={secoes} memorial={memorial(negocio.ambientes, p.negociado)} negociado={p.negociado} negocio={negocio} cliente={cliente} empresa={config.empresa} />;
+  };
+  const original = principal?.contrato ? { numero: principal.contrato.numero, dataExtenso: dataPorExtenso(principal.contrato.emitidoEm.slice(0, 10)) } : undefined;
+  const secoes = original ? montarAditivo(dados, original) : montarContrato(dados);
+  return <DocumentoContrato numero={numero} dataExtenso={dataExtenso} secoes={secoes} memorial={memorial(negocio.ambientes, p.negociado)} negociado={p.negociado} negocio={negocio} cliente={cliente} empresa={config.empresa} aditivoDe={original?.numero} />;
 }
 
 /** Emitir só depois de informar o faturamento da nota fiscal (integral ou parcial). */
-function BotaoEmitir({ negocio, perfil, proximo }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly proximo: string }) {
-  const falta = negocio.pagamento.notaFiscalPct === undefined;
+/** Contrato novo ou aditivo: undefined enquanto a pessoa não escolheu (só quando há contrato para aditar). */
+type Escolha = string | null | undefined;
+
+interface PropsEmitir {
+  readonly negocio: Negocio;
+  readonly perfil: Perfil;
+  readonly proximo: string;
+  readonly escolha: Escolha;
+}
+
+/** O que ainda falta informar antes de emitir. */
+function faltaParaEmitir(negocio: Negocio, escolha: Escolha): string {
+  if (escolha === undefined) return 'Escolha acima se é contrato novo ou aditivo.';
+  return negocio.pagamento.notaFiscalPct === undefined ? 'Informe o faturamento da nota fiscal acima.' : '';
+}
+
+/** Emitir só depois de informar o faturamento da nota fiscal (e, quando há contrato do mesmo endereço, se é aditivo). */
+function BotaoEmitir({ negocio, perfil, proximo, escolha }: PropsEmitir) {
+  const falta = faltaParaEmitir(negocio, escolha);
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <Botao disabled={falta} onClick={() => emitirContrato(negocio.id, perfil.nome)}>Emitir contrato {proximo}</Botao>
-      {falta ? <span className="text-xs text-alerta">Informe o faturamento da nota fiscal acima.</span> : null}
+      <Botao disabled={falta !== ''} onClick={() => emitirContrato(negocio.id, perfil.nome, escolha ?? undefined)}>{escolha ? `Emitir aditivo ${proximo}` : `Emitir contrato ${proximo}`}</Botao>
+      {falta ? <span className="text-xs text-alerta">{falta}</span> : null}
     </span>
   );
 }
 
-function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readonly perfil: Perfil; readonly proximo: string }) {
+function Barra({ negocio, perfil, proximo, escolha }: PropsEmitir) {
   if (negocio.contrato) {
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -65,7 +95,7 @@ function Barra({ negocio, perfil, proximo }: { readonly negocio: Negocio; readon
   return (
     <div className="flex flex-wrap items-center gap-3">
       <p className="text-sm text-texto-suave">Prévia. Ao emitir, o contrato recebe o número {proximo} e fica registrado no histórico.</p>
-      {pode(perfil, 'orcamentos', true) ? <BotaoEmitir negocio={negocio} perfil={perfil} proximo={proximo} /> : <span className="text-sm text-texto-suave">Seu perfil não emite contratos.</span>}
+      {pode(perfil, 'orcamentos', true) ? <BotaoEmitir negocio={negocio} perfil={perfil} proximo={proximo} escolha={escolha} /> : <span className="text-sm text-texto-suave">Seu perfil não emite contratos.</span>}
     </div>
   );
 }
@@ -86,11 +116,40 @@ function Conteudo({ negocio, cliente, estado, perfil, voltar }: { readonly negoc
   const zerados = negocio.contrato ? [] : negocio.ambientes.filter((a) => a.ativo && a.custoFabrica <= 0).map((a) => a.nome);
   if (zerados.length > 0) return <Bloqueio titulo="Ambiente sem valor" voltar={voltar}>Sem valor: {zerados.join(', ')}. Desmarque ou importe o PROMOB de novo antes de emitir.</Bloqueio>;
   if (faltas.length > 0) return <Bloqueio titulo="Cadastro do cliente incompleto" voltar={`/comercial/clientes/${cliente.id}`}>Falta: {faltas.join(', ')}.</Bloqueio>;
+  return <Emissao negocio={negocio} cliente={cliente} estado={estado} perfil={perfil} proximo={proximo} />;
+}
+
+interface PropsEmissao {
+  readonly negocio: Negocio;
+  readonly cliente: Cliente;
+  readonly estado: EstadoComercial;
+  readonly perfil: Perfil;
+  readonly proximo: string;
+}
+
+/** Contrato principal (quando é aditivo) e o número que o documento leva. */
+function alvoDaEmissao(negocio: Negocio, escolha: Escolha, negocios: readonly Negocio[], proximo: string): { readonly principal: Negocio | undefined; readonly numero: string } {
+  const principalId = negocio.contrato ? negocio.contrato.principalId : escolha;
+  const principal = principalId ? negocios.find((n) => n.id === principalId) : undefined;
+  if (negocio.contrato) return { principal, numero: negocio.contrato.numero };
+  return { principal, numero: principal?.contrato ? numeroDoAditivo(principal.contrato.numero, principal.id, negocios) : proximo };
+}
+
+/** Faturamento, contrato novo ou aditivo, botão de emitir e a prévia do documento. */
+function Emissao({ negocio, cliente, estado, perfil, proximo }: PropsEmissao) {
+  const obraDe = (id: string): string => estado.clientes.find((c) => c.id === id)?.enderecoObra ?? '';
+  const candidatos = negocio.contrato ? [] : contratosParaAditivo(negocio, estado.negocios, obraDe);
+  const [escolhida, setEscolhida] = useState<Escolha>(undefined);
+  // Sem contrato para aditar, é contrato novo sem perguntar.
+  const escolha: Escolha = candidatos.length === 0 ? null : escolhida;
+  const { principal, numero } = alvoDaEmissao(negocio, escolha, estado.negocios, proximo);
+  const nomeDe = (n: Negocio): string => estado.clientes.find((c) => c.id === n.clienteId)?.nome ?? n.titulo;
   return (
     <>
+      {candidatos.length > 0 ? <EscolhaAditivo candidatos={candidatos.map((n) => ({ id: n.id, numero: n.contrato?.numero ?? '', titulo: `${nomeDe(n)} · ${n.titulo}` }))} escolha={escolha} escolher={setEscolhida} /> : null}
       <FaturamentoDoNegocio negocio={negocio} estado={estado} perfil={perfil} />
-      <Barra negocio={negocio} perfil={perfil} proximo={proximo} />
-      <Documento negocio={negocio} cliente={cliente} estado={estado} numero={negocio.contrato?.numero ?? proximo} />
+      <Barra negocio={negocio} perfil={perfil} proximo={numero} escolha={escolha} />
+      <Documento negocio={negocio} cliente={cliente} estado={estado} numero={numero} principal={principal} />
     </>
   );
 }

@@ -173,3 +173,25 @@ export function checarExclusaoDeEspecificador(p: { readonly tipo: string; readon
   const uso = negociosDoEspecificador(negocios, p.nome).length;
   return uso === 0 ? '' : `Está em ${uso} ${uso === 1 ? 'negócio' : 'negócios'}: troque nesses negócios ou desative o cadastro.`;
 }
+
+/** Número do próximo termo aditivo: o do contrato principal com -A1, -A2… (decidido em 15/12). */
+export function numeroDoAditivo(numeroPrincipal: string, principalId: string, negocios: readonly Pick<Negocio, 'contrato'>[]): string {
+  const ja = negocios.filter((n) => n.contrato?.principalId === principalId).length;
+  return `${numeroPrincipal}-A${ja + 1}`;
+}
+
+const enderecoComparavel = (e: string): string => e.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Contratos principais que este negócio pode aditar: do mesmo cliente ou de outro cadastro com o mesmo
+ * endereço da obra (pedido de 15/12: "linka pelo endereço da obra"). Os do mesmo endereço vêm primeiro.
+ */
+export function contratosParaAditivo<N extends Pick<Negocio, 'id' | 'clienteId' | 'contrato'>>(
+  negocio: Pick<Negocio, 'id' | 'clienteId'>, negocios: readonly N[], obraDe: (clienteId: string) => string,
+): N[] {
+  const obra = enderecoComparavel(obraDe(negocio.clienteId));
+  const mesmaObra = (n: N) => obra !== '' && enderecoComparavel(obraDe(n.clienteId)) === obra;
+  return negocios
+    .filter((n) => n.id !== negocio.id && n.contrato !== undefined && n.contrato.principalId === undefined && (n.clienteId === negocio.clienteId || mesmaObra(n)))
+    .sort((a, b) => Number(mesmaObra(b)) - Number(mesmaObra(a)) || (b.contrato?.emitidoEm ?? '').localeCompare(a.contrato?.emitidoEm ?? ''));
+}

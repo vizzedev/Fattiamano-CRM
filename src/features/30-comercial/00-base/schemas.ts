@@ -200,9 +200,11 @@ export interface RegistroAuditoria {
 }
 
 export interface Contrato {
-  readonly numero: string; // NNNNN/AAAA
+  readonly numero: string; // NNNNN/AAAA; termo aditivo: NNNNN/AAAA-A1, -A2…
   readonly emitidoEm: string; // ISO
   readonly emitidoPor: string;
+  /** Termo aditivo: o negócio que tem o contrato principal (mesmo endereço da obra). */
+  readonly principalId?: string | undefined;
 }
 
 export interface Ambiente {
