@@ -38,8 +38,8 @@ function AvisoEquipe({ diretoria }: { readonly diretoria: boolean }) {
   return (
     <div className="clay-afundado flex flex-wrap items-center gap-3 rounded-2xl p-3 text-sm">
       <p className="min-w-0 flex-1 basis-64 text-texto-suave">
-        Vendedores, projetistas e gerentes vêm dos logins: ao criar o login em Usuários e acessos, a pessoa entra aqui ligada a ele.
-        É essa ligação que mostra a cada um os próprios negócios e a própria fila.
+        Vendedores, projetistas e gerentes vêm dos logins. Em Usuários e acessos, marque na linha da pessoa os papéis dela na equipe;
+        ela pode ter mais de um, como gerente comercial e vendedora.
       </p>
       {diretoria ? <Link to="/administracao" className="clay inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium"><KeyRound size={14} aria-hidden /> Usuários e acessos</Link> : null}
     </div>
