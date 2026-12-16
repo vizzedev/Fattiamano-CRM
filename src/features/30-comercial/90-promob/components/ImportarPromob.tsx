@@ -4,10 +4,11 @@
  * BREX:   FTT-00-00-00-022A
  */
 import { useState, type DragEvent, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, FileUp, Loader2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileUp, FolderUp, Loader2, X } from 'lucide-react';
 import { trocarAmbientes } from '../../00-base/acoes-negocio';
 import type { Negocio } from '../../00-base/schemas';
 import { novoId } from '../../00-base/store';
+import { lerPastaPromob } from '../../30-negociacao/promob';
 import { CORES_DE_PARTIDA, type CorDePlanejados } from '../cores';
 import { useComercial } from '../../00-base/store';
 import { importarLeituras, MAX_AMBIENTES } from '../importar';
@@ -16,6 +17,7 @@ import { lerPdfDoPromob } from '../leituraPdf';
 import { sugerirTextos } from '../sugestoes';
 
 const MAX_BYTES = 25 * 1024 * 1024;
+const PASTA = { webkitdirectory: '', directory: '' };
 const BOTAO = 'flex h-8 cursor-pointer items-center gap-1.5 rounded-2xl border border-borda/70 px-3 text-sm font-medium whitespace-nowrap hover:bg-fundo';
 
 async function lerArquivo(f: File): Promise<LeituraDoPromob> {
@@ -91,7 +93,16 @@ export function useImportacao(negocio: Negocio, autor: string) {
     try { setEstado({ lendo: false, erro: '', resumo: await importarArquivos(negocio, lista, autor, catalogo) }); }
     catch (falha) { setEstado({ lendo: false, erro: falha instanceof Error ? falha.message : 'Não foi possível ler os arquivos.', resumo: null }); }
   }
-  return { ...estado, arquivos, fechar: () => setEstado({ lendo: false, erro: '', resumo: null }) };
+  async function pasta(lista: readonly File[]) {
+    setEstado({ lendo: true, erro: '', resumo: null });
+    try {
+      const r = await lerPastaPromob(lista, catalogo);
+      if (r.ambientes.length === 0) throw new RangeError('Nenhum ambiente encontrado. Escolha a pasta que tem as subpastas dados, descrição e detalhes.');
+      trocarAmbientes(negocio.id, r.ambientes, autor);
+      setEstado({ lendo: false, erro: '', resumo: null });
+    } catch (falha) { setEstado({ lendo: false, erro: falha instanceof Error ? falha.message : 'Não foi possível ler a pasta.', resumo: null }); }
+  }
+  return { ...estado, arquivos, pasta, fechar: () => setEstado({ lendo: false, erro: '', resumo: null }) };
 }
 
 type Importacao = ReturnType<typeof useImportacao>;
@@ -111,6 +122,10 @@ export function BotoesImportar({ imp }: { readonly imp: Importacao }) {
       <label className={BOTAO} title="Um arquivo por ambiente, .txt ou PDF, como sai do Promob">
         <FileUp size={15} aria-hidden /> Arquivos do Promob
         <input type="file" multiple accept=".txt,.pdf,text/plain,application/pdf" className="sr-only" disabled={imp.lendo} onChange={(e) => void imp.arquivos(arquivosDoCampo(e.currentTarget))} />
+      </label>
+      <label className={BOTAO} title="Pasta da planilha antiga, com as subpastas dados, descrição e detalhes">
+        <FolderUp size={15} aria-hidden /> Pasta
+        <input type="file" multiple className="sr-only" disabled={imp.lendo} {...PASTA} onChange={(e) => void imp.pasta(arquivosDoCampo(e.currentTarget))} />
       </label>
     </div>
   );
