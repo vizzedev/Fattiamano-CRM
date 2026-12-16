@@ -22,7 +22,20 @@ export interface Dre {
 }
 
 /** `faixaVendedora`: quando a comissão da vendedora vem da faixa do mês, o texto que explica a base. */
-export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADRAO, faixaVendedora = ''): Dre {
+/** Imposto sobre a venda; com nota parcial, só sobre a parte faturada. */
+function linhaImposto(venda: number, impostoPct: number, nota: number): readonly [string, string, number] {
+  const valor = (venda * impostoPct * nota) / 10_000;
+  if (nota >= 100) return ['Imposto', `${impostoPct}% da venda`, valor];
+  return ['Imposto', `${impostoPct.toLocaleString('pt-BR')}% sobre ${nota.toLocaleString('pt-BR')}% com nota`, valor];
+}
+
+/**
+ * `notaFiscalPct`: faturamento parcial (pedido de 15/12, a confirmar): o imposto incide só sobre a parte da venda
+ * que sai com nota fiscal. Sem valor, a nota é integral.
+ */
+export function dreDoNegocio(e: EntradaProposta, parametros: Parametros = PARAMETROS_PADRAO, faixaVendedora = '', notaFiscalPct = 100): Dre {
+  const nota = Math.min(100, Math.max(0, notaFiscalPct));
+  const p: Parametros = nota < 100 ? { ...parametros, impostoPct: (parametros.impostoPct * nota) / 100 } : parametros;
   const proposta = calcularProposta(e, p);
   const { custoFabrica: fab, negociado: venda } = proposta;
   const sobreFabrica = (rotulo: string, pct: number): readonly [string, string, number] => [rotulo, `${pct}% da fábrica`, (fab * pct) / 100];
@@ -32,7 +45,7 @@ export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADR
     ['Custo de fábrica', 'custo', fab] as const,
     sobreFabrica('Frete', p.fretePct),
     sobreFabrica('Montagem', p.montagemPct),
-    sobreVenda('Imposto', p.impostoPct),
+    linhaImposto(venda, parametros.impostoPct, nota),
     sobreVenda('Operacional', p.operacionalPct),
     sobreVenda('Comissão projetista', p.comissaoProjetistaPct),
     sobreVenda('Comissão gerente', p.comissaoGerentePct),
@@ -45,4 +58,15 @@ export function dreDoNegocio(e: EntradaProposta, p: Parametros = PARAMETROS_PADR
     markupEfetivo: fab > 0 ? Math.round((venda / fab) * 10_000) / 10_000 : 0,
     coberturaFabricaPct: fab > 0 ? arred((proposta.entrada / fab) * 100) : 0,
   };
+}
+
+export type Saude = 'saudavel' | 'atencao' | 'critica';
+
+/** Margem líquida mínima para cada faixa de saúde do resultado (abaixo de 10% é crítica). */
+export const FAIXAS_SAUDE = { saudavel: 20, atencao: 10 } as const;
+
+/** Saúde do resultado da venda pela margem líquida: verde a partir de 20%, laranja de 10% a 20%, vermelho abaixo de 10% ou prejuízo. */
+export function saudeDoResultado(margemPct: number): Saude {
+  if (margemPct >= FAIXAS_SAUDE.saudavel) return 'saudavel';
+  return margemPct >= FAIXAS_SAUDE.atencao ? 'atencao' : 'critica';
 }

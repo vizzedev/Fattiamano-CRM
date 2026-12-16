@@ -34,6 +34,8 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-40-20-400A | Núcleo › Início › Dicas de uso que se alternam (pausa com o mouse em cima) | src/features/00-nucleo/20-inicio/components/Insights.tsx | nao-verificado |
 | FTT-00-40-30-300A | Núcleo › Início › Mural de avisos: leitura, publicação e arquivamento no Supabase | src/features/00-nucleo/20-inicio/avisos.ts | nao-verificado |
 | FTT-00-40-30-400A | Núcleo › Início › Mural de avisos gerais (leitura para todos, publicação pela gestão) | src/features/00-nucleo/20-inicio/components/MuralAvisos.tsx | nao-verificado |
+| FTT-00-50-00-300A | Núcleo › Avisos do sino › Leitura e marcação dos avisos pessoais no Supabase | src/features/00-nucleo/40-notificacoes/notificacoes.ts | nao-verificado |
+| FTT-00-50-00-400A | Núcleo › Avisos do sino › Sino no topo com os avisos pessoais (convites e quem entrou em qual negócio) | src/features/00-nucleo/40-notificacoes/components/Sino.tsx | nao-verificado |
 | FTT-00-40-30-600A | Núcleo › Início › Mural de avisos (tabela e permissões) | supabase/migrations/20261203000004_avisos.sql | nao-verificado |
 | FTT-00-40-30-720A | Núcleo › Início › Testes de permissão do mural de avisos | supabase/testes/40_avisos.sql | nao-verificado |
 | FTT-00-40-40-200A | Núcleo › Início › Notificações de atualização do app (o que mudou em cada versão) | src/features/00-nucleo/20-inicio/novidades.ts | nao-verificado |
@@ -79,6 +81,9 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-00-10-50-400A | Núcleo › Design system › Logo do menu lateral (o nome se recolhe em "F/" e volta, com animação) | src/components/ui/LogoMenu.tsx | nao-verificado |
 | FTT-30-00-20-400A | Comercial › Base › Abas da seção atual, ligação com o banco e avisos de dados | src/features/30-comercial/00-base/components/LayoutComercial.tsx | nao-verificado |
 | FTT-30-00-20-410A | Comercial › Base › Modo "só ver" (matriz de permissões): trava os controles e avisa | src/features/30-comercial/00-base/components/SoLeitura.tsx | nao-verificado |
+| FTT-30-00-80-300A | Comercial › Base › Quem altera cada negócio (vendedor vê o funil todo, mas só mexe nos seus) | src/features/30-comercial/00-base/edicao.tsx | nao-verificado |
+| FTT-30-00-80-310A | Comercial › Base › Equipe convidada do negócio: leitura, convite, aceite e saída no Supabase | src/features/30-comercial/00-base/equipe.ts | nao-verificado |
+| FTT-30-20-60-400A | Comercial › Negócio › Equipe do negócio: convidar vendedores e projetistas, entrar e sair | src/features/30-comercial/20-negocio/components/EquipeDoNegocio.tsx | nao-verificado |
 | FTT-30-00-90-100A | Comercial › Base › Dados fictícios do protótipo | src/features/30-comercial/00-base/exemplos.ts | nao-verificado |
 | FTT-30-00-00-200A | Comercial › Base › Regras do funil (etapas, alertas) | src/features/30-comercial/00-base/logic.ts | nao-verificado |
 | FTT-30-00-00-100A | Comercial › Base › Tipos do domínio comercial | src/features/30-comercial/00-base/schemas.ts | nao-verificado |
@@ -241,6 +246,8 @@ Lista dos módulos previstos. Módulo fora desta lista não é criado (BREX S2).
 | FTT-30-10-65-400A | Comercial › Funil › Painel lateral do negócio, aberto de dentro do workspace da etapa | src/features/30-comercial/10-funil/components/PainelNegocio.tsx | nao-verificado |
 | FTT-30-10-75-400A | Comercial › Funil › Controle segmentado (pessoas, visão): uma pílula dividida, só uma parte marcada | src/features/30-comercial/10-funil/components/Segmentado.tsx | nao-verificado |
 | FTT-30-60-40-400A | Comercial › Contrato › Lista central de orçamentos e contratos | src/features/30-comercial/60-contrato/components/TelaOrcamentos.tsx | nao-verificado |
+| FTT-30-60-50-400A | Comercial › Contrato › Faturamento da nota fiscal (integral ou parcial) informado no fechamento | src/features/30-comercial/60-contrato/components/Faturamento.tsx | nao-verificado |
+| FTT-30-60-60-400A | Comercial › Contrato › Contrato novo ou termo aditivo a um contrato do mesmo endereço da obra | src/features/30-comercial/60-contrato/components/EscolhaAditivo.tsx | nao-verificado |
 | FTT-30-40-50-200A | Comercial › Clientes › Endereço em partes (CEP, logradouro, número, bairro, cidade/UF) e o texto que vai ao contrato | src/features/30-comercial/40-clientes/endereco.ts | nao-verificado |
 | FTT-30-40-50-300A | Comercial › Clientes › Consulta de CEP (ViaCEP) para preencher rua, bairro e cidade | src/features/30-comercial/40-clientes/cep.ts | nao-verificado |
 | FTT-30-40-50-400A | Comercial › Clientes › Campos do endereço em partes, com busca pelo CEP | src/features/30-comercial/40-clientes/components/CamposEndereco.tsx | nao-verificado |

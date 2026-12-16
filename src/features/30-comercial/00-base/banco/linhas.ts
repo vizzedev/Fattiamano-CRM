@@ -52,6 +52,7 @@ export const linhaNegocio = z.object({
   aprovacao_desconto_pct: numero.nullable(), aprovacao_situacao: z.enum(['pendente', 'aprovada', 'recusada']).nullable(),
   aprovacao_pedido_por: texto, aprovacao_decidido_por: texto, aprovacao_motivo: texto, motivo_perda: z.string().nullable(), retomar_em: z.string().nullable(),
   contrato_numero: z.string().nullable(), contrato_emitido_em: z.string().nullable(), contrato_emitido_por: texto,
+  contrato_principal_id: z.string().nullable().optional(), // migração 16
   bloqueio_motivo: z.enum(MOTIVOS_BLOQUEIO).nullable(), bloqueio_previsao: z.string().nullable(), bloqueio_proxima_acao: z.string(),
   /** Colunas da fila e do briefing (migração 20261203000006); faltam enquanto ela não for aplicada. */
   pedido: z.unknown().optional(), briefing: z.unknown().optional(),
@@ -76,7 +77,7 @@ const empresaSchema = z.object({
 });
 const prazosSchema = z.object({ entregaDias: z.number(), inicioMontagemDiasUteis: z.number(), conclusaoMontagemDias: z.number(), avariaDias: z.number(), validadeOrcamentoDias: z.number() });
 const pagamentoSchema = z.object({
-  entradaValor: z.number().optional(), descontoValor: z.number().optional(), semJurosForaDoPadrao: z.boolean().optional(),
+  entradaValor: z.number().optional(), descontoValor: z.number().optional(), notaFiscalPct: z.number().optional(), semJurosForaDoPadrao: z.boolean().optional(),
   excecao: z.object({
     situacao: z.enum(['pendente', 'aprovada', 'recusada']), pedidoPor: z.string(), decididoPor: z.string().optional(), motivo: z.string().optional(),
     semJurosAte: z.number(), entradaVezes: z.number(), entradaMinima: z.number(),
@@ -189,6 +190,8 @@ export function configuracaoDaLinha(l: LinhaConfiguracao, contas: readonly Conta
     responsaveis: responsaveis.success ? { ...RESPONSAVEIS_PADRAO, ...responsaveis.data } : RESPONSAVEIS_PADRAO,
     modeloBriefing: modeloDaLinha(l.modelo_briefing),
     cores: coresDaLinha(l.cores),
+    // Guardado dentro de parametros (jsonb), que o banco lê na migração 15; só "false" desliga.
+    vendedorVeTodoFunil: l.parametros['vendedorVeTodoFunil'] !== false,
   };
 }
 
@@ -237,7 +240,7 @@ export function negocioDaLinha(l: LinhaNegocio, filhos: FilhosDoNegocio, equipe:
     vendedora: equipe.nomeDe(l.vendedora_id), projetista: equipe.nomeDe(l.projetista_id), captacaoTipo: l.captacao_tipo, captacao: equipe.nomeDe(l.captacao_id),
     arquiteto: equipe.nomeDe(l.arquiteto_id), rtPct: l.rt_pct, proximoContato: l.proximo_contato, ultimoContato: l.ultimo_contato,
     versaoProjeto: l.versao_projeto, ambientes: filhos.ambientes, descontoPct: l.desconto_pct, pagamento: pagamentoDaLinha(l.pagamento, padrao),
-    contrato: l.contrato_numero ? { numero: l.contrato_numero, emitidoEm: l.contrato_emitido_em ?? '', emitidoPor: l.contrato_emitido_por } : undefined,
+    contrato: l.contrato_numero ? { numero: l.contrato_numero, emitidoEm: l.contrato_emitido_em ?? '', emitidoPor: l.contrato_emitido_por, principalId: l.contrato_principal_id ?? undefined } : undefined,
     aprovacao: aprovacaoDaLinha(l), atividades: filhos.atividades, motivoPerda: l.motivo_perda ?? undefined, retomarEm: l.retomar_em ?? undefined,
     bloqueio: bloqueioDaLinha(l), pedido: pedidoDaLinha(l.pedido), briefing: briefingDaLinha(l.briefing), versoes: versoesDaLinha(l.versoes),
     posicao: l.posicao ?? undefined,

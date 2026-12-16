@@ -31,6 +31,7 @@ import { BarraFunil, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './Filtro
 import { FiltroPessoas } from './FiltroPessoas';
 import { ParaHoje } from './ParaHoje';
 import { TabelaFunil } from './TabelaFunil';
+import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
 
 const etapaDoAlvo = (alvo: string): Etapa | undefined => etapaDaRota(alvo.replace(/^etapa:/, ''));
 
@@ -76,10 +77,12 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const quadro = useRef<HTMLDivElement>(null);
   const semEntrada = useEntrouPorTransicao();
   const edita = pode(perfil, 'funil', true);
+  const altera = useAlteraNegocio();
   const [aviso, setAviso] = useState('');
   const { funil, filtrar } = ctx;
   const visiveis = useMemo(() => negocios.filter((n) => doFunil(n, funil) && filtrar(n)), [negocios, funil, filtrar]);
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
+  const vendedores = [...new Set(negocios.map((n) => n.vendedora).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const nomesClientes = useMemo(() => [...new Set(negocios.filter((n) => doFunil(n, funil) && passaNoFiltro(ctx.pessoas, [], [n.vendedora, n.projetista], '')).map((n) => nomeDoCliente(clientes, n)))].sort((a, b) => a.localeCompare(b, 'pt-BR')), [negocios, clientes, funil, ctx.pessoas]);
   const carteira = visiveis.filter((n) => n.situacao === 'aberto').reduce((s, n) => s + (propostaDoNegocio(n, config.parametros)?.negociado ?? 0), 0);
   useMemoriaDeRolagem(`ftt-funil:${ctx.busca}`, quadro);
@@ -89,6 +92,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   function mover(negocioId: string, etapa: Etapa) {
     const n = negocios.find((x) => x.id === negocioId);
     if (!n || n.etapa === etapa || !edita) return;
+    if (!altera(n)) { setAviso(avisoDeOutro(n)); return; }
     const motivo = checarMudancaDeEtapa(n, etapa, perfil.papel);
     setAviso(motivo);
     if (!motivo) irPara(n.id, etapa, perfil.nome);
@@ -101,7 +105,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       <BarraFunil carteira={carteira} bloqueados={visiveis.filter((n) => n.bloqueio).length} />
       <LinhaDeFiltros direita={criaLead(perfil) ? <BotaoNovoLead /> : null}>
         <FiltroPessoas escolhidas={ctx.pessoas} mudar={(pessoas) => ctx.mudar({ pessoas })} pessoas={pessoas} travado={ctx.travado} rotuloTravado={ctx.rotuloTravado}
-          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} />
+          clientes={nomesClientes} clientesEscolhidos={ctx.clientes} mudarClientes={(c) => ctx.mudar({ clientes: c })} limpar={() => ctx.mudar({ pessoas: [], clientes: [] })} vendedores={ctx.meus.length > 0 ? [] : vendedores} meus={ctx.meus} />
         <SeletorVisao visao={ctx.visao} setVisao={(visao) => ctx.mudar({ visao })} rotuloQuadro="Kanban" />
         <SeletorFunil funil={funil} setFunil={(f) => ctx.mudar({ funil: f })} />
       </LinhaDeFiltros>

@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Painel } from '@/components/ui';
 import { ROTULO_PAPEL } from '../../10-sessao/schemas';
 import { carregarMatriz, salvarNivel, type MudancaNivel } from '../api';
-import { niveisDe, PAPEIS_DA_MATRIZ, RECURSOS, ROTULO_NIVEL, type Acessos, type Nivel, type Recurso } from '../matriz';
+import { niveisDe, PAPEIS_DA_MATRIZ, RECURSOS, recursoPermitido, ROTULO_NIVEL, type Acessos, type Nivel, type Recurso } from '../matriz';
 
 type PapelMatriz = (typeof PAPEIS_DA_MATRIZ)[number];
 const CHAVE = ['permissoes-matriz'];
@@ -23,10 +23,17 @@ const COR: Readonly<Record<Nivel, string>> = {
   editar: 'clay-primario text-white',
 };
 
-function Seletor({ recurso, nivel, aoMudar }: { readonly recurso: Recurso; readonly nivel: Nivel; readonly aoMudar: (n: Nivel) => void }) {
+interface PropsLinha {
+  readonly recurso: Recurso;
+  readonly papel: PapelMatriz;
+  readonly nivel: Nivel;
+  readonly aoMudar: (n: Nivel) => void;
+}
+
+function Seletor({ recurso, papel, nivel, aoMudar }: PropsLinha) {
   return (
     <div role="radiogroup" aria-label={recurso.rotulo} className="clay-afundado flex shrink-0 gap-1 rounded-full p-1">
-      {niveisDe(recurso).map((n) => (
+      {niveisDe(recurso, papel).map((n) => (
         <button key={n} type="button" role="radio" aria-checked={nivel === n} onClick={() => aoMudar(n)}
           className={`rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition ${nivel === n ? COR[n] : 'text-texto-suave hover:text-texto'}`}>
           {ROTULO_NIVEL[n]}
@@ -36,14 +43,20 @@ function Seletor({ recurso, nivel, aoMudar }: { readonly recurso: Recurso; reado
   );
 }
 
-function LinhaRecurso({ recurso, nivel, aoMudar }: { readonly recurso: Recurso; readonly nivel: Nivel; readonly aoMudar: (n: Nivel) => void }) {
+/** Explicação curta da linha: quem pode receber o recurso e o que "editar" libera. */
+function notaDoRecurso(recurso: Recurso, papel: PapelMatriz): string {
+  if (!recursoPermitido(recurso.id, papel)) return `Só ${(recurso.papeis ?? []).map((p) => ROTULO_PAPEL[p].toLowerCase()).join(', ')} e diretoria.`;
+  return recurso.soVer ? 'Só a diretoria edita.' : `Edita: ${recurso.editar.toLowerCase()}.`;
+}
+
+function LinhaRecurso({ recurso, papel, nivel, aoMudar }: PropsLinha) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
       <div className="min-w-0 flex-1 basis-48">
         <p className="text-sm font-medium">{recurso.rotulo}</p>
-        <p className="text-xs text-texto-suave">{recurso.soVer ? 'Só a diretoria edita.' : `Edita: ${recurso.editar.toLowerCase()}.`}</p>
+        <p className="text-xs text-texto-suave">{notaDoRecurso(recurso, papel)}</p>
       </div>
-      <Seletor recurso={recurso} nivel={nivel} aoMudar={aoMudar} />
+      <Seletor recurso={recurso} papel={papel} nivel={recursoPermitido(recurso.id, papel) ? nivel : 'nenhum'} aoMudar={aoMudar} />
     </li>
   );
 }
@@ -88,7 +101,7 @@ export function MatrizPermissoes() {
           <Painel key={g} titulo={g}>
             <ul className="divide-y divide-borda">
               {RECURSOS.filter((r) => r.grupo === g).map((r) => (
-                <LinhaRecurso key={r.id} recurso={r} nivel={acessos[r.id] ?? 'nenhum'} aoMudar={(nivel) => salvar.mutate({ papel, recurso: r.id, nivel })} />
+                <LinhaRecurso key={r.id} recurso={r} papel={papel} nivel={acessos[r.id] ?? 'nenhum'} aoMudar={(nivel) => salvar.mutate({ papel, recurso: r.id, nivel })} />
               ))}
             </ul>
           </Painel>

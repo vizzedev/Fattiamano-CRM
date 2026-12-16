@@ -27,7 +27,9 @@ function Rotulo({ texto, children }: { readonly texto: string; readonly children
 function SelectConta({ valor, contas, aoMudar, rotulo }: { readonly valor: string; readonly contas: readonly ContaBancaria[]; readonly aoMudar: (id: string) => void; readonly rotulo: string }) {
   return (
     <Rotulo texto={rotulo}>
-      <select value={valor} onChange={(e) => aoMudar(e.currentTarget.value)} className={SELECT}>
+      {/* Conta que não existe mais (ou nunca foi escolhida) aparece como "A definir", igual ao contrato. */}
+      <select value={contas.some((c) => c.id === valor) ? valor : ''} onChange={(e) => aoMudar(e.currentTarget.value)} className={SELECT}>
+        <option value="">A definir</option>
         {contas.map((c) => <option key={c.id} value={c.id}>{c.apelido}</option>)}
       </select>
     </Rotulo>

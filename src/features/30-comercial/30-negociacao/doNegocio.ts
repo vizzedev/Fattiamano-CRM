@@ -52,8 +52,9 @@ export function comissaoDaVendedoraNoMes(n: Negocio, negocios: readonly Negocio[
 /** DRE do negócio (sempre com proposta: sem ambientes, os valores ficam zerados). Com a faixa do mês, a comissão da vendedora segue a tela Comissões. */
 export function dreDe(n: Negocio, p: Parametros, noMes?: ComissaoNoMes): Dre {
   const base = parametrosDoNegocio(n, p);
-  if (!noMes) return dreDoNegocio(entradaDoNegocio(n), base);
-  return dreDoNegocio(entradaDoNegocio(n), { ...base, comissaoVendedoraPct: noMes.pctEfetivo }, `faixa do mês: ${noMes.faixa}`);
+  const nota = n.pagamento.notaFiscalPct;
+  if (!noMes) return dreDoNegocio(entradaDoNegocio(n), base, '', nota);
+  return dreDoNegocio(entradaDoNegocio(n), { ...base, comissaoVendedoraPct: noMes.pctEfetivo }, `faixa do mês: ${noMes.faixa}`, nota);
 }
 
 /** Pagamento dentro do padrão, ou fora dele com aprovação (ou de quem aprova): libera orçamento e contrato. */

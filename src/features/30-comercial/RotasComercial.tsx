@@ -60,7 +60,7 @@ export function RotasComercial({ perfil }: { readonly perfil: Perfil }) {
         <Route path="etapa/:etapa" element={<Exige perfil={perfil} recurso="funil"><TelaEtapa perfil={perfil} /></Exige>}>
           <Route path="negocio/:id" element={<PainelNegocio perfil={perfil} />} />
         </Route>
-        <Route path="agenda" element={<Exige perfil={perfil} recurso="agenda"><TelaAgenda perfil={perfil} /></Exige>} />
+        <Route path="agenda" element={<Exige perfil={perfil} recurso="agenda"><TelaAgenda /></Exige>} />
         <Route path="negocios/:id" element={<Exige perfil={perfil} recurso="funil"><TelaNegocio perfil={perfil} /></Exige>} />
         <Route path="negocios/:id/proposta" element={<Exige perfil={perfil} recurso="mesa"><MesaNegociacao perfil={perfil} /></Exige>} />
         <Route path="aprovacoes" element={<Exige perfil={perfil} recurso="aprovacoes"><TelaAprovacoes perfil={perfil} /></Exige>} />

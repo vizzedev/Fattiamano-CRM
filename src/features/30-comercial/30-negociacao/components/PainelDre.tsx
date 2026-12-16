@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Painel } from '@/components/ui';
 import { brl, num } from '@/lib/formato';
-import type { Dre } from '../dre';
+import { FAIXAS_SAUDE, saudeDoResultado, type Dre, type Saude } from '../dre';
 
 function Indicador({ rotulo, valor, nota, tom = '' }: { readonly rotulo: string; readonly valor: string; readonly nota: string; readonly tom?: string }) {
   return (
@@ -19,8 +19,29 @@ function Indicador({ rotulo, valor, nota, tom = '' }: { readonly rotulo: string;
   );
 }
 
+const SAUDE: Readonly<Record<Saude, { readonly rotulo: string; readonly texto: string; readonly caixa: string }>> = {
+  saudavel: { rotulo: 'Venda saudável', texto: 'text-sucesso', caixa: 'border-sucesso/40 bg-sucesso/10' },
+  atencao: { rotulo: 'Atenção na margem', texto: 'text-alerta', caixa: 'border-alerta/40 bg-alerta/10' },
+  critica: { rotulo: 'Margem crítica', texto: 'text-erro', caixa: 'border-erro/40 bg-erro/10' },
+};
+
+/** Resultado em destaque, na cor da saúde da venda (verde, laranja ou vermelho). */
+function CartaoResultado({ d }: { readonly d: Dre }) {
+  const s = SAUDE[saudeDoResultado(d.margemPct)];
+  return (
+    <div role="status" className={`mt-3 rounded-xl border-2 p-3 ${s.caixa}`}>
+      <div className={`flex items-start justify-between gap-3 ${s.texto}`}>
+        <p className="min-w-0 text-sm font-semibold"><span className="block text-[11px] font-medium tracking-wide uppercase opacity-80">Resultado</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-current" />{s.rotulo}</span></p>
+        <p className="shrink-0 text-right tabular-nums"><span className="block text-lg leading-tight font-bold whitespace-nowrap">{brl(d.lucro)}</span><span className="text-xs font-medium">{num(d.margemPct)}% da venda</span></p>
+      </div>
+      <p className="mt-1.5 text-[11px] text-texto-suave">Verde a partir de {FAIXAS_SAUDE.saudavel}% de margem líquida, laranja de {FAIXAS_SAUDE.atencao}% a {FAIXAS_SAUDE.saudavel}%, vermelho abaixo de {FAIXAS_SAUDE.atencao}%.</p>
+    </div>
+  );
+}
+
 function Conteudo({ d }: { readonly d: Dre }) {
-  const tomMargem = d.margemPct < 10 ? 'text-erro' : d.margemPct < 20 ? 'text-alerta' : 'text-sucesso';
+  const tomMargem = SAUDE[saudeDoResultado(d.margemPct)].texto;
   const tomCobertura = d.coberturaFabricaPct < 90 ? 'text-erro' : 'text-sucesso';
   return (
     <>
@@ -38,9 +59,9 @@ function Conteudo({ d }: { readonly d: Dre }) {
               <td className="text-right tabular-nums whitespace-nowrap">{brl(l.valor)}</td>
             </tr>
           ))}
-          <tr className="border-t-2 border-borda font-semibold"><td className="py-1 pr-2">Resultado<span className="block text-xs font-normal text-texto-suave">{num(d.margemPct)}% da venda</span></td><td className={`text-right tabular-nums whitespace-nowrap ${tomMargem}`}>{brl(d.lucro)}</td></tr>
         </tbody>
       </table>
+      <CartaoResultado d={d} />
     </>
   );
 }

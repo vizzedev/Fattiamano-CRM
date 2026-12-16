@@ -134,3 +134,42 @@ export function montarContrato(d: DadosContrato): Secao[] {
     { titulo: '08 - DAS DEMAIS AVENÇAS', clausulas: avencas(d) },
   ];
 }
+
+/** Contrato original que o termo aditivo complementa (pedido de 15/12: termo curto, ligado pelo endereço da obra). */
+export interface ContratoOriginal {
+  readonly numero: string;
+  readonly dataExtenso: string;
+}
+
+/**
+ * Termo aditivo: partes, objeto (o que entra), valor e pagamento, prazos contados da assinatura do termo e
+ * "demais cláusulas continuam valendo". O Anexo 01 do termo traz só os ambientes ou itens novos.
+ */
+export function montarAditivo(d: DadosContrato, original: ContratoOriginal): Secao[] {
+  const p = d.prazos;
+  return [
+    { titulo: '01 - DAS PARTES', clausulas: [{ numero: '1.1', texto: partes(d) }] },
+    {
+      titulo: '02 - DO OBJETO',
+      clausulas: [
+        { numero: '2.1', texto: `O presente termo adita o **Contrato de Compra e Venda nº ${original.numero}**, firmado em ${original.dataExtenso}, para incluir os móveis e produtos descritos no anexo 01 deste termo, a serem entregues e montados no mesmo endereço: **${d.cliente.enderecoObra}**.` },
+      ],
+    },
+    {
+      titulo: '03 - DO VALOR E DA FORMA DE PAGAMENTO',
+      clausulas: [{ numero: '3.1', texto: `O valor deste aditivo é **${d.valorTotal}**, que será pago da seguinte forma:`, itens: d.formaPagamento }],
+    },
+    {
+      titulo: '04 - DOS PRAZOS',
+      clausulas: [
+        { numero: '4.1', texto: `O prazo de entrega dos itens deste aditivo é de **${extenso(p.entregaDias)} dias corridos**, computado após conferências finais e envio do pedido para fabricação, e a montagem segue os prazos e condições do contrato original.` },
+      ],
+    },
+    {
+      titulo: '05 - DAS DEMAIS CLÁUSULAS',
+      clausulas: [
+        { numero: '5.1', texto: `Permanecem inalteradas e em pleno vigor todas as demais cláusulas e condições do Contrato nº ${original.numero}, do qual este termo passa a fazer parte integrante, inclusive garantias, responsabilidades das partes e foro.` },
+      ],
+    },
+  ];
+}

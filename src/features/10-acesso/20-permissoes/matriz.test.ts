@@ -24,6 +24,13 @@ describe('pode', () => {
     const dre = RECURSOS.find((r) => r.id === 'dre');
     expect(dre && niveisDe(dre)).toEqual(['nenhum', 'ver']);
   });
+  it('DRE da mesa só para gerente comercial e diretoria, mesmo que o banco libere', () => {
+    expect(pode({ papel: 'vendedor', acessos: { dre: 'ver' } }, 'dre')).toBe(false);
+    expect(pode({ papel: 'gerente_comercial', acessos: { dre: 'ver' } }, 'dre')).toBe(true);
+    expect(pode({ papel: 'diretoria' }, 'dre')).toBe(true);
+    const dre = RECURSOS.find((r) => r.id === 'dre');
+    expect(dre && niveisDe(dre, 'vendedor')).toEqual(['nenhum']);
+  });
 });
 
 describe('matriz de partida', () => {
