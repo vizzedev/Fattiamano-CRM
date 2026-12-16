@@ -198,6 +198,9 @@ describe('importação no negócio', () => {
     const semNumero = [ambiente('a', 'Living', { ordem: 1 }), ambiente('b', 'Cozinha', { ordem: 2 })];
     expect(reposicionarAmbiente(semNumero, 1, 0).map((a) => a.nome)).toEqual(['Cozinha', 'Living']);
     expect(renumerarNomes([ambiente('a', 'Despensa'), ambiente('b', '1) Sala')]).map((a) => a.nome)).toEqual(['1) Despensa', '2) Sala']);
+    expect(reposicionarAmbiente([ambiente('a', '1 COZINHA'), ambiente('b', '2 SALA')], 1, 0).map((a) => a.nome)).toEqual(['1 SALA', '2 COZINHA']);
+    expect(reposicionarAmbiente([ambiente('a', '01_Closet'), ambiente('b', '02_Suite')], 0, 1).map((a) => a.nome)).toEqual(['01_Suite', '02_Closet']);
+    expect(renumerarNomes([ambiente('a', '3D Studio')]).map((a) => a.nome)).toEqual(['3D Studio']);
     expect(ordemFoiMudada(reposicionarAmbiente(lista, 2, 0))).toBe(false);
   });
 
