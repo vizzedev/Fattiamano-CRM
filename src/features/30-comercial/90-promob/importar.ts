@@ -14,7 +14,7 @@ const semAcento = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, 
 
 /** "03. Cozinha" e "COZINHA" são o mesmo ambiente: ignora número, acentos e maiúsculas. */
 export function chaveDoAmbiente(nome: string): string {
-  return semAcento(nome).replace(/^\s*\d+\s*[.)-]?\s*/, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return semAcento(nome).replace(/^\s*\d+(\s*[.)_–—-]\s*|\s+)/, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 const MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'com']);
@@ -65,8 +65,8 @@ export function ordemFoiMudada(lista: readonly Ambiente[]): boolean {
   return lista.some((a, i) => a.id !== pelaNumeracao[i]?.id);
 }
 
-/** Número no começo do nome, com separador: "01. Living", "2) Cozinha", "3 - Lavanderia". */
-const NUMERO_NO_NOME = /^\s*(\d+)(\s*[.)-]\s*)(.+)$/;
+/** Número no começo do nome: "01. Living", "2) Cozinha", "3 - Lavanderia", "04_Closet", "5 Banheiro" (não pega "3D Studio"). */
+const NUMERO_NO_NOME = /^\s*(\d+)(\s*[.)_–—-]\s*|\s+)(\S.*)$/;
 
 /**
  * Refaz o número do começo dos nomes na ordem da lista (pedido de 15/12: ao mover, os números se arrumam).
