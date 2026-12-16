@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from '../00-base/exemplos';
 import { checarMudancaDeEtapa } from '../00-base/logic';
 import { ETAPAS_PLANEJADOS, type Compromisso, type Negocio } from '../00-base/schemas';
-import { etapaDaRota, passaNoFiltro, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto } from './logic';
+import { etapaDaRota, passaNoFiltro, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto, vendedoresDoFiltro } from './logic';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
 if (!primeiro) throw new Error('Exemplos vazios');
@@ -162,5 +162,12 @@ describe('tempo curto do card', () => {
   it('dia do compromisso', () => {
     expect(diaCurto('2026-12-05T10:00', hoje)).toBe('amanhã');
     expect(diaCurto('2026-12-20T10:00', hoje)).toBe('20/12');
+  });
+});
+
+describe('vendedoresDoFiltro', () => {
+  it('junta a equipe ativa e quem aparece nos negócios, sem repetir', () => {
+    const equipe = [{ tipo: 'vendedora' as const, nome: 'Fernanda', ativo: true }, { tipo: 'vendedora' as const, nome: 'Saiu', ativo: false }, { tipo: 'projetista' as const, nome: 'Gabriel', ativo: true }];
+    expect(vendedoresDoFiltro([{ vendedora: 'Cristina' }, { vendedora: 'Fernanda' }, { vendedora: '' }], equipe)).toEqual(['Cristina', 'Fernanda']);
   });
 });

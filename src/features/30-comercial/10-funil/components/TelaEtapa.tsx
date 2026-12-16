@@ -20,7 +20,7 @@ import { checarMudancaDeEtapa } from '../../00-base/logic';
 import { ROTULO_ETAPA, type Etapa, type Negocio, type PapelDeEtapa } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
-import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, ordenarNaColuna, reposicionar, vizinhasNoFunil, type Faixa, passaNoFiltro } from '../logic';
+import { etapaDaRota, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, ordenarNaColuna, reposicionar, vizinhasNoFunil, type Faixa, passaNoFiltro, vendedoresDoFiltro } from '../logic';
 import { entrarNaPagina, fecharEtapa, sairDaPagina, type Sentido } from '../transicao';
 import { nomeDoCliente, useContextoFunil } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
@@ -235,7 +235,7 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
   const params = useParams();
   const etapa = etapaDaRota(params.etapa);
   const ctx = useContextoFunil(perfil);
-  const { negocios, clientes, config } = useComercial();
+  const { negocios, clientes, config, profissionais } = useComercial();
   const navegar = useNavigate();
   const hoje = agoraNaLoja().slice(0, 10);
   const etapas = etapasDoFunil(ctx.funil);
@@ -251,7 +251,7 @@ export function TelaEtapa({ perfil }: { readonly perfil: Perfil }) {
 
   const edita = pode(perfil, 'funil', true);
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
-  const vendedores = [...new Set(negocios.map((n) => n.vendedora).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const vendedores = vendedoresDoFiltro(negocios, profissionais);
   const nomesClientes = [...new Set(negocios.filter((n) => n.etapa === etapa && doFunil(n, ctx.funil) && passaNoFiltro(ctx.pessoas, [], [n.vendedora, n.projetista], '')).map((n) => nomeDoCliente(clientes, n)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const abrir = (id: string) => `/comercial/etapa/${etapa}/negocio/${id}${ctx.busca}`;
 

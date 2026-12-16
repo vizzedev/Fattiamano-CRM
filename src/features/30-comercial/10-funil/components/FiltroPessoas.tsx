@@ -169,8 +169,7 @@ function EscolhaVendedores({ vendedores = [], escolhidas, alternar }: { readonly
   const caixa = useFora(aberta, () => setAberta(false));
   const id = useId();
   const marcados = vendedores.filter((v) => escolhidas.includes(v)).length;
-  // Com um vendedor só, a lista não ajuda: a busca já basta.
-  if (vendedores.length < 2) return null;
+  if (vendedores.length === 0) return null;
   return (
     <div ref={caixa} className="relative">
       <button type="button" aria-expanded={aberta} aria-controls={id} onClick={() => setAberta(!aberta)} onKeyDown={(e) => { if (e.key === 'Escape') setAberta(false); }}
