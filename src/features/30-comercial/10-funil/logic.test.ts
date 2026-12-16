@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { NEGOCIOS_EXEMPLO } from '../00-base/exemplos';
 import { checarMudancaDeEtapa } from '../00-base/logic';
 import { ETAPAS_PLANEJADOS, type Compromisso, type Negocio } from '../00-base/schemas';
-import { etapaDaRota, passaNoFiltro, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto, vendedoresDoFiltro } from './logic';
+import { etapaDaRota, passaNoFiltro, FAIXAS_DA_ETAPA, faixaDoNegocio, impedimentoDaFaixa, lerContexto, paramsDoContexto, somarDias, vizinhasNoFunil, ordenarNaColuna, posicoesAoSoltar, reposicionar, tempoCurto, diaCurto, vendedoresDoFiltro, colunaNoQuadro } from './logic';
 
 const primeiro = NEGOCIOS_EXEMPLO[0];
 if (!primeiro) throw new Error('Exemplos vazios');
@@ -169,5 +169,14 @@ describe('vendedoresDoFiltro', () => {
   it('junta a equipe ativa e quem aparece nos negócios, sem repetir', () => {
     const equipe = [{ tipo: 'vendedora' as const, nome: 'Fernanda', ativo: true }, { tipo: 'vendedora' as const, nome: 'Saiu', ativo: false }, { tipo: 'projetista' as const, nome: 'Gabriel', ativo: true }];
     expect(vendedoresDoFiltro([{ vendedora: 'Cristina' }, { vendedora: 'Fernanda' }, { vendedora: '' }], equipe)).toEqual(['Cristina', 'Fernanda']);
+  });
+});
+
+describe('colunaNoQuadro', () => {
+  it('contrato assinado (ganho) vai para Fechado', () => {
+    expect(colunaNoQuadro({ etapa: 'contrato', situacao: 'ganho' })).toBe('fechado');
+  });
+  it('contrato emitido e ainda aberto fica na coluna Contrato', () => {
+    expect(colunaNoQuadro({ etapa: 'contrato', situacao: 'aberto' })).toBe('etapa:contrato');
   });
 });

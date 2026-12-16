@@ -6,18 +6,19 @@
  * Funil, pessoa e visão vêm do endereço (voltar e recarregar não perdem o filtro). Clicar no
  * cabeçalho de uma etapa abre o workspace dela, com transição.
  */
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CircleCheckBig } from 'lucide-react';
 import { criaLead, pode, type Perfil } from '@/features/10-acesso';
 import { irPara } from '../../00-base/acoes-agenda';
 import { doFunil, etapasDoFunil } from '../../00-base/funis';
 import { posicionarCards } from '../../00-base/acoes-negocio';
 import { checarMudancaDeEtapa } from '../../00-base/logic';
-import { ROTULO_ETAPA, type Etapa, type Negocio } from '../../00-base/schemas';
+import { ROTULO_ETAPA, type Cliente, type Etapa, type Negocio } from '../../00-base/schemas';
 import { clienteDe, useComercial } from '../../00-base/store';
 import { AvisoSoLeitura, SoLeitura } from '../../00-base/components/SoLeitura';
 import { propostaDoNegocio } from '../../30-negociacao/doNegocio';
-import { etapaDaRota, ordenarNaColuna, reposicionar, passaNoFiltro, vendedoresDoFiltro } from '../logic';
+import { COLUNA_FECHADO, colunaNoQuadro, estaFechado, etapaDaRota, ordenarNaColuna, reposicionar, passaNoFiltro, vendedoresDoFiltro } from '../logic';
 import { abrirEtapa, useEntrouPorTransicao } from '../transicao';
 import { nomeDoCliente, useContextoFunil, useMemoriaDeRolagem } from '../useContextoFunil';
 import { useAteOFundo } from '../useAteOFundo';
@@ -26,6 +27,7 @@ import { naOrdemDaPrevia, QuadroArrastavel } from './Arraste';
 import { colunaComPrevia, type Previa } from './PreviaDoArraste';
 import { BotaoNovoLead } from '../../40-clientes/components/JanelaNovoLead';
 import { CartaoFlutuante } from './CartaoNegocio';
+import { ColunaFechado, useFechadoAberto } from './ColunaFechado';
 import { ColunaFunil } from './ColunaFunil';
 import { BarraFunil, LinhaDeFiltros, SeletorFunil, SeletorVisao } from './FiltrosFunil';
 import { FiltroPessoas } from './FiltroPessoas';
@@ -35,11 +37,18 @@ import { avisoDeOutro, useAlteraNegocio } from '../../00-base/edicao';
 
 const etapaDoAlvo = (alvo: string): Etapa | undefined => etapaDaRota(alvo.replace(/^etapa:/, ''));
 
-/** Cards de uma etapa na ordem da tela (ordem manual primeiro), com o card recém-solto já no destino. */
-function daColuna(visiveis: readonly Negocio[], etapa: Etapa, previa: Previa | null = null): readonly Negocio[] {
-  const coluna = `etapa:${etapa}`;
-  return naOrdemDaPrevia(ordenarNaColuna(visiveis.filter((n) => colunaComPrevia(n.id, `etapa:${n.etapa}`, previa) === coluna)), coluna, previa);
+/** Cards de uma coluna na ordem da tela (ordem manual primeiro), com o card recém-solto já no destino. */
+function daColunaDoQuadro(visiveis: readonly Negocio[], coluna: string, previa: Previa | null = null): readonly Negocio[] {
+  return naOrdemDaPrevia(ordenarNaColuna(visiveis.filter((n) => colunaComPrevia(n.id, colunaNoQuadro(n), previa) === coluna)), coluna, previa);
 }
+
+/** Cards de uma etapa (os fechados ficam na coluna Fechado, não na Contrato). */
+function daColuna(visiveis: readonly Negocio[], etapa: Etapa, previa: Previa | null = null): readonly Negocio[] {
+  return daColunaDoQuadro(visiveis, `etapa:${etapa}`, previa);
+}
+
+const NA_FECHADO = 'Fechado recebe o negócio quando o contrato é marcado como assinado, na etapa Contrato.';
+const SAI_DO_FECHADO = 'Negócio fechado (contrato assinado) não volta para o funil pelo arraste.';
 
 interface PropsArraste {
   readonly perfil: Perfil;
@@ -56,17 +65,51 @@ function ArrasteDoFunil({ perfil, edita, mover, visiveis, children }: PropsArras
   const achar = (id: string) => negocios.find((n) => n.id === id);
   const motivo = (id: string, alvo: string) => {
     const n = achar(id);
+    if (!n || colunaNoQuadro(n) === alvo) return '';
+    if (alvo === COLUNA_FECHADO) return NA_FECHADO;
+    if (estaFechado(n)) return SAI_DO_FECHADO;
     const destino = etapaDoAlvo(alvo);
-    return n && destino && n.etapa !== destino ? checarMudancaDeEtapa(n, destino, perfil.papel) : '';
+    return destino && n.etapa !== destino ? checarMudancaDeEtapa(n, destino, perfil.papel) : '';
   };
   const flutuante = (id: string) => { const n = achar(id); return n ? <CartaoFlutuante negocio={n} cliente={clienteDe(clientes, n.clienteId)} autor={perfil.nome} /> : null; };
   const nomeDoCard = (id: string) => { const n = achar(id); return n ? clienteDe(clientes, n.clienteId)?.nome ?? n.titulo : 'card'; };
-  const nomeDaColuna = (alvo: string) => { const e = etapaDoAlvo(alvo); return e ? ROTULO_ETAPA[e] : alvo; };
+  const nomeDaColuna = (alvo: string) => { if (alvo === COLUNA_FECHADO) return 'Fechado'; const e = etapaDoAlvo(alvo); return e ? ROTULO_ETAPA[e] : alvo; };
   const posicionar = (id: string, alvo: string, indice: number) => { const e = etapaDoAlvo(alvo); if (e) posicionarCards(reposicionar(daColuna(visiveis, e), id, indice)); };
   return (
-    <QuadroArrastavel habilitado={edita} motivo={motivo} soltar={(id, alvo) => { const e = etapaDoAlvo(alvo); if (e) mover(id, e); }} posicionar={posicionar} colunaDe={(id) => `etapa:${achar(id)?.etapa ?? ''}`} flutuante={flutuante} nomeDoCard={nomeDoCard} nomeDaColuna={nomeDaColuna}>
+    <QuadroArrastavel habilitado={edita} motivo={motivo} soltar={(id, alvo) => { const e = etapaDoAlvo(alvo); if (e) mover(id, e); }} posicionar={posicionar} colunaDe={(id) => { const n = achar(id); return n ? colunaNoQuadro(n) : ''; }} flutuante={flutuante} nomeDoCard={nomeDoCard} nomeDaColuna={nomeDaColuna}>
       {children}
     </QuadroArrastavel>
+  );
+}
+
+/** Na Tabela, os fechados também começam escondidos; o mesmo botão da coluna mostra e esconde. */
+function BotaoFechadosNaTabela({ total, aberto, mudar }: { readonly total: number; readonly aberto: boolean; readonly mudar: (aberto: boolean) => void }) {
+  return (
+    <button type="button" onClick={() => mudar(!aberto)} aria-pressed={aberto}
+      className="flex min-h-9 items-center gap-1.5 self-start rounded-full bg-[var(--clay-menta)] px-3.5 py-1.5 text-xs font-semibold shadow-[inset_0_2px_3px_rgb(255_255_255/0.6),0_4px_10px_-6px_rgb(56_61_75/0.3)] transition-[filter] hover:brightness-105">
+      <CircleCheckBig size={13} aria-hidden className="shrink-0 opacity-70" />
+      {aberto ? 'Esconder os fechados' : 'Mostrar os fechados'}
+      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-superficie/55 px-1 tabular-nums">{total}</span>
+    </button>
+  );
+}
+
+interface PropsTabela {
+  readonly negocios: readonly Negocio[];
+  readonly clientes: readonly Cliente[];
+  readonly mover: (id: string, etapa: Etapa) => void;
+  readonly etapaPara: (etapa: Etapa) => string;
+  readonly aberto: boolean;
+  readonly mudar: (aberto: boolean) => void;
+}
+
+function TabelaComFechados({ negocios, aberto, mudar, ...resto }: PropsTabela) {
+  const fechados = negocios.filter(estaFechado).length;
+  return (
+    <div className="flex flex-col gap-2">
+      {fechados > 0 || aberto ? <BotaoFechadosNaTabela total={fechados} aberto={aberto} mudar={mudar} /> : null}
+      <TabelaFunil negocios={aberto ? negocios : negocios.filter((n) => !estaFechado(n))} {...resto} />
+    </div>
   );
 }
 
@@ -79,6 +122,7 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
   const edita = pode(perfil, 'funil', true);
   const altera = useAlteraNegocio();
   const [aviso, setAviso] = useState('');
+  const [fechadoAberto, setFechadoAberto] = useFechadoAberto();
   const { funil, filtrar } = ctx;
   const visiveis = useMemo(() => negocios.filter((n) => doFunil(n, funil) && filtrar(n)), [negocios, funil, filtrar]);
   const pessoas = [...new Set(negocios.flatMap((n) => [n.vendedora, n.projetista]).filter(Boolean))].sort();
@@ -113,11 +157,14 @@ export function TelaFunil({ perfil }: { readonly perfil: Perfil }) {
       {aviso ? <p role="alert" className="rounded-lg bg-alerta/10 p-3 text-sm text-alerta">{aviso}</p> : null}
       {edita ? null : <AvisoSoLeitura texto="Seu perfil só vê o funil: dá para abrir os negócios, mas não mudar etapa nem status." />}
       <SoLeitura editar={edita}>
-      {ctx.visao === 'tabela' ? <TabelaFunil negocios={visiveis} clientes={clientes} mover={mover} etapaPara={endereco} /> : (
+      {ctx.visao === 'tabela' ? <TabelaComFechados negocios={visiveis} clientes={clientes} mover={mover} etapaPara={endereco} aberto={fechadoAberto} mudar={setFechadoAberto} /> : (
         <ArrasteDoFunil perfil={perfil} edita={edita} mover={mover} visiveis={visiveis}>
           {(previa) => (<div ref={quadro} className="quadro-rolavel deslizar-x sem-entrada colunas-entram -mx-4 flex gap-4 overflow-x-auto px-4 pt-1 pb-6 md:-mx-8 md:px-8">
             {etapasDoFunil(funil).map((etapa, i) => (
-              <ColunaFunil key={etapa} numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={daColuna(visiveis, etapa, previa)} clientes={clientes} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
+              <Fragment key={etapa}>
+                <ColunaFunil numero={i + 1} etapa={etapa} papel={config.responsaveis[etapa]} negocios={daColuna(visiveis, etapa, previa)} clientes={clientes} autor={perfil.nome} endereco={endereco(etapa)} abrir={abrir} />
+                {etapa === 'contrato' ? <ColunaFechado ordem={i + 1} negocios={daColunaDoQuadro(visiveis, COLUNA_FECHADO, previa)} clientes={clientes} autor={perfil.nome} aberto={fechadoAberto} mudar={setFechadoAberto} /> : null}
+              </Fragment>
             ))}
           </div>)}
         </ArrasteDoFunil>

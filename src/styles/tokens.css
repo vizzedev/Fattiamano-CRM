@@ -955,6 +955,31 @@ html.lenis body {
 .coluna-quadro {
   transition: box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease, transform 0.35s var(--mov-momento);
 }
+.coluna-fechado {
+  transition: width 0.4s var(--mov-momento), box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease, transform 0.35s var(--mov-momento);
+}
+.cabeca-fechado-pilula {
+  transition: transform 0.55s var(--mov-momento), box-shadow 0.55s var(--mov-momento), filter 0.4s ease;
+}
+.cabeca-fechado:hover .cabeca-fechado-pilula {
+  transform: translateY(-2px);
+  filter: saturate(1.15);
+  box-shadow: 0 14px 24px -12px rgb(56 61 75 / 0.42), inset 0 2px 3px rgb(255 255 255 / 0.6), inset 0 -2px 4px rgb(56 61 75 / 0.08);
+}
+.cabeca-fechado:active .cabeca-fechado-pilula {
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+}
+.cabeca-fechado:focus-visible .cabeca-fechado-pilula {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coluna-fechado,
+  .cabeca-fechado-pilula {
+    transition: none;
+  }
+}
 .coluna-espera {
   opacity: 0.85;
 }

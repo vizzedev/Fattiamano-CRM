@@ -250,3 +250,18 @@ export function vendedoresDoFiltro(negocios: readonly Pick<Negocio, 'vendedora'>
   const daEquipe = equipe.filter((p) => p.tipo === 'vendedora' && p.ativo).map((p) => p.nome);
   return [...new Set([...daEquipe, ...negocios.map((n) => n.vendedora)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
+
+/**
+ * Coluna "Fechado" do Kanban: negócio com contrato assinado (ganho) sai da coluna Contrato e vai para
+ * ela. Não é uma etapa do banco: o negócio continua na etapa Contrato, só aparece separado no quadro.
+ */
+export const COLUNA_FECHADO = 'fechado';
+
+export function estaFechado(n: Pick<Negocio, 'situacao'>): boolean {
+  return n.situacao === 'ganho';
+}
+
+/** Em que coluna do Kanban do funil o negócio aparece. */
+export function colunaNoQuadro(n: Pick<Negocio, 'situacao' | 'etapa'>): string {
+  return estaFechado(n) ? COLUNA_FECHADO : `etapa:${n.etapa}`;
+}
