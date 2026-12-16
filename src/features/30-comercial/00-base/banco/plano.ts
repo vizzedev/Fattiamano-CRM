@@ -36,6 +36,11 @@ function operacoesDeCadastro(antes: EstadoComercial, depois: EstadoComercial): O
   return ops;
 }
 
+/** Parâmetros numéricos e a chave de visualização do vendedor, que mora no mesmo jsonb. */
+function comVisibilidade(c: EstadoComercial['config']): Record<string, unknown> {
+  return { ...c.parametros, vendedorVeTodoFunil: c.vendedorVeTodoFunil !== false };
+}
+
 function operacoesDeConfiguracao(antes: EstadoComercial, depois: EstadoComercial): Operacao[] {
   const a = antes.config;
   const d = depois.config;
@@ -43,8 +48,8 @@ function operacoesDeConfiguracao(antes: EstadoComercial, depois: EstadoComercial
   const contasNovas = novos(a.contas, d.contas);
   if (contasNovas.length > 0) ops.push({ tipo: 'gravar', tabela: 'contas_bancarias', linhas: contasNovas.map((c) => ({ ...c })) });
   a.contas.filter((c) => !d.contas.some((x) => x.id === c.id)).forEach((c) => ops.push({ tipo: 'alterar', tabela: 'contas_bancarias', id: c.id, campos: { ativo: false } }));
-  const campos = { empresa: d.empresa, parametros: d.parametros, prazos: d.prazos, responsaveis: d.responsaveis, conta_fabrica_id: d.contaFabricaId || null };
-  const antigos = { empresa: a.empresa, parametros: a.parametros, prazos: a.prazos, responsaveis: a.responsaveis, conta_fabrica_id: a.contaFabricaId || null };
+  const campos = { empresa: d.empresa, parametros: comVisibilidade(d), prazos: d.prazos, responsaveis: d.responsaveis, conta_fabrica_id: d.contaFabricaId || null };
+  const antigos = { empresa: a.empresa, parametros: comVisibilidade(a), prazos: a.prazos, responsaveis: a.responsaveis, conta_fabrica_id: a.contaFabricaId || null };
   if (!igual(campos, antigos)) ops.push({ tipo: 'alterar', tabela: 'configuracao', id: 1, campos });
   // O modelo do briefing é da gestão de projetos, que não altera a configuração: vai pela função do banco.
   if (!igual(a.modeloBriefing, d.modeloBriefing)) ops.push({ tipo: 'funcao', nome: 'salvar_modelo_briefing', args: { p_modelo: d.modeloBriefing ?? null } });
@@ -57,7 +62,10 @@ const projetoDe = (n: Negocio): string => n.ambientes.map((x) => `${x.id}:${x.cu
 
 /** Mudança de aprovação, PROMOB, versão apresentada ou contrato: a função do banco correspondente, ou nada. */
 function funcaoDoBanco(a: Negocio, d: Negocio): Operacao | null {
-  if (!a.contrato && d.contrato) return { tipo: 'funcao', nome: 'emitir_contrato', args: { p_negocio: d.id } };
+  if (!a.contrato && d.contrato) {
+    // Termo aditivo: a função recebe o negócio do contrato principal (migração 16); contrato novo segue como antes.
+    return { tipo: 'funcao', nome: 'emitir_contrato', args: d.contrato.principalId ? { p_negocio: d.id, p_principal: d.contrato.principalId } : { p_negocio: d.id } };
+  }
   const nova = d.versoes?.at(-1);
   if (nova && !igual(a.versoes, d.versoes)) return { tipo: 'funcao', nome: 'apresentar_versao', args: { p_negocio: d.id, p_total: nova.total } };
   if (d.versaoProjeto > a.versaoProjeto || projetoDe(a) !== projetoDe(d)) {

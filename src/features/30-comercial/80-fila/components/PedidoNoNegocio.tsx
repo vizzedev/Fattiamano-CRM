@@ -16,6 +16,7 @@ import { Dialogo } from '../../10-funil/components/Dialogo';
 import { mudarPedido, pedirOrcamento } from '../acoes';
 import { MODELO_DE_PARTIDA, progressoDoBriefing, BRIEFING_VAZIO } from '../briefing';
 import { podePedirOrcamento, ROTULO_SITUACAO, situacaoDoPedido, TOM_SITUACAO } from '../fila';
+import { useAlteraNegocio } from '../../00-base/edicao';
 
 interface PropsDialogo {
   readonly negocio: Negocio;
@@ -68,8 +69,9 @@ function AtalhoBriefing({ negocio, perfil }: { readonly negocio: Negocio; readon
 /** Faixa na página do negócio: botão de pedir ou o andamento do pedido e do briefing. */
 export function PedidoNoNegocio({ negocio, perfil }: { readonly negocio: Negocio; readonly perfil: Perfil }) {
   const [aberto, setAberto] = useState(false);
+  const altera = useAlteraNegocio();
   if (negocio.tipo !== 'planejados') return null;
-  const podeEditar = pode(perfil, 'funil', true) || pode(perfil, 'fila', true);
+  const podeEditar = altera(negocio) && (pode(perfil, 'funil', true) || pode(perfil, 'fila', true));
   const briefing = <AtalhoBriefing negocio={negocio} perfil={perfil} />;
   const dialogo = aberto ? <DialogoPedido negocio={negocio} autor={perfil.nome} aoFechar={() => setAberto(false)} /> : null;
   if (!negocio.pedido) {

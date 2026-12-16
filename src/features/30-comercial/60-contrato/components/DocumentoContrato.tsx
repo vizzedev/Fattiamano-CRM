@@ -18,6 +18,8 @@ interface Props {
   readonly negocio: Negocio;
   readonly cliente: Cliente;
   readonly empresa: Empresa;
+  /** Termo aditivo: número do contrato original. */
+  readonly aditivoDe?: string | undefined;
 }
 
 function TabelaGarantia() {
@@ -68,14 +70,55 @@ function Anexo({ numero, cliente, negocio, memorial, negociado }: Pick<Props, 'n
   );
 }
 
+function TituloDocumento({ numero, aditivoDe, soltos }: { readonly numero: string; readonly aditivoDe: string | undefined; readonly soltos: boolean }) {
+  if (aditivoDe) {
+    return (
+      <>
+        <h1 className="mt-1 text-lg font-bold">TERMO ADITIVO: {numero}</h1>
+        <p className="text-xs font-semibold">ADITIVO AO CONTRATO DE COMPRA E VENDA Nº {aditivoDe}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>
+      <p className="text-xs font-semibold">CONTRATO DE COMPRA E VENDA{soltos ? ' — MÓVEIS SOLTOS' : ''}</p>
+    </>
+  );
+}
+
+/** Logo no alto de cada página do contrato. */
+function CabecalhoMarca({ numero }: { readonly numero: string }) {
+  return (
+    <div className="mb-5 flex items-center justify-between gap-4 border-b border-zinc-300 pb-2">
+      <img src="/marca/logo-terracota.png" alt="Fattiamano" className="h-6 w-auto" />
+      <span className="text-[10px] tracking-widest text-zinc-500 uppercase">Contrato {numero}</span>
+    </div>
+  );
+}
+
+/** Logo e dados da empresa no pé de cada página. */
+function RodapeMarca({ numero, empresa }: { readonly numero: string; readonly empresa: Empresa }) {
+  return (
+    <div className="mt-6 flex items-center justify-between gap-4 border-t border-zinc-300 pt-2 text-[9.5px] text-zinc-500">
+      <img src="/marca/simbolo.png" alt="" className="h-5 w-auto" />
+      <span className="min-w-0 text-right">{empresa.razaoSocial} · CNPJ {empresa.cnpj} · Contrato {numero}</span>
+    </div>
+  );
+}
+
 export function DocumentoContrato(props: Props) {
   const { numero, dataExtenso, secoes, cliente, empresa, negocio } = props;
   return (
     <article className="tema-claro area-impressao mx-auto w-full max-w-[210mm] rounded-xl border border-borda bg-white p-4 break-words sm:p-8 text-[12.5px] leading-relaxed text-zinc-900 md:p-12">
+      {/* Cabeçalho e rodapé numa tabela: na impressão, o navegador repete thead e tfoot em todas as páginas. */}
+      <table className="w-full border-collapse">
+        <thead><tr><td className="p-0"><CabecalhoMarca numero={numero} /></td></tr></thead>
+        <tfoot><tr><td className="p-0"><RodapeMarca numero={numero} empresa={empresa} /></td></tr></tfoot>
+        <tbody><tr><td className="p-0 align-top">
       <header className="mb-6 border-b-2 border-zinc-900 pb-3 text-center">
         <p className="text-xs font-semibold tracking-widest">{empresa.cabecalho}</p>
-        <h1 className="mt-1 text-lg font-bold">CONTRATO: {numero}</h1>
-        <p className="text-xs font-semibold">CONTRATO DE COMPRA E VENDA{negocio.tipo === 'soltos' ? ' — MÓVEIS SOLTOS' : ''}</p>
+        <TituloDocumento numero={numero} aditivoDe={props.aditivoDe} soltos={negocio.tipo === 'soltos'} />
       </header>
       {secoes.map((s) => (
         <section key={s.titulo} className="mt-4">
@@ -92,6 +135,8 @@ export function DocumentoContrato(props: Props) {
       <p className="mt-6">{empresa.cidade}, {dataExtenso}.</p>
       <Assinaturas cliente={cliente} empresa={empresa} negocio={negocio} />
       <Anexo {...props} />
+        </td></tr></tbody>
+      </table>
     </article>
   );
 }

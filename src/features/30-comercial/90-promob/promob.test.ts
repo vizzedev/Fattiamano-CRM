@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ambiente } from '../00-base/schemas';
 import { descontoParaChegarEm } from '../30-negociacao/logic';
 import { amostrasNoTexto, CORES_DE_PARTIDA, problemasDoCatalogo } from './cores';
-import { chaveDoAmbiente, importarLeituras, nomeLegivel, ordemFoiMudada, reposicionarAmbiente } from './importar';
+import { chaveDoAmbiente, importarLeituras, nomeLegivel, ordemFoiMudada, renumerarNomes, reposicionarAmbiente } from './importar';
 import { decodificar, lerTxtDoPromob, numero, type PecaDoPromob } from './leitura';
 import { lerPdfDoPromob, type PedacoPdf } from './leituraPdf';
 import { codigoDaCor, coresQuePesam, nomeDoPuxador, pesosDasCores, sugerirTextos, textoDeFerragem } from './sugestoes';
@@ -189,6 +189,16 @@ describe('importação no negócio', () => {
     expect(ids(reposicionarAmbiente(lista, 0, 2))).toBe('b1 c2 a3');
     expect(ids(reposicionarAmbiente(lista, 0, 3))).toBe('a1 b2 c3');
     expect(ids(reposicionarAmbiente(lista, -1, 0))).toBe('a1 b2 c3');
+  });
+
+  it('ao mover, refaz os números do começo dos nomes e mantém o resto', () => {
+    const lista = [ambiente('a', '01. Living', { ordem: 1 }), ambiente('b', '02. Cozinha', { ordem: 2 }), ambiente('c', '03. Lavanderia', { ordem: 3 })];
+    expect(reposicionarAmbiente(lista, 2, 0).map((a) => a.nome)).toEqual(['01. Lavanderia', '02. Living', '03. Cozinha']);
+    expect(reposicionarAmbiente(lista, 2, 0).map((a) => chaveDoAmbiente(a.nome))).toEqual(['lavanderia', 'living', 'cozinha']);
+    const semNumero = [ambiente('a', 'Living', { ordem: 1 }), ambiente('b', 'Cozinha', { ordem: 2 })];
+    expect(reposicionarAmbiente(semNumero, 1, 0).map((a) => a.nome)).toEqual(['Cozinha', 'Living']);
+    expect(renumerarNomes([ambiente('a', 'Despensa'), ambiente('b', '1) Sala')]).map((a) => a.nome)).toEqual(['1) Despensa', '2) Sala']);
+    expect(ordemFoiMudada(reposicionarAmbiente(lista, 2, 0))).toBe(false);
   });
 
   it('reconhece o mesmo ambiente sem número, acento ou maiúsculas', () => {

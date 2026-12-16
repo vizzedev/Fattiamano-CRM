@@ -39,6 +39,8 @@ export interface PlanoPagamento {
   readonly parcelasSaldo: number;
   readonly diaVencimento: number;
   readonly contaSaldoId: string;
+  /** Faturamento: % do valor que sai em nota fiscal (100 = nota integral). Informado no fechamento do contrato. */
+  readonly notaFiscalPct?: number | undefined;
   /** Parâmetros (markup, juros, taxas) congelados na emissão do contrato: mudar os Parâmetros depois não mexe no que foi assinado. */
   readonly parametros?: Parametros | undefined;
 }

@@ -9,6 +9,7 @@ import type { Perfil } from '@/features/10-acesso';
 import { rolarPara } from '@/lib/rolagemSuave';
 import type { Negocio } from '../00-base/schemas';
 import { clienteDe, useComercial } from '../00-base/store';
+import { nomesDoPerfil } from '../00-base/edicao';
 import { lerContexto, paramsDoContexto, passaNoFiltro, type ContextoFunil, type Visao } from './logic';
 
 const CHAVE_VISAO = 'ftt-visao-funil';
@@ -22,8 +23,10 @@ function gravarVisao(v: Visao): void {
 }
 
 export interface Contexto extends ContextoFunil {
-  /** Vendedor e projetista não escolhem pessoa: veem os seus. */
+  /** Projetista (e vendedor, quando os Parâmetros não deixam ver o funil todo) não escolhe pessoa: vê os seus. */
   readonly travado: boolean;
+  /** Nomes da pessoa logada na equipe, para o atalho "Só os meus" do vendedor; vazio para os outros perfis. */
+  readonly meus: readonly string[];
   /** Texto do chip travado. */
   readonly rotuloTravado: string;
   /** "?funil=…&pessoa=…&cliente=…&visao=…" para levar o contexto nos links. */
@@ -38,9 +41,10 @@ export interface Contexto extends ContextoFunil {
  */
 export function useContextoFunil(perfil: Perfil): Contexto {
   const [params, setParams] = useSearchParams();
-  const { profissionais, clientes } = useComercial();
+  const { profissionais, clientes, config } = useComercial();
   const ctx = lerContexto(params, lerVisao());
-  const travado = perfil.papel === 'vendedor' || perfil.papel === 'projetista';
+  const vendedor = perfil.papel === 'vendedor';
+  const travado = perfil.papel === 'projetista' || (vendedor && config.vendedorVeTodoFunil === false);
   const ligado = profissionais.some((p) => p.perfilId === perfil.id);
   const primeiroNome = perfil.nome.split(' ')[0] ?? '';
   const pessoas = travado ? (ligado ? [] : [primeiroNome]) : ctx.pessoas;
@@ -52,6 +56,7 @@ export function useContextoFunil(perfil: Perfil): Contexto {
   return {
     ...atual,
     travado,
+    meus: vendedor && !travado ? nomesDoPerfil(perfil, profissionais) : [],
     rotuloTravado: ligado ? 'Seus negócios' : primeiroNome,
     busca: `?${paramsDoContexto(atual).toString()}`,
     mudar,
