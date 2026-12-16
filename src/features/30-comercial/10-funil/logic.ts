@@ -9,7 +9,7 @@
  */
 import { FUNIS, type Funil } from '../00-base/funis';
 import { statusDoNegocio } from '../00-base/etapas';
-import { ETAPAS_PLANEJADOS, type Etapa, type Negocio, type StatusEtapa } from '../00-base/schemas';
+import { ETAPAS_PLANEJADOS, type Etapa, type Negocio, type Profissional, type StatusEtapa } from '../00-base/schemas';
 
 export type Visao = 'kanban' | 'tabela';
 
@@ -243,4 +243,10 @@ export function diaCurto(iso: string, hoje: string): string {
   if (d === 1) return 'amanhã';
   if (d === -1) return 'ontem';
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+}
+
+/** Lista do botão "Vendedores": quem vende na equipe (ativo) mais quem aparece nos negócios, em ordem alfabética. */
+export function vendedoresDoFiltro(negocios: readonly Pick<Negocio, 'vendedora'>[], equipe: readonly Pick<Profissional, 'tipo' | 'nome' | 'ativo'>[]): string[] {
+  const daEquipe = equipe.filter((p) => p.tipo === 'vendedora' && p.ativo).map((p) => p.nome);
+  return [...new Set([...daEquipe, ...negocios.map((n) => n.vendedora)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
